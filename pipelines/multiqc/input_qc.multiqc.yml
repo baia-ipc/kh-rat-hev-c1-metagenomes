@@ -1,0 +1,29 @@
+title: "Input QC and Preprocessing - Report"
+
+custom_data:
+  methods_summary:
+    plot_type: "html"
+    section_name: "Methods summary"
+    description: "Compact computational summary of input QC and preprocessing"
+  output_locations_table:
+    file_format: "tsv"
+    section_name: "Output locations"
+    description: "Repository-relative locations of the main input-QC outputs"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Artifact"
+  filtering_summary_table:
+    file_format: "tsv"
+    section_name: "Filtering summary"
+    description: "Per-sample before and after filtering metrics from fastp"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+
+sp:
+  methods_summary:
+    fn: "input_qc.methods_summary.html"
+  output_locations_table:
+    fn: "input_qc.output_locations.multiqc.tsv"
+  filtering_summary_table:
+    fn: "input_qc.filtering_summary.multiqc.tsv"

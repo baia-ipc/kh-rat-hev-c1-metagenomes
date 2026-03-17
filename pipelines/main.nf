@@ -1,0 +1,85 @@
+/*
+ * Run the full pipeline entrypoint.
+ *
+ * Method:
+ * - reads the reference manifest
+ * - checks whether required reference assets are available
+ * - calls `PREP_REFDATA` when references are missing and auto-preparation is
+ *   enabled
+ * - runs the shared input-QC workflow after the reference gate succeeds
+ *
+ * Usage:
+ *   Run this file as the top-level pipeline interface, directly or through a
+ *   repository wrapper.
+ *
+ */
+nextflow.enable.dsl = 2
+
+include { PREP_REFDATA } from './workflows/refdata_prep_workflow'
+include { RUN_INPUT_QC } from './workflows/input_qc_workflow'
+
+def repoRootDir() {
+    new File(projectDir.toString(), '..').canonicalFile
+}
+
+def repoPath(relativePath) {
+    new File(repoRootDir(), relativePath.toString())
+}
+
+def readReferenceManifest() {
+    def manifestFile = repoPath(params.reference_manifest)
+    if (!manifestFile.exists()) {
+        error("Reference manifest `${params.reference_manifest}` was not found under the project directory.")
+    }
+
+    def lines = manifestFile.readLines().findAll { it.trim() }
+    if (lines.size() < 2) {
+        error("Reference manifest `${params.reference_manifest}` is empty.")
+    }
+
+    def header = lines.first().split('\t', -1)
+    lines.tail().collect { line ->
+        def values = line.split('\t', -1)
+        def row = [:]
+        header.eachWithIndex { column, idx -> row[column] = idx < values.size() ? values[idx].trim() : '' }
+        row
+    }
+}
+
+def missingReferenceRows(List<Map> rows) {
+    def refdataRoot = repoPath(params.refdata_dir)
+    rows.findAll { row ->
+        def targetDir = new File(refdataRoot, row.reference_id)
+        !targetDir.exists() || !targetDir.isDirectory() || ((targetDir.listFiles() ?: []) as List).isEmpty()
+    }
+}
+
+workflow MAIN_PIPELINE {
+    main:
+    def manifestRows = readReferenceManifest()
+    def missingRows = missingReferenceRows(manifestRows)
+
+    if (missingRows) {
+        def missingSummary = missingRows.collect { "${it.reference_id} (${it.accession})" }.join(', ')
+        if (params.auto_prepare_refdata) {
+            log.info "Missing reference assets under `${params.refdata_dir}`: ${missingSummary}. Running refdata prep first."
+            PREP_REFDATA()
+        } else {
+            error(
+                "Missing reference assets under `${params.refdata_dir}`: ${missingSummary}. " +
+                "Either set `params.auto_prepare_refdata = true` or point `params.refdata_dir` to a repository-relative directory " +
+                "containing the reference-ID-based folders expected by the manifest `${params.reference_manifest}`."
+            )
+        }
+    } else {
+        log.info "All reference assets required by `${params.reference_manifest}` are already available under `${params.refdata_dir}`. Skipping refdata prep."
+    }
+
+    log.info "Standalone analyses and the main pipeline share the same repository-relative output contract. Refdata stays under `${params.refdata_dir}`."
+    RUN_INPUT_QC()
+    log.info 'Main pipeline completed the refdata gate and input-QC workflow. Downstream HEV-C1 analyses have not been implemented yet.'
+}
+
+workflow {
+    MAIN_PIPELINE()
+}

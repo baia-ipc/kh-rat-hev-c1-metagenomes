@@ -47,3 +47,22 @@ The refdata-related switches are:
 
 `params.refdata_dir` defaults to `refdata`.
 
+## Input QC workflow
+
+The standalone input-QC workflow entrypoint is:
+
+```bash
+nextflow run ./pipelines/input_qc.nf -with-conda
+```
+
+It validates paired inputs from `metadata/samples.tsv`, runs FastQC before and
+after filtering, filters reads with fastp, and renders one MultiQC report with
+per-sample before/after filtering metrics.
+
+Main output locations:
+
+- `outs/input_qc/trimmed/` for filtered FASTQs
+- `outs/input_qc/fastqc/` for raw and filtered FastQC artifacts
+- `outs/input_qc/metrics/` for validated manifests, fastp reports, and helper tables
+- `outs/input_qc/multiqc/` for operational MultiQC files
+- `results/qc/input_qc.multiqc.html` for the selected report deliverable

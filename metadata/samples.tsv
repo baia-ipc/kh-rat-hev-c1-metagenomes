@@ -1,0 +1,15 @@
+sample_id	input_read1	input_read2	sequencing_platform	host_species	sample_type	notes
+HAR0012	input_data/HAR0012_1.fastq.gz	input_data/HAR0012_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0013	input_data/HAR0013_1.fastq.gz	input_data/HAR0013_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0040	input_data/HAR0040_1.fastq.gz	input_data/HAR0040_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0052	input_data/HAR0052_1.fastq.gz	input_data/HAR0052_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0056	input_data/HAR0056_1.fastq.gz	input_data/HAR0056_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0057	input_data/HAR0057_1.fastq.gz	input_data/HAR0057_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0058	input_data/HAR0058_1.fastq.gz	input_data/HAR0058_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0375	input_data/HAR0375_1.fastq.gz	input_data/HAR0375_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0378	input_data/HAR0378_1.fastq.gz	input_data/HAR0378_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0391	input_data/HAR0391_1.fastq.gz	input_data/HAR0391_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0408	input_data/HAR0408_1.fastq.gz	input_data/HAR0408_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0442	input_data/HAR0442_1.fastq.gz	input_data/HAR0442_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0472	input_data/HAR0472_1.fastq.gz	input_data/HAR0472_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
+HAR0030	input_data/HAR0030_1.fastq.gz	input_data/HAR0030_2.fastq.gz	Illumina	Rattus norvegicus	liver	HEV-C positive rodent sample
