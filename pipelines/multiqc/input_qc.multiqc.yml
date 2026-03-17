@@ -5,6 +5,13 @@ custom_data:
     plot_type: "html"
     section_name: "Methods summary"
     description: "Compact computational summary of input QC and preprocessing"
+  versions_table:
+    file_format: "tsv"
+    section_name: "Software versions"
+    description: "Versions of the software components used in this workflow"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Software"
   output_locations_table:
     file_format: "tsv"
     section_name: "Output locations"
@@ -23,6 +30,8 @@ custom_data:
 sp:
   methods_summary:
     fn: "input_qc.methods_summary.html"
+  versions_table:
+    fn: "input_qc.software_versions.multiqc.tsv"
   output_locations_table:
     fn: "input_qc.output_locations.multiqc.tsv"
   filtering_summary_table:

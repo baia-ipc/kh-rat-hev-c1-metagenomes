@@ -34,6 +34,10 @@ The standalone refdata workflow uses the same repository-relative locations as
 the main pipeline. Running it independently prepares the exact same `refdata/`
 and `outs/refdata_prep/` content that the main pipeline expects.
 
+The selected MultiQC report deliverable is:
+
+- `results/reports/refdata_prep.multiqc.html`
+
 ## User-configurable parameters
 
 User-editable runtime settings are defined in `config/user.config`.
@@ -52,7 +56,7 @@ The refdata-related switches are:
 The standalone input-QC workflow entrypoint is:
 
 ```bash
-nextflow run ./pipelines/input_qc.nf -with-conda
+bin/run_input_qc.sh -with-conda
 ```
 
 It validates paired inputs from `metadata/samples.tsv`, runs FastQC before and
@@ -65,4 +69,4 @@ Main output locations:
 - `outs/input_qc/fastqc/` for raw and filtered FastQC artifacts
 - `outs/input_qc/metrics/` for validated manifests, fastp reports, and helper tables
 - `outs/input_qc/multiqc/` for operational MultiQC files
-- `results/qc/input_qc.multiqc.html` for the selected report deliverable
+- `results/reports/input_qc.multiqc.html` for the selected report deliverable

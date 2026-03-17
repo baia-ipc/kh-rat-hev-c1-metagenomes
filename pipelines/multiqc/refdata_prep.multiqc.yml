@@ -5,6 +5,13 @@ custom_data:
     plot_type: "html"
     section_name: "Methods summary"
     description: "Compact computational summary of reference-data preparation"
+  versions_table:
+    file_format: "tsv"
+    section_name: "Software, databases, and reference-sequence versions"
+    description: "Software versions, database sources, and accessioned reference assets used by this workflow"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Category"
   output_locations_table:
     file_format: "tsv"
     section_name: "Output locations"
@@ -23,6 +30,8 @@ custom_data:
 sp:
   methods_summary:
     fn: "refdata_prep.methods_summary.html"
+  versions_table:
+    fn: "refdata_prep.software_versions.multiqc.tsv"
   output_locations_table:
     fn: "refdata_prep.output_locations.multiqc.tsv"
   refdata_inventory_table:

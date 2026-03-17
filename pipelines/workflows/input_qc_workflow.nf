@@ -71,6 +71,7 @@ workflow RUN_INPUT_QC {
         .mix(multiqcInputs.methods_html)
         .mix(multiqcInputs.locations_tsv)
         .mix(multiqcInputs.filtering_summary_tsv)
+        .mix(multiqcInputs.software_versions_tsv)
         .collect()
 
     multiqcReport = RUN_INPUT_QC_MULTIQC_REPORT(

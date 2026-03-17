@@ -76,8 +76,9 @@ workflow MAIN_PIPELINE {
     }
 
     log.info "Standalone analyses and the main pipeline share the same repository-relative output contract. Refdata stays under `${params.refdata_dir}`."
+    log.info 'Launching the shared input-QC workflow from the main pipeline.'
     RUN_INPUT_QC()
-    log.info 'Main pipeline completed the refdata gate and input-QC workflow. Downstream HEV-C1 analyses have not been implemented yet.'
+    log.info 'Main pipeline execution reached the current implementation boundary after scheduling input-QC. Downstream HEV-C1 analyses have not been implemented yet.'
 }
 
 workflow {

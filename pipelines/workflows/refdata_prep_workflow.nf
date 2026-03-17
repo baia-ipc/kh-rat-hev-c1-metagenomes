@@ -71,7 +71,11 @@ workflow PREP_REFDATA {
     inventory = inventoryStep.inventory_tsv
     multiqcInputs = PREPARE_REFDATA_PREP_MULTIQC_INPUTS(methodsFile, inventory)
     stagedMultiqcInputs = inventory
-        .mix(multiqcInputs.methods_html, multiqcInputs.locations_tsv)
+        .mix(
+            multiqcInputs.methods_html,
+            multiqcInputs.locations_tsv,
+            multiqcInputs.software_versions_tsv,
+        )
         .collect()
     multiqcReport = RUN_MULTIQC_REPORT(
         multiqcConfig,

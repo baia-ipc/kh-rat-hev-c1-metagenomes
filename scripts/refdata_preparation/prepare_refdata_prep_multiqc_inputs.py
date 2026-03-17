@@ -4,21 +4,24 @@ Prepare MultiQC helper inputs for the refdata-preparation workflow.
 
 Usage:
     prepare_refdata_prep_multiqc_inputs.py [options] <methods_md>
-        <inventory_tsv> <refdata_dir> <download_metadata_dir>
-        <validation_dir> <inventory_dir> <report_path>
+        <inventory_input_tsv> <refdata_dir> <download_metadata_dir>
+        <validation_dir> <inventory_dir> <report_path> <multiqc_env_yml>
 
 Arguments:
     <methods_md>             Methods paragraph file for the workflow.
-    <inventory_tsv>          Refdata inventory TSV produced by the workflow.
+    <inventory_input_tsv>    Staged refdata inventory TSV produced by the workflow.
     <refdata_dir>            Repository-relative refdata directory.
     <download_metadata_dir>  Directory containing download metadata JSON files.
     <validation_dir>         Directory containing validation JSON files.
     <inventory_dir>          Directory containing the inventory TSV.
     <report_path>            Repository-relative path of the MultiQC report.
+    <multiqc_env_yml>        Conda environment file used for MultiQC rendering.
 
 Options:
     -m --methods-html PATH     Write the HTML methods section to PATH.
     -l --locations-tsv PATH    Write the output-locations TSV to PATH.
+    -s --software-versions-tsv PATH
+                                Write the software and reference versions TSV.
     -v --verbose               Enable verbose logging.
     -q --quiet                 Suppress log output.
     -V --version               Show the script version and exit.
@@ -136,16 +139,103 @@ def write_locations_tsv(
             writer.writerow(row)
 
 
+def parse_conda_versions(
+    env_yml: str,
+    package_names: list[str],
+) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    wanted = {name.lower(): name for name in package_names}
+    for raw_line in pathlib.Path(env_yml).read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line.startswith("- "):
+            continue
+        dependency = line[2:].strip()
+        if not dependency or dependency.startswith("pip:"):
+            continue
+        if "=" not in dependency:
+            continue
+        package_name, package_version = dependency.split("=", 1)
+        package_key = package_name.strip().lower()
+        if package_key in wanted:
+            versions[wanted[package_key]] = package_version.strip()
+    return versions
+
+
+def inventory_rows(inventory_tsv: str) -> list[dict[str, str]]:
+    with pathlib.Path(inventory_tsv).open("r", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def write_software_versions_tsv(
+    software_versions_tsv: str,
+    inventory_tsv: str,
+    multiqc_env_yml: str,
+) -> None:
+    package_versions = parse_conda_versions(
+        multiqc_env_yml,
+        ["multiqc", "python"],
+    )
+    rows = [
+        [
+            "database",
+            "NCBI Assembly",
+            "accession-resolved retrieval",
+            "Assembly assets are retrieved from NCBI by accession.",
+        ],
+        [
+            "database",
+            "NCBI Nucleotide",
+            "accession-resolved retrieval",
+            "Sequence records are retrieved from NCBI by accession.",
+        ],
+    ]
+
+    for package_name in sorted(package_versions):
+        display_name = "MultiQC" if package_name == "multiqc" else "Python"
+        description = (
+            "Report aggregation and rendering."
+            if package_name == "multiqc"
+            else "Runtime used inside the MultiQC rendering environment."
+        )
+        rows.append(
+            [
+                "software",
+                display_name,
+                package_versions[package_name],
+                description,
+            ]
+        )
+
+    for row in sorted(inventory_rows(inventory_tsv), key=lambda item: item["organism"]):
+        rows.append(
+            [
+                "reference_sequence",
+                row["organism"],
+                row["accession"],
+                row["reference_id"],
+            ]
+        )
+
+    with pathlib.Path(software_versions_tsv).open(
+        "w", encoding="utf-8", newline=""
+    ) as handle:
+        writer = csv.writer(handle, delimiter="\t")
+        writer.writerow(["Category", "Resource", "Version or accession", "Notes"])
+        writer.writerows(rows)
+
+
 def prepare_refdata_prep_multiqc_inputs(
     methods_md: str,
-    inventory_tsv: str,
+    inventory_input_tsv: str,
     refdata_dir: str,
     download_metadata_dir: str,
     validation_dir: str,
     inventory_dir: str,
     report_path: str,
+    multiqc_env_yml: str,
     methods_html: str,
     locations_tsv: str,
+    software_versions_tsv: str,
 ) -> int:
     write_methods_html(methods_md, methods_html)
     write_locations_tsv(
@@ -154,11 +244,20 @@ def prepare_refdata_prep_multiqc_inputs(
         download_metadata_dir=download_metadata_dir,
         validation_dir=validation_dir,
         inventory_dir=inventory_dir,
-        inventory_tsv=inventory_tsv,
+        inventory_tsv=f"{inventory_dir}/refdata_inventory.tsv",
         report_path=report_path,
+    )
+    write_software_versions_tsv(
+        software_versions_tsv=software_versions_tsv,
+        inventory_tsv=inventory_input_tsv,
+        multiqc_env_yml=multiqc_env_yml,
     )
     logger.info(f"Wrote methods HTML to `{methods_html}`.")
     logger.info(f"Wrote output locations TSV to `{locations_tsv}`.")
+    logger.info(
+        f"Wrote software and reference versions TSV to "
+        f"`{software_versions_tsv}`."
+    )
     return 0
 
 
@@ -169,27 +268,34 @@ if __name__ == "__main__":
     set_logger(verbose, quiet)
 
     methods_md = str(arguments["<methods_md>"])
-    inventory_tsv = str(arguments["<inventory_tsv>"])
+    inventory_input_tsv = str(arguments["<inventory_input_tsv>"])
     refdata_dir = str(arguments["<refdata_dir>"])
     download_metadata_dir = str(arguments["<download_metadata_dir>"])
     validation_dir = str(arguments["<validation_dir>"])
     inventory_dir = str(arguments["<inventory_dir>"])
     report_path = str(arguments["<report_path>"])
+    multiqc_env_yml = str(arguments["<multiqc_env_yml>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
     locations_tsv = require_option(
         arguments["--locations-tsv"], "--locations-tsv"
+    )
+    software_versions_tsv = require_option(
+        arguments["--software-versions-tsv"],
+        "--software-versions-tsv",
     )
 
     sys.exit(
         prepare_refdata_prep_multiqc_inputs(
             methods_md=methods_md,
-            inventory_tsv=inventory_tsv,
+            inventory_input_tsv=inventory_input_tsv,
             refdata_dir=refdata_dir,
             download_metadata_dir=download_metadata_dir,
             validation_dir=validation_dir,
             inventory_dir=inventory_dir,
             report_path=report_path,
+            multiqc_env_yml=multiqc_env_yml,
             methods_html=methods_html,
             locations_tsv=locations_tsv,
+            software_versions_tsv=software_versions_tsv,
         )
     )

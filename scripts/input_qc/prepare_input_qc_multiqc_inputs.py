@@ -4,7 +4,8 @@ Prepare MultiQC helper inputs for the input-QC workflow.
 
 Usage:
     prepare_input_qc_multiqc_inputs.py [options] <methods_md> <report_path>
-        <fastqc_dir> <trimmed_dir> <metrics_dir> <fastp_json>...
+        <fastqc_dir> <trimmed_dir> <metrics_dir> <input_qc_env_yml>
+        <fastp_json>...
 
 Arguments:
     <methods_md>   Methods paragraph file for the workflow.
@@ -12,12 +13,14 @@ Arguments:
     <fastqc_dir>   Repository-relative FastQC output directory.
     <trimmed_dir>  Repository-relative trimmed-read output directory.
     <metrics_dir>  Repository-relative metrics directory.
+    <input_qc_env_yml>  Conda environment file used for the workflow tools.
     <fastp_json>   fastp JSON report to include in the summary.
 
 Options:
     -m --methods-html PATH            Write the HTML methods section to PATH.
     -l --locations-tsv PATH           Write the output-locations TSV to PATH.
     -s --filtering-summary-tsv PATH   Write the filtering summary TSV to PATH.
+    -w --software-versions-tsv PATH   Write the software versions TSV to PATH.
     -v --verbose                      Enable verbose logging.
     -q --quiet                        Suppress log output.
     -V --version                      Show the script version and exit.
@@ -110,6 +113,64 @@ def write_locations_tsv(
         writer.writerows(rows)
 
 
+def parse_conda_versions(
+    env_yml: str,
+    package_names: list[str],
+) -> dict[str, str]:
+    versions: dict[str, str] = {}
+    wanted = {name.lower(): name for name in package_names}
+    for raw_line in pathlib.Path(env_yml).read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line.startswith("- "):
+            continue
+        dependency = line[2:].strip()
+        if not dependency or dependency.startswith("pip:"):
+            continue
+        if "=" not in dependency:
+            continue
+        package_name, package_version = dependency.split("=", 1)
+        package_key = package_name.strip().lower()
+        if package_key in wanted:
+            versions[wanted[package_key]] = package_version.strip()
+    return versions
+
+
+def write_software_versions_tsv(
+    software_versions_tsv: str,
+    input_qc_env_yml: str,
+) -> None:
+    package_versions = parse_conda_versions(
+        input_qc_env_yml,
+        ["fastp", "fastqc", "multiqc", "python"],
+    )
+    descriptions = {
+        "fastp": "Adapter trimming, filtering, and per-sample preprocessing metrics.",
+        "fastqc": "Raw and filtered read quality summaries.",
+        "multiqc": "Aggregation of per-tool QC outputs into one report.",
+        "python": "Runtime used in the analysis conda environment.",
+    }
+    display_names = {
+        "fastp": "fastp",
+        "fastqc": "FastQC",
+        "multiqc": "MultiQC",
+        "python": "Python",
+    }
+
+    with pathlib.Path(software_versions_tsv).open(
+        "w", encoding="utf-8", newline=""
+    ) as handle:
+        writer = csv.writer(handle, delimiter="\t")
+        writer.writerow(["Software", "Version", "Notes"])
+        for package_name in sorted(package_versions):
+            writer.writerow(
+                [
+                    display_names[package_name],
+                    package_versions[package_name],
+                    descriptions[package_name],
+                ]
+            )
+
+
 def filtering_summary_row(fastp_json: str) -> list[Any]:
     sample_id = sample_id_from_fastp_path(fastp_json)
     payload = json.loads(pathlib.Path(fastp_json).read_text(encoding="utf-8"))
@@ -172,10 +233,12 @@ def prepare_input_qc_multiqc_inputs(
     fastqc_dir: str,
     trimmed_dir: str,
     metrics_dir: str,
+    input_qc_env_yml: str,
     fastp_jsons: list[str],
     methods_html: str,
     locations_tsv: str,
     filtering_summary_tsv: str,
+    software_versions_tsv: str,
 ) -> int:
     write_methods_html(methods_md, methods_html)
     write_locations_tsv(
@@ -186,10 +249,14 @@ def prepare_input_qc_multiqc_inputs(
         metrics_dir=metrics_dir,
     )
     write_filtering_summary_tsv(filtering_summary_tsv, fastp_jsons)
+    write_software_versions_tsv(software_versions_tsv, input_qc_env_yml)
     logger.info(f"Wrote methods HTML to `{methods_html}`.")
     logger.info(f"Wrote output locations TSV to `{locations_tsv}`.")
     logger.info(
         f"Wrote filtering summary TSV to `{filtering_summary_tsv}`."
+    )
+    logger.info(
+        f"Wrote software versions TSV to `{software_versions_tsv}`."
     )
     return 0
 
@@ -205,12 +272,17 @@ if __name__ == "__main__":
     fastqc_dir = str(arguments["<fastqc_dir>"])
     trimmed_dir = str(arguments["<trimmed_dir>"])
     metrics_dir = str(arguments["<metrics_dir>"])
+    input_qc_env_yml = str(arguments["<input_qc_env_yml>"])
     fastp_jsons = [str(path) for path in arguments["<fastp_json>"]]
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
     locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
     filtering_summary_tsv = require_option(
         arguments["--filtering-summary-tsv"],
         "--filtering-summary-tsv",
+    )
+    software_versions_tsv = require_option(
+        arguments["--software-versions-tsv"],
+        "--software-versions-tsv",
     )
 
     sys.exit(
@@ -220,9 +292,11 @@ if __name__ == "__main__":
             fastqc_dir=fastqc_dir,
             trimmed_dir=trimmed_dir,
             metrics_dir=metrics_dir,
+            input_qc_env_yml=input_qc_env_yml,
             fastp_jsons=fastp_jsons,
             methods_html=methods_html,
             locations_tsv=locations_tsv,
             filtering_summary_tsv=filtering_summary_tsv,
+            software_versions_tsv=software_versions_tsv,
         )
     )
