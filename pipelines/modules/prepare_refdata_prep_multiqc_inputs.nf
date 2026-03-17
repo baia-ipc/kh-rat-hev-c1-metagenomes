@@ -1,0 +1,39 @@
+/*
+ * Prepare MultiQC helper files for the refdata-preparation workflow.
+ *
+ * Method:
+ * - reads the methods paragraph for the workflow
+ * - creates a custom HTML section for MultiQC
+ * - creates a table describing the repository-relative output locations
+ *
+ * Usage:
+ *   Import `PREPARE_REFDATA_PREP_MULTIQC_INPUTS` after the refdata inventory
+ *   has been created.
+ *
+ */
+process PREPARE_REFDATA_PREP_MULTIQC_INPUTS {
+    label 'refdata_report'
+    publishDir "${projectDir}/../${params.refdata_prep_multiqc_outs_dir}", mode: 'copy', overwrite: true
+
+    input:
+    path(methods_md)
+    path(inventory_tsv)
+
+    output:
+    path("refdata_prep.methods_summary.html"), emit: methods_html
+    path("refdata_prep.output_locations.multiqc.tsv"), emit: locations_tsv
+
+    script:
+    """
+    python3 ${projectDir}/../scripts/refdata_preparation/prepare_refdata_prep_multiqc_inputs.py \\
+      ${methods_md.inspect()} \\
+      ${"${params.refdata_prep_inventory_dir}/refdata_inventory.tsv".inspect()} \\
+      ${params.refdata_dir.inspect()} \\
+      ${params.refdata_prep_download_metadata_dir.inspect()} \\
+      ${params.refdata_prep_validation_dir.inspect()} \\
+      ${params.refdata_prep_inventory_dir.inspect()} \\
+      ${"${params.refdata_prep_multiqc_results_dir}/${params.refdata_prep_multiqc_report_name}".inspect()} \\
+      --methods-html "refdata_prep.methods_summary.html" \\
+      --locations-tsv "refdata_prep.output_locations.multiqc.tsv"
+    """
+}

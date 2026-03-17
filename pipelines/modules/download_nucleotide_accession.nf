@@ -1,0 +1,39 @@
+/*
+ * Download a sequence file, given the accession listed in the reference manifest.
+ *
+ * Method:
+ * - downloads an accession-resolved FASTA from NCBI nucleotide EUtils
+ * - stores the unchanged file in the configured refdata directory
+ * - emits a JSON metadata record describing the downloaded asset
+ *
+ * Usage:
+ *   Import `DOWNLOAD_NUCLEOTIDE_ACCESSION` into a workflow that provides one
+ *   metadata map per reference accession.
+ *
+ */
+process DOWNLOAD_NUCLEOTIDE_ACCESSION {
+    tag { "${meta.reference_id}:${meta.accession}" }
+    label 'refdata_download'
+    publishDir "${projectDir}/../${params.refdata_prep_download_metadata_dir}", mode: 'copy', overwrite: true
+
+    input:
+    val(meta)
+
+    output:
+    tuple val(meta), path("${meta.reference_id}__${meta.accession}.download.json")
+
+    script:
+    def forceFlag = params.force_refdata_download ? '--force' : ''
+    """
+    python3 ${projectDir}/../scripts/refdata_preparation/download_nucleotide_reference.py \\
+      ${meta.reference_id.inspect()} \\
+      ${meta.organism.inspect()} \\
+      ${meta.accession.inspect()} \\
+      ${meta.accession_kind.inspect()} \\
+      ${meta.intended_use.inspect()} \\
+      ${"${projectDir}/../${params.refdata_dir}".inspect()} \\
+      ${params.refdata_dir.inspect()} \\
+      --meta-json ${"${meta.reference_id}__${meta.accession}.download.json".inspect()} \\
+      ${forceFlag}
+    """
+}

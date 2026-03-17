@@ -16,3 +16,5 @@ derived_data/*
 
 results/*
 !results/.gitkeep
+
+__pycache__/

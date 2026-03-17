@@ -1,0 +1,2 @@
+reference_id	organism	accession	accession_kind	intended_use	notes
+hev_c1_reference	Rat hepatitis E virus C1	NC_038504.1	nucleotide	viral_reference	Single-reference manifest for lightweight refdata integration testing
