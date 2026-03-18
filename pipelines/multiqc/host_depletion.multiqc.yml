@@ -1,0 +1,47 @@
+title: "Host Depletion - Report"
+
+custom_data:
+  methods_summary:
+    plot_type: "html"
+    section_name: "Methods summary"
+    description: "Compact computational summary of host depletion"
+  versions_table:
+    file_format: "tsv"
+    section_name: "Software, databases, and reference-sequence versions"
+    description: "Software versions, database sources, and accessioned reference assets used by this workflow"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Entry ID"
+  output_locations_table:
+    file_format: "tsv"
+    section_name: "Output locations"
+    description: "Repository-relative locations of the main host-depletion outputs"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Artifact"
+  read_accounting_table:
+    file_format: "tsv"
+    section_name: "Read accounting"
+    description: "Per-sample read retention after rat and human depletion"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  nucleotide_accounting_table:
+    file_format: "tsv"
+    section_name: "Nucleotide accounting"
+    description: "Per-sample nucleotide retention after rat and human depletion"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+
+sp:
+  methods_summary:
+    fn: "host_depletion.methods_summary.html"
+  versions_table:
+    fn: "host_depletion.software_versions.multiqc.tsv"
+  output_locations_table:
+    fn: "host_depletion.output_locations.multiqc.tsv"
+  read_accounting_table:
+    fn: "host_depletion.read_accounting.tsv"
+  nucleotide_accounting_table:
+    fn: "host_depletion.nucleotide_accounting.tsv"

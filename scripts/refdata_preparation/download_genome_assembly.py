@@ -27,6 +27,7 @@ Options:
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import pathlib
@@ -85,6 +86,17 @@ def download_file(url: str, target_path: pathlib.Path) -> None:
     with urllib.request.urlopen(request) as response:
         with target_path.open("wb") as handle:
             shutil.copyfileobj(response, handle)
+
+
+def validate_gzip_file(path: pathlib.Path) -> None:
+    try:
+        with gzip.open(path, "rb") as handle:
+            for _ in iter(lambda: handle.read(1024 * 1024), b""):
+                pass
+    except OSError as exc:
+        raise SystemExit(
+            f"Genome assembly archive `{path}` is not a valid gzip file: {exc}"
+        ) from exc
 
 
 def lookup_assembly_download_url(accession: str) -> str:
@@ -178,7 +190,24 @@ def download_genome_assembly(
     tmp_file = target_file.with_suffix(f"{target_file.suffix}.tmp")
 
     downloaded = False
-    if force or not target_file.exists() or target_file.stat().st_size == 0:
+    reuse_existing = target_file.exists() and target_file.stat().st_size > 0 and not force
+
+    if reuse_existing:
+        logger.info(
+            f"Validating existing genome assembly for `{accession}` at "
+            f"`{target_file}`."
+        )
+        try:
+            validate_gzip_file(target_file)
+        except SystemExit:
+            logger.warning(
+                f"Existing genome assembly for `{accession}` is invalid. "
+                "Redownloading the archive."
+            )
+            target_file.unlink(missing_ok=True)
+            reuse_existing = False
+
+    if force or not reuse_existing:
         logger.info(f"Downloading genome assembly `{accession}`.")
         try:
             download_file(source_url, tmp_file)
@@ -187,6 +216,7 @@ def download_genome_assembly(
                 f"Failed to download genome assembly `{accession}` from "
                 f"`{source_url}`: {exc}"
             ) from exc
+        validate_gzip_file(tmp_file)
         tmp_file.replace(target_file)
         downloaded = True
     else:

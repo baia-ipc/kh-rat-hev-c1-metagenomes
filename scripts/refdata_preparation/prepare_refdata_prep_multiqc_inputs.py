@@ -177,12 +177,14 @@ def write_software_versions_tsv(
     )
     rows = [
         [
+            "db_ncbi_assembly",
             "database",
             "NCBI Assembly",
             "accession-resolved retrieval",
             "Assembly assets are retrieved from NCBI by accession.",
         ],
         [
+            "db_ncbi_nucleotide",
             "database",
             "NCBI Nucleotide",
             "accession-resolved retrieval",
@@ -199,6 +201,7 @@ def write_software_versions_tsv(
         )
         rows.append(
             [
+                f"software_{package_name}",
                 "software",
                 display_name,
                 package_versions[package_name],
@@ -207,12 +210,22 @@ def write_software_versions_tsv(
         )
 
     for row in sorted(inventory_rows(inventory_tsv), key=lambda item: item["organism"]):
+        reference_id = row["reference_id"]
+        if reference_id == "human_host_reference":
+            entry_id = "ref_seq_human"
+        elif reference_id == "rat_host_reference":
+            entry_id = "ref_seq_rat"
+        elif reference_id == "hev_c1_reference":
+            entry_id = "ref_seq_hev_c1"
+        else:
+            entry_id = f"ref_seq_{reference_id}"
         rows.append(
             [
+                entry_id,
                 "reference_sequence",
                 row["organism"],
                 row["accession"],
-                row["reference_id"],
+                reference_id,
             ]
         )
 
@@ -220,7 +233,9 @@ def write_software_versions_tsv(
         "w", encoding="utf-8", newline=""
     ) as handle:
         writer = csv.writer(handle, delimiter="\t")
-        writer.writerow(["Category", "Resource", "Version or accession", "Notes"])
+        writer.writerow(
+            ["Entry ID", "Category", "Resource", "Version or accession", "Notes"]
+        )
         writer.writerows(rows)
 
 

@@ -1,0 +1,11 @@
+name: host_depletion
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - docopt=0.6.2
+  - loguru=0.7.2
+  - bwa=0.7.18
+  - samtools=1.22.1
+  - multiqc=1.22

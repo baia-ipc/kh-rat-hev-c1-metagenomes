@@ -82,5 +82,6 @@ workflow RUN_INPUT_QC {
     emit:
     validated_manifest = validatedManifest
     trimmed_reads = trimmed.trimmed_reads
+    fastp_json = trimmed.fastp_json
     multiqc_report = multiqcReport.report_html
 }

@@ -11,7 +11,7 @@ custom_data:
     description: "Software versions, database sources, and accessioned reference assets used by this workflow"
     plot_type: "table"
     pconfig:
-      col1_header: "Category"
+      col1_header: "Entry ID"
   output_locations_table:
     file_format: "tsv"
     section_name: "Output locations"

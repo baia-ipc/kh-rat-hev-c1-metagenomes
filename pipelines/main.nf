@@ -7,6 +7,7 @@
  * - calls `PREP_REFDATA` when references are missing and auto-preparation is
  *   enabled
  * - runs the shared input-QC workflow after the reference gate succeeds
+ * - runs the shared host-depletion workflow on trimmed reads
  *
  * Usage:
  *   Run this file as the top-level pipeline interface, directly or through a
@@ -17,6 +18,7 @@ nextflow.enable.dsl = 2
 
 include { PREP_REFDATA } from './workflows/refdata_prep_workflow'
 include { RUN_INPUT_QC } from './workflows/input_qc_workflow'
+include { HOST_DEPLETION_CORE } from './workflows/host_depletion_workflow'
 
 def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
@@ -77,8 +79,10 @@ workflow MAIN_PIPELINE {
 
     log.info "Standalone analyses and the main pipeline share the same repository-relative output contract. Refdata stays under `${params.refdata_dir}`."
     log.info 'Launching the shared input-QC workflow from the main pipeline.'
-    RUN_INPUT_QC()
-    log.info 'Main pipeline execution reached the current implementation boundary after scheduling input-QC. Downstream HEV-C1 analyses have not been implemented yet.'
+    inputQc = RUN_INPUT_QC()
+    log.info 'Launching the shared host-depletion workflow from the main pipeline.'
+    HOST_DEPLETION_CORE(inputQc.trimmed_reads, inputQc.fastp_json)
+    log.info 'Main pipeline execution reached the current implementation boundary after scheduling host depletion. Downstream HEV-C1 analyses have not been implemented yet.'
 }
 
 workflow {

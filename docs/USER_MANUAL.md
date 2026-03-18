@@ -70,3 +70,29 @@ Main output locations:
 - `outs/input_qc/metrics/` for validated manifests, fastp reports, and helper tables
 - `outs/input_qc/multiqc/` for operational MultiQC files
 - `results/reports/input_qc.multiqc.html` for the selected report deliverable
+
+## Host depletion workflow
+
+The standalone host-depletion workflow entrypoint is:
+
+```bash
+bin/run_host_depletion.sh -with-conda
+```
+
+It validates the trimmed reads and `fastp` metrics produced by `input_qc`,
+builds BWA indexes for the rat and human references, removes rat reads first,
+removes human reads second, and renders one MultiQC report with per-sample
+read accounting.
+
+Main output locations:
+
+- `derived_data/host_depletion/indexes/` for the derived BWA indexes
+- `outs/host_depletion/bam/` for audit BAMs and BAM indexes
+- `outs/host_depletion/clean_reads/` for rat- and human-depleted FASTQs
+- `outs/host_depletion/metrics/` for validated manifests, stage summaries, and read-accounting tables
+- `outs/host_depletion/multiqc/` for operational MultiQC files
+- `results/reports/host_depletion.multiqc.html` for the selected report deliverable
+
+The main pipeline calls the same host-depletion core workflow on the trimmed
+reads emitted by `input_qc`, so standalone and orchestrated runs share the same
+repository-relative outputs.
