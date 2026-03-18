@@ -1,20 +1,10 @@
 .nextflow/
 .nextflow.log*
 work/
-
-refdata/*
-!refdata/.gitkeep
-
-outs/*
-!outs/.gitkeep
-!outs/refdata_prep/
-outs/refdata_prep/*
-!outs/refdata_prep/.gitkeep
-
-derived_data/*
-!derived_data/.gitkeep
-
-results/*
-!results/.gitkeep
+input_data/
+refdata/
+outs/
+derived_data/
+results/
 
 __pycache__/

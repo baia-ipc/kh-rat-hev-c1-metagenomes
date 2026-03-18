@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "${repo_root}"
+source "$(dirname "${BASH_SOURCE[0]}")/_workspace_common.sh"
 
-nextflow run pipelines/host_depletion.nf "$@"
+hev_c1_parse_run_args "$@"
+hev_c1_run_nextflow \
+    "${HEV_C1_WORKSPACE}" \
+    "${HEV_C1_RUN_ID}" \
+    "pipelines/host_depletion.nf" \
+    "${HEV_C1_EXTRA_ARGS[@]}"

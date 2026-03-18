@@ -15,7 +15,7 @@
 process VALIDATE_REFERENCE_ASSET {
     tag { "${meta.reference_id}:${meta.accession}" }
     label 'refdata_validation'
-    publishDir "${projectDir}/../${params.refdata_prep_validation_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.refdata_prep_validation_dir}", mode: 'copy', overwrite: true
 
     input:
     tuple val(meta), path(download_meta_json)
@@ -27,7 +27,7 @@ process VALIDATE_REFERENCE_ASSET {
     """
     python3 ${projectDir}/../scripts/refdata_preparation/validate_reference.py \\
       ${download_meta_json.inspect()} \\
-      ${"${projectDir}/..".inspect()} \\
+      ${launchDir.inspect()} \\
       --record-json ${"${meta.reference_id}__${meta.accession}.validation.json".inspect()}
     """
 }

@@ -13,7 +13,7 @@
  */
 process VALIDATE_INPUT_QC_MANIFEST {
     label 'input_qc_light'
-    publishDir "${projectDir}/../${params.input_qc_metrics_dir}", mode: 'copy', overwrite: true, pattern: "validated_samples.tsv"
+    publishDir "${launchDir}/${params.input_qc_metrics_dir}", mode: 'copy', overwrite: true, pattern: "validated_samples.tsv"
 
     input:
     path(samples_manifest)
@@ -25,7 +25,7 @@ process VALIDATE_INPUT_QC_MANIFEST {
     """
     python3 ${projectDir}/../scripts/input_qc/validate_input_qc_manifest.py \\
       ${samples_manifest.inspect()} \\
-      ${"${projectDir}/..".inspect()} \\
+      ${launchDir.inspect()} \\
       --output-tsv "validated_samples.tsv"
     """
 }

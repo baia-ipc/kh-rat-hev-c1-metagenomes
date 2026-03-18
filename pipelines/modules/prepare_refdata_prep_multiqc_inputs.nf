@@ -15,7 +15,7 @@
  */
 process PREPARE_REFDATA_PREP_MULTIQC_INPUTS {
     label 'refdata_report'
-    publishDir "${projectDir}/../${params.refdata_prep_multiqc_outs_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.refdata_prep_multiqc_outs_dir}", mode: 'copy', overwrite: true
 
     input:
     path(methods_md)

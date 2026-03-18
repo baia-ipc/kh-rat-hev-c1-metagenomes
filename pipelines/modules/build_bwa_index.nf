@@ -15,7 +15,7 @@ process BUILD_BWA_INDEX {
     tag { meta.reference_id }
     label 'host_depletion_index'
     conda "${projectDir}/../${params.host_depletion_env}"
-    publishDir { "${projectDir}/../${params.host_depletion_index_dir}/${meta.reference_id}" }, mode: 'copy', overwrite: true
+    publishDir { "${launchDir}/${params.host_depletion_index_dir}/${meta.reference_id}" }, mode: 'copy', overwrite: true
 
     input:
     tuple val(meta), path(reference_asset)

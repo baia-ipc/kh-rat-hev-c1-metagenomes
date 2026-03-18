@@ -15,8 +15,8 @@
  */
 process PREPARE_HOST_DEPLETION_MULTIQC_INPUTS {
     label 'host_depletion_light'
-    publishDir "${projectDir}/../${params.host_depletion_multiqc_outs_dir}", mode: 'copy', overwrite: true
-    publishDir "${projectDir}/../${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "host_depletion.read_accounting.tsv"
+    publishDir "${launchDir}/${params.host_depletion_multiqc_outs_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "host_depletion.read_accounting.tsv"
 
     input:
     path(methods_md)
@@ -40,6 +40,7 @@ process PREPARE_HOST_DEPLETION_MULTIQC_INPUTS {
       ${methods_md.inspect()} \\
       ${diagram_svg.inspect()} \\
       ${reference_manifest.inspect()} \\
+      ${launchDir.inspect()} \\
       ${"${params.host_depletion_multiqc_results_dir}/${params.host_depletion_multiqc_report_name}".inspect()} \\
       ${params.host_depletion_bam_dir.inspect()} \\
       ${params.host_depletion_clean_reads_dir.inspect()} \\

@@ -15,9 +15,9 @@ process FASTP_FILTER_READS {
     tag { sample_id }
     label 'input_qc_tool'
     conda "${projectDir}/../${params.input_qc_env}"
-    publishDir "${projectDir}/../${params.input_qc_trimmed_dir}", mode: 'copy', overwrite: true, pattern: "*.trimmed.fastq.gz"
-    publishDir "${projectDir}/../${params.input_qc_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.fastp.json"
-    publishDir "${projectDir}/../${params.input_qc_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.fastp.html"
+    publishDir "${launchDir}/${params.input_qc_trimmed_dir}", mode: 'copy', overwrite: true, pattern: "*.trimmed.fastq.gz"
+    publishDir "${launchDir}/${params.input_qc_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.fastp.json"
+    publishDir "${launchDir}/${params.input_qc_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.fastp.html"
 
     input:
     tuple val(sample_id), path(read1), path(read2)

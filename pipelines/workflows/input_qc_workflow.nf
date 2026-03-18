@@ -21,16 +21,20 @@ include { FASTP_FILTER_READS } from '../modules/fastp'
 include { PREPARE_INPUT_QC_MULTIQC_INPUTS } from '../modules/prepare_input_qc_multiqc_inputs'
 include { RUN_INPUT_QC_MULTIQC_REPORT } from '../modules/run_input_qc_multiqc_report'
 
-def repoRelativePath(relativePath) {
+def codeRelativePath(relativePath) {
     new File(projectDir.toString(), "../${relativePath}").canonicalPath
+}
+
+def runtimeRelativePath(relativePath) {
+    new File(launchDir.toString(), relativePath.toString()).canonicalPath
 }
 
 workflow RUN_INPUT_QC {
     main:
-    manifestFile = file(repoRelativePath(params.input_qc_manifest.toString()))
-    methodsFile = file(repoRelativePath(params.input_qc_methods_file.toString()))
-    diagramFile = file(repoRelativePath(params.input_qc_diagram_svg.toString()))
-    multiqcConfig = file(repoRelativePath(params.input_qc_multiqc_config.toString()))
+    manifestFile = file(runtimeRelativePath(params.input_qc_manifest.toString()))
+    methodsFile = file(codeRelativePath(params.input_qc_methods_file.toString()))
+    diagramFile = file(codeRelativePath(params.input_qc_diagram_svg.toString()))
+    multiqcConfig = file(codeRelativePath(params.input_qc_multiqc_config.toString()))
 
     if (!manifestFile.exists()) {
         error("Input-QC manifest `${params.input_qc_manifest}` was not found.")
@@ -53,8 +57,8 @@ workflow RUN_INPUT_QC {
         .map { row ->
             tuple(
                 row.sample_id?.trim(),
-                file(repoRelativePath(row.input_read1?.trim())),
-                file(repoRelativePath(row.input_read2?.trim()))
+                file(runtimeRelativePath(row.input_read1?.trim())),
+                file(runtimeRelativePath(row.input_read2?.trim()))
             )
         }
 

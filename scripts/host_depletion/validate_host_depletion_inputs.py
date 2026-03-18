@@ -3,12 +3,12 @@
 Validate the trimmed-read inputs required for host depletion.
 
 Usage:
-    validate_host_depletion_inputs.py [options] <samples_tsv> <project_root>
+    validate_host_depletion_inputs.py [options] <samples_tsv> <runtime_root>
         <trimmed_dir> <input_qc_metrics_dir>
 
 Arguments:
     <samples_tsv>            Sample manifest to validate.
-    <project_root>           Repository root used to resolve manifest paths.
+    <runtime_root>           Run root used to resolve manifest paths.
     <trimmed_dir>            Repository-relative trimmed-read directory.
     <input_qc_metrics_dir>   Repository-relative input-QC metrics directory.
 
@@ -76,11 +76,11 @@ def expected_paths(
 
 def validate_rows(
     rows: Iterable[dict[str, str]],
-    project_root: str,
+    runtime_root: str,
     trimmed_dir: str,
     input_qc_metrics_dir: str,
 ) -> list[dict[str, str]]:
-    project_root_path = pathlib.Path(project_root)
+    runtime_root_path = pathlib.Path(runtime_root)
     validated: list[dict[str, str]] = []
     seen_sample_ids: set[str] = set()
 
@@ -92,7 +92,7 @@ def validate_rows(
 
         rel_paths = expected_paths(sample_id, trimmed_dir, input_qc_metrics_dir)
         for field_name, rel_path in rel_paths.items():
-            path = project_root_path / rel_path
+            path = runtime_root_path / rel_path
             if not path.exists():
                 raise SystemExit(
                     f"Required host-depletion input `{field_name}` for `{sample_id}` "
@@ -129,7 +129,7 @@ def write_rows(output_tsv: str, rows: list[dict[str, str]]) -> None:
 
 def validate_host_depletion_inputs(
     samples_tsv: str,
-    project_root: str,
+    runtime_root: str,
     trimmed_dir: str,
     input_qc_metrics_dir: str,
     output_tsv: str,
@@ -137,7 +137,7 @@ def validate_host_depletion_inputs(
     rows = read_rows(samples_tsv)
     validated_rows = validate_rows(
         rows=rows,
-        project_root=project_root,
+        runtime_root=runtime_root,
         trimmed_dir=trimmed_dir,
         input_qc_metrics_dir=input_qc_metrics_dir,
     )
@@ -153,7 +153,7 @@ if __name__ == "__main__":
     set_logger(verbose, quiet)
 
     samples_tsv = str(arguments["<samples_tsv>"])
-    project_root = str(arguments["<project_root>"])
+    runtime_root = str(arguments["<runtime_root>"])
     trimmed_dir = str(arguments["<trimmed_dir>"])
     input_qc_metrics_dir = str(arguments["<input_qc_metrics_dir>"])
     output_tsv = require_option(arguments["--output-tsv"], "--output-tsv")
@@ -161,7 +161,7 @@ if __name__ == "__main__":
     sys.exit(
         validate_host_depletion_inputs(
             samples_tsv=samples_tsv,
-            project_root=project_root,
+            runtime_root=runtime_root,
             trimmed_dir=trimmed_dir,
             input_qc_metrics_dir=input_qc_metrics_dir,
             output_tsv=output_tsv,

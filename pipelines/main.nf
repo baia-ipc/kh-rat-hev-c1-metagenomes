@@ -24,14 +24,14 @@ def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
 }
 
-def repoPath(relativePath) {
-    new File(repoRootDir(), relativePath.toString())
+def runtimePath(relativePath) {
+    new File(launchDir.toString(), relativePath.toString())
 }
 
 def readReferenceManifest() {
-    def manifestFile = repoPath(params.reference_manifest)
+    def manifestFile = runtimePath(params.reference_manifest)
     if (!manifestFile.exists()) {
-        error("Reference manifest `${params.reference_manifest}` was not found under the project directory.")
+        error("Reference manifest `${params.reference_manifest}` was not found under the run workspace.")
     }
 
     def lines = manifestFile.readLines().findAll { it.trim() }
@@ -49,7 +49,7 @@ def readReferenceManifest() {
 }
 
 def missingReferenceRows(List<Map> rows) {
-    def refdataRoot = repoPath(params.refdata_dir)
+    def refdataRoot = runtimePath(params.refdata_dir)
     rows.findAll { row ->
         def targetDir = new File(refdataRoot, row.reference_id)
         !targetDir.exists() || !targetDir.isDirectory() || ((targetDir.listFiles() ?: []) as List).isEmpty()
@@ -69,7 +69,7 @@ workflow MAIN_PIPELINE {
         } else {
             error(
                 "Missing reference assets under `${params.refdata_dir}`: ${missingSummary}. " +
-                "Either set `params.auto_prepare_refdata = true` or point `params.refdata_dir` to a repository-relative directory " +
+                "Either set `params.auto_prepare_refdata = true` or point `params.refdata_dir` to a run-visible directory " +
                 "containing the reference-ID-based folders expected by the manifest `${params.reference_manifest}`."
             )
         }
@@ -77,7 +77,7 @@ workflow MAIN_PIPELINE {
         log.info "All reference assets required by `${params.reference_manifest}` are already available under `${params.refdata_dir}`. Skipping refdata prep."
     }
 
-    log.info "Standalone analyses and the main pipeline share the same repository-relative output contract. Refdata stays under `${params.refdata_dir}`."
+    log.info "Standalone analyses and the main pipeline share the same run-local output contract. Refdata stays under `${params.refdata_dir}`."
     log.info 'Launching the shared input-QC workflow from the main pipeline.'
     inputQc = RUN_INPUT_QC()
     log.info 'Launching the shared host-depletion workflow from the main pipeline.'

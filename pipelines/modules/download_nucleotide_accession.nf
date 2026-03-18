@@ -14,7 +14,7 @@
 process DOWNLOAD_NUCLEOTIDE_ACCESSION {
     tag { "${meta.reference_id}:${meta.accession}" }
     label 'refdata_download'
-    publishDir "${projectDir}/../${params.refdata_prep_download_metadata_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.refdata_prep_download_metadata_dir}", mode: 'copy', overwrite: true
 
     input:
     val(meta)
@@ -31,7 +31,7 @@ process DOWNLOAD_NUCLEOTIDE_ACCESSION {
       ${meta.accession.inspect()} \\
       ${meta.accession_kind.inspect()} \\
       ${meta.intended_use.inspect()} \\
-      ${"${projectDir}/../${params.refdata_dir}".inspect()} \\
+      ${"${launchDir}/${params.refdata_dir}".inspect()} \\
       ${params.refdata_dir.inspect()} \\
       --meta-json ${"${meta.reference_id}__${meta.accession}.download.json".inspect()} \\
       ${forceFlag}

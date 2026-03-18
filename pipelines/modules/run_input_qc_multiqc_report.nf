@@ -15,8 +15,8 @@ process RUN_INPUT_QC_MULTIQC_REPORT {
     tag "multiqc"
     label 'input_qc_report'
     conda "${projectDir}/../${params.input_qc_env}"
-    publishDir "${projectDir}/../${params.input_qc_multiqc_outs_dir}", mode: 'copy', overwrite: true
-    publishDir "${projectDir}/../${params.input_qc_multiqc_results_dir}", mode: 'copy', pattern: "${params.input_qc_multiqc_report_name}", overwrite: true
+    publishDir "${launchDir}/${params.input_qc_multiqc_outs_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.input_qc_multiqc_results_dir}", mode: 'copy', pattern: "${params.input_qc_multiqc_report_name}", overwrite: true
 
     input:
     path(multiqc_config)

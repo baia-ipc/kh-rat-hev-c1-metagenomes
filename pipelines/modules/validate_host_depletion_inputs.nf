@@ -13,7 +13,7 @@
  */
 process VALIDATE_HOST_DEPLETION_INPUTS {
     label 'host_depletion_light'
-    publishDir "${projectDir}/../${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "validated_host_depletion_samples.tsv"
+    publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "validated_host_depletion_samples.tsv"
 
     input:
     path(samples_manifest)
@@ -25,7 +25,7 @@ process VALIDATE_HOST_DEPLETION_INPUTS {
     """
     python3 ${projectDir}/../scripts/host_depletion/validate_host_depletion_inputs.py \\
       ${samples_manifest.inspect()} \\
-      ${"${projectDir}/..".inspect()} \\
+      ${launchDir.inspect()} \\
       ${params.input_qc_trimmed_dir.inspect()} \\
       ${params.input_qc_metrics_dir.inspect()} \\
       --output-tsv "validated_host_depletion_samples.tsv"

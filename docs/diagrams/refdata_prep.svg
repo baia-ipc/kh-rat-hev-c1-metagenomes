@@ -48,10 +48,12 @@
   <circle class="station" cx="1400" cy="86" r="18"/>
   <text class="tag" x="120" y="48">refdata_prep</text>
   <text class="label" text-anchor="start" x="132.0" y="248.0">Reference manifest</text>
-  <text class="sub" text-anchor="start" x="132.0" y="266.0">metadata/reference_accessions.tsv</text>
-  <text class="label" text-anchor="start" x="369.0" y="110.0">Accession download</text>
-  <text class="sub" text-anchor="start" x="369.0" y="128.0">NCBI Nucleotide / Assembly</text>
-  <text class="sub" text-anchor="start" x="369.0" y="146.0">unchanged assets in refdata/</text>
+  <text class="sub" text-anchor="start" x="132.0" y="266.0">shared/refdata_sets/<refdata_set_id>/</text>
+  <text class="sub" text-anchor="start" x="132.0" y="284.0">metadata/reference_accessions.tsv</text>
+  <text class="label" text-anchor="start" x="339.0" y="92.0">Accession download</text>
+  <text class="sub" text-anchor="start" x="339.0" y="110.0">NCBI Nucleotide / Assembly</text>
+  <text class="sub" text-anchor="start" x="339.0" y="128.0">unchanged assets in</text>
+  <text class="sub" text-anchor="start" x="339.0" y="146.0">shared/refdata_sets/<refdata_set_id>/refdata/</text>
   <text class="label" text-anchor="start" x="646.0" y="250.0">Validation</text>
   <text class="sub" text-anchor="start" x="646.0" y="268.0">FASTA readability, accession, size</text>
   <text class="label" text-anchor="start" x="904.0" y="248.0">Inventory</text>
@@ -59,6 +61,6 @@
   <text class="label" text-anchor="start" x="1126.0" y="248.0">Methods + tables</text>
   <text class="sub" text-anchor="start" x="1126.0" y="266.0">custom MultiQC inputs</text>
   <text class="label" text-anchor="start" x="1309.0" y="144.0">MultiQC report</text>
-  <text class="sub" text-anchor="start" x="1309.0" y="162.0">results/reports/</text>
+  <text class="sub" text-anchor="start" x="1309.0" y="162.0">runs/<run_id>/results/reports/</text>
   <text class="sub" text-anchor="start" x="1309.0" y="180.0">refdata_prep.multiqc.html</text>
 </svg>

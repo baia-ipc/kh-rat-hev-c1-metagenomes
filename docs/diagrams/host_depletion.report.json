@@ -1,8 +1,19 @@
 {
   "spec": "host_depletion.diagram.json",
-  "status": "ok",
-  "issue_count": 0,
-  "issues": [],
+  "status": "warning",
+  "issue_count": 2,
+  "issues": [
+    {
+      "station_id": "human_depletion",
+      "type": "text_overlap",
+      "target": "multiqc_report"
+    },
+    {
+      "station_id": "multiqc_report",
+      "type": "text_overlap",
+      "target": "human_depletion"
+    }
+  ],
   "placements": [
     {
       "station_id": "input_qc_outputs",
@@ -12,8 +23,8 @@
       "rect": {
         "x0": 108.0,
         "y0": 306.0,
-        "x1": 295.14,
-        "y1": 354.0
+        "x1": 308.92,
+        "y1": 372.0
       }
     },
     {
@@ -35,8 +46,8 @@
       "score": 0.0,
       "rect": {
         "x0": 606.0,
-        "y0": 48.0,
-        "x1": 770.6,
+        "y0": 30.0,
+        "x1": 924.05,
         "y1": 96.0
       }
     },
@@ -48,7 +59,7 @@
       "rect": {
         "x0": 866.0,
         "y0": 308.0,
-        "x1": 1066.92,
+        "x1": 1128.93,
         "y1": 374.0
       }
     },
@@ -78,14 +89,14 @@
     },
     {
       "station_id": "multiqc_report",
-      "position": "below",
+      "position": "above",
       "shift": 0.0,
-      "score": 1000.0,
+      "score": 50000.0,
       "rect": {
         "x0": 1578.0,
-        "y0": 306.0,
-        "x1": 1882.27,
-        "y1": 390.0
+        "y0": 132.0,
+        "x1": 1794.8,
+        "y1": 234.0
       }
     }
   ]

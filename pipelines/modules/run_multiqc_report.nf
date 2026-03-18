@@ -15,8 +15,8 @@ process RUN_MULTIQC_REPORT {
     tag "multiqc"
     label 'refdata_report'
     conda "${projectDir}/../${params.multiqc_env}"
-    publishDir "${projectDir}/../${params.refdata_prep_multiqc_outs_dir}", mode: 'copy', overwrite: true
-    publishDir "${projectDir}/../${params.refdata_prep_multiqc_results_dir}", mode: 'copy', pattern: "${params.refdata_prep_multiqc_report_name}", overwrite: true
+    publishDir "${launchDir}/${params.refdata_prep_multiqc_outs_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.refdata_prep_multiqc_results_dir}", mode: 'copy', pattern: "${params.refdata_prep_multiqc_report_name}", overwrite: true
 
     input:
     path(multiqc_config)

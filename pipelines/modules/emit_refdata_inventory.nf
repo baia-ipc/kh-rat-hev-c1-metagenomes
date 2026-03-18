@@ -12,7 +12,7 @@
  */
 process EMIT_REFDATA_INVENTORY {
     label 'refdata_inventory'
-    publishDir "${projectDir}/../${params.refdata_prep_inventory_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.refdata_prep_inventory_dir}", mode: 'copy', overwrite: true
 
     input:
     path(validation_records)

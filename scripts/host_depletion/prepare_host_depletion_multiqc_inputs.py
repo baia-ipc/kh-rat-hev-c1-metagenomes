@@ -3,16 +3,17 @@
 Prepare MultiQC helper inputs for the host-depletion workflow.
 
 Usage:
-    prepare_host_depletion_multiqc_inputs.py [options] <methods_md> <diagram_svg> <reference_manifest> <report_path> <bam_dir> <clean_reads_dir> <metrics_dir> <host_depletion_env_yml> <rat_reference_id> <human_reference_id>
+    prepare_host_depletion_multiqc_inputs.py [options] <methods_md> <diagram_svg> <reference_manifest> <runtime_root> <report_path> <bam_dir> <clean_reads_dir> <metrics_dir> <host_depletion_env_yml> <rat_reference_id> <human_reference_id>
 
 Arguments:
     <methods_md>              Methods paragraph file for the workflow.
     <diagram_svg>             SVG diagram to embed into the report.
     <reference_manifest>      Staged reference manifest consumed by the workflow.
-    <report_path>             Repository-relative path of the MultiQC report.
-    <bam_dir>                 Repository-relative BAM output directory.
-    <clean_reads_dir>         Repository-relative clean-read output directory.
-    <metrics_dir>             Repository-relative metrics directory.
+    <runtime_root>            Run root used to resolve runtime-relative paths.
+    <report_path>             Run-relative path of the MultiQC report.
+    <bam_dir>                 Run-relative BAM output directory.
+    <clean_reads_dir>         Run-relative clean-read output directory.
+    <metrics_dir>             Run-relative metrics directory.
     <host_depletion_env_yml>  Conda environment file used for the workflow.
     <rat_reference_id>        Reference ID used for rat removal.
     <human_reference_id>      Reference ID used for human removal.
@@ -121,8 +122,11 @@ def sample_id_from_fastp_json(path_str: str) -> str:
     return pathlib.Path(path_str).name.replace(".fastp.json", "")
 
 
-def repo_root() -> pathlib.Path:
-    return pathlib.Path(__file__).resolve().parents[2]
+def resolve_runtime_path(runtime_root: str, path_str: str) -> pathlib.Path:
+    path = pathlib.Path(path_str)
+    if path.is_absolute():
+        return path
+    return pathlib.Path(runtime_root) / path
 
 
 def trimmed_summary_by_sample(
@@ -159,8 +163,12 @@ def read_lengths_total(path_str: str) -> int:
     return total
 
 
-def retained_bases_by_sample(clean_reads_dir: str, stage_label: str) -> dict[str, int]:
-    base_dir = repo_root() / clean_reads_dir / stage_label
+def retained_bases_by_sample(
+    runtime_root: str,
+    clean_reads_dir: str,
+    stage_label: str,
+) -> dict[str, int]:
+    base_dir = resolve_runtime_path(runtime_root, clean_reads_dir) / stage_label
     counts: dict[str, int] = {}
     for read1_path in sorted(base_dir.glob(f"*.{stage_label}.nonhost.R1.fastq.gz")):
         sample_id = read1_path.name.replace(f".{stage_label}.nonhost.R1.fastq.gz", "")
@@ -219,11 +227,14 @@ def write_accounting_tsv(
 def write_nucleotide_accounting_tsv(
     nucleotide_accounting_tsv: str,
     fastp_jsons: list[str],
+    runtime_root: str,
     clean_reads_dir: str,
 ) -> None:
     trimmed_summary = trimmed_summary_by_sample(fastp_jsons)
-    rat_retained_bases = retained_bases_by_sample(clean_reads_dir, "rat")
-    human_retained_bases = retained_bases_by_sample(clean_reads_dir, "human")
+    rat_retained_bases = retained_bases_by_sample(runtime_root, clean_reads_dir, "rat")
+    human_retained_bases = retained_bases_by_sample(
+        runtime_root, clean_reads_dir, "human"
+    )
 
     sample_ids = sorted(trimmed_summary)
     with pathlib.Path(nucleotide_accounting_tsv).open(
@@ -373,6 +384,7 @@ def prepare_host_depletion_multiqc_inputs(
     methods_md: str,
     diagram_svg: str,
     reference_manifest: str,
+    runtime_root: str,
     report_path: str,
     bam_dir: str,
     clean_reads_dir: str,
@@ -409,6 +421,7 @@ def prepare_host_depletion_multiqc_inputs(
     write_nucleotide_accounting_tsv(
         nucleotide_accounting_tsv=nucleotide_accounting_tsv,
         fastp_jsons=fastp_jsons,
+        runtime_root=runtime_root,
         clean_reads_dir=clean_reads_dir,
     )
     write_software_versions_tsv(
@@ -438,6 +451,7 @@ if __name__ == "__main__":
     methods_md = str(arguments["<methods_md>"])
     diagram_svg = str(arguments["<diagram_svg>"])
     reference_manifest = str(arguments["<reference_manifest>"])
+    runtime_root = str(arguments["<runtime_root>"])
     report_path = str(arguments["<report_path>"])
     bam_dir = str(arguments["<bam_dir>"])
     clean_reads_dir = str(arguments["<clean_reads_dir>"])
@@ -463,6 +477,7 @@ if __name__ == "__main__":
             methods_md=methods_md,
             diagram_svg=diagram_svg,
             reference_manifest=reference_manifest,
+            runtime_root=runtime_root,
             report_path=report_path,
             bam_dir=bam_dir,
             clean_reads_dir=clean_reads_dir,

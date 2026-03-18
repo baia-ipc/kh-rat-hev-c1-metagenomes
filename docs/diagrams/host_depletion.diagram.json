@@ -33,7 +33,10 @@
       "cy": 270,
       "radius": 18,
       "label": "Input QC outputs",
-      "subtitles": ["trimmed reads + fastp JSON"],
+      "subtitles": [
+        "runs/<run_id>/outs/input_qc/",
+        "trimmed reads + fastp JSON"
+      ],
       "preferred_position": "below",
       "anchor_x": 108,
       "align": "start",
@@ -59,7 +62,10 @@
       "cy": 132,
       "radius": 18,
       "label": "Host references",
-      "subtitles": ["rat + human assemblies"],
+      "subtitles": [
+        "shared/refdata_sets/<refdata_set_id>/refdata/",
+        "rat + human assemblies"
+      ],
       "preferred_position": "above",
       "anchor_x": 606,
       "align": "start",
@@ -73,8 +79,8 @@
       "radius": 20,
       "label": "BWA indexes",
       "subtitles": [
-        "derived_data/host_depletion/",
-        "indexes"
+        "shared/derived_sets/<derived_set_id>/",
+        "derived_data/host_depletion/indexes"
       ],
       "preferred_position": "above",
       "anchor_x": 866,
@@ -117,7 +123,8 @@
       "subtitles": [
         "methods, diagram, versions,",
         "read and nucleotide tables",
-        "results/reports/host_depletion.multiqc.html"
+        "runs/<run_id>/results/reports/",
+        "host_depletion.multiqc.html"
       ],
       "preferred_position": "above",
       "anchor_x": 1578,

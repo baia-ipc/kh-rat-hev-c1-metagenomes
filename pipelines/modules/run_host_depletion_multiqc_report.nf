@@ -15,8 +15,8 @@ process RUN_HOST_DEPLETION_MULTIQC_REPORT {
     tag "multiqc"
     label 'host_depletion_report'
     conda "${projectDir}/../${params.host_depletion_env}"
-    publishDir "${projectDir}/../${params.host_depletion_multiqc_outs_dir}", mode: 'copy', overwrite: true
-    publishDir "${projectDir}/../${params.host_depletion_multiqc_results_dir}", mode: 'copy', pattern: "${params.host_depletion_multiqc_report_name}", overwrite: true
+    publishDir "${launchDir}/${params.host_depletion_multiqc_outs_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.host_depletion_multiqc_results_dir}", mode: 'copy', pattern: "${params.host_depletion_multiqc_report_name}", overwrite: true
 
     input:
     path(multiqc_config)

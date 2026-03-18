@@ -23,12 +23,16 @@ include { FILTER_HOST_READS as FILTER_HUMAN_READS } from '../modules/filter_host
 include { PREPARE_HOST_DEPLETION_MULTIQC_INPUTS } from '../modules/prepare_host_depletion_multiqc_inputs'
 include { RUN_HOST_DEPLETION_MULTIQC_REPORT } from '../modules/run_host_depletion_multiqc_report'
 
-def repoRelativePath(relativePath) {
+def codeRelativePath(relativePath) {
     new File(projectDir.toString(), "../${relativePath}").canonicalPath
 }
 
+def runtimeRelativePath(relativePath) {
+    new File(launchDir.toString(), relativePath.toString()).canonicalPath
+}
+
 def readReferenceManifestRows() {
-    def manifestFile = new File(repoRelativePath(params.reference_manifest.toString()))
+    def manifestFile = new File(runtimeRelativePath(params.reference_manifest.toString()))
     if (!manifestFile.exists()) {
         error("Reference manifest `${params.reference_manifest}` was not found.")
     }
@@ -56,7 +60,7 @@ def referenceRow(String referenceId) {
 }
 
 def resolveReferenceFile(Map row) {
-    def referenceDir = new File(repoRelativePath("${params.refdata_dir}/${row.reference_id}"))
+    def referenceDir = new File(runtimeRelativePath("${params.refdata_dir}/${row.reference_id}"))
     if (!referenceDir.exists() || !referenceDir.isDirectory()) {
         error("Reference directory `${params.refdata_dir}/${row.reference_id}` was not found.")
     }
@@ -78,7 +82,7 @@ def hostReferenceChannel(String referenceId) {
 
 def resolvePublishedIndexBundle(String referenceId) {
     def indexDir = new File(
-        repoRelativePath("${params.host_depletion_index_dir}/${referenceId}")
+        runtimeRelativePath("${params.host_depletion_index_dir}/${referenceId}")
     )
     if (!indexDir.exists() || !indexDir.isDirectory()) {
         return null
@@ -111,10 +115,10 @@ workflow HOST_DEPLETION_CORE {
     fastp_json_reports
 
     main:
-    methodsFile = file(repoRelativePath(params.host_depletion_methods_file.toString()))
-    diagramFile = file(repoRelativePath(params.host_depletion_diagram_svg.toString()))
-    multiqcConfig = file(repoRelativePath(params.host_depletion_multiqc_config.toString()))
-    referenceManifestFile = file(repoRelativePath(params.reference_manifest.toString()))
+    methodsFile = file(codeRelativePath(params.host_depletion_methods_file.toString()))
+    diagramFile = file(codeRelativePath(params.host_depletion_diagram_svg.toString()))
+    multiqcConfig = file(codeRelativePath(params.host_depletion_multiqc_config.toString()))
+    referenceManifestFile = file(runtimeRelativePath(params.reference_manifest.toString()))
 
     if (!methodsFile.exists()) {
         error("Host-depletion methods file `${params.host_depletion_methods_file}` was not found.")
@@ -210,7 +214,7 @@ workflow HOST_DEPLETION_CORE {
 
 workflow RUN_HOST_DEPLETION {
     main:
-    manifestFile = file(repoRelativePath(params.host_depletion_manifest.toString()))
+    manifestFile = file(runtimeRelativePath(params.host_depletion_manifest.toString()))
 
     if (!manifestFile.exists()) {
         error("Host-depletion manifest `${params.host_depletion_manifest}` was not found.")
@@ -224,15 +228,15 @@ workflow RUN_HOST_DEPLETION {
         .map { row ->
             tuple(
                 row.sample_id?.trim(),
-                file(repoRelativePath(row.trimmed_read1?.trim())),
-                file(repoRelativePath(row.trimmed_read2?.trim())),
+                file(runtimeRelativePath(row.trimmed_read1?.trim())),
+                file(runtimeRelativePath(row.trimmed_read2?.trim())),
             )
         }
 
     fastpJsonReports = validatedManifest
         .splitCsv(header: true, sep: '\t')
         .map { row ->
-            file(repoRelativePath(row.fastp_json?.trim()))
+            file(runtimeRelativePath(row.fastp_json?.trim()))
         }
 
     core = HOST_DEPLETION_CORE(trimmedReads, fastpJsonReports)

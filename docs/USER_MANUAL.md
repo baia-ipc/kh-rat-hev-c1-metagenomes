@@ -1,98 +1,202 @@
 # User Manual
 
-## Main pipeline
+## Overview
 
-The main pipeline entrypoint is:
+The HEV-C1 project now uses a strict two-root layout:
 
-```bash
-bin/run_main_pipeline.sh
+- `code/` contains the tracked pipeline implementation
+- `workspace/` contains active inputs, active manifests, shared references,
+  shared derived assets, run-local configs, logs, caches, and outputs
+
+Normal pipeline execution must write only into `workspace/`.
+
+## Workspace layout
+
+The expected runtime layout is:
+
+```text
+workspace/
+  shared/
+    input_sets/
+      <input_set_id>/
+        input_data/
+        metadata/
+          samples.tsv
+    refdata_sets/
+      <refdata_set_id>/
+        refdata/
+        metadata/
+          reference_accessions.tsv
+    derived_sets/
+      <derived_set_id>/
+        derived_data/
+        provenance/
+  runs/
+    <run_id>/
+      config/
+        nextflow.config
+        user.config
+      logs/
+        nextflow.log
+      nxf_home/
+      work/
+      outs/
+      results/
+      run_manifest.json
 ```
 
-### Refdata preparation
+## Initialize a workspace
 
-Before any downstream analysis is attempted, the main pipeline checks whether all reference assets listed in `metadata/reference_accessions.tsv` are already present under the configured `refdata_dir`.
+Create the workspace root:
+
+```bash
+code/bin/init_workspace.sh workspace
+```
+
+Create an input set:
+
+```bash
+code/bin/init_input_set.sh workspace <input_set_id>
+```
+
+Create a refdata set:
+
+```bash
+code/bin/init_refdata_set.sh workspace <refdata_set_id>
+```
+
+Create a run:
+
+```bash
+code/bin/init_run.sh workspace <run_id> <input_set_id> <refdata_set_id> [derived_set_id]
+```
+
+If `derived_set_id` is omitted, the run ID is used as the derived-set ID.
+
+## Active manifests
+
+The active manifests are outside `code/`:
+
+- samples manifest:
+  `workspace/shared/input_sets/<input_set_id>/metadata/samples.tsv`
+- reference manifest:
+  `workspace/shared/refdata_sets/<refdata_set_id>/metadata/reference_accessions.tsv`
+
+The templates shipped with the code live in:
+
+- `code/metadata/templates/samples.tsv`
+- `code/metadata/templates/reference_accessions.tsv`
+
+## Input data contract
+
+Each input set must contain paired-end FASTQs or symlinks to them under:
+
+`workspace/shared/input_sets/<input_set_id>/input_data/`
+
+Expected naming is:
+
+- `<sample_id>_1.fastq.gz`
+- `<sample_id>_2.fastq.gz`
+
+The active `samples.tsv` must point to those files with paths that are
+relative from the run root, for example:
+
+`../../shared/input_sets/<input_set_id>/input_data/HAR0012_1.fastq.gz`
+
+## Run-local configuration
+
+Each run contains:
+
+- `config/user.config` for user-editable parameters
+- `config/nextflow.config` for generated workspace path wiring
+
+`config/user.config` should only contain user-facing analysis parameters such
+as thread counts, quality thresholds, and toggles. Runtime paths are managed in
+the generated run-local `nextflow.config`.
+
+## Validate a run
+
+Before running an analysis, validate the workspace contract:
+
+```bash
+code/bin/check_workspace.sh --workspace workspace --run-id <run_id>
+```
+
+The wrappers run the same validation automatically.
+
+## Run the main pipeline
+
+```bash
+code/bin/run_main_pipeline.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+The wrapper:
+
+- validates the selected run
+- launches Nextflow from `workspace/runs/<run_id>/`
+- stores `.nextflow` state under `nxf_home/`
+- stores the Nextflow log under `logs/nextflow.log`
+
+## Run standalone analyses
+
+Refdata preparation:
+
+```bash
+code/bin/run_refdata_prep.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Input QC:
+
+```bash
+code/bin/run_input_qc.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Host depletion:
+
+```bash
+code/bin/run_host_depletion.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Standalone analyses and the main pipeline share the same run-local output
+contract.
+
+## Refdata behavior
+
+Before downstream analysis, the main pipeline checks whether all references
+listed in the active `reference_accessions.tsv` are already present under the
+selected shared `refdata/` directory.
 
 If one or more references are missing:
 
-- when `params.auto_prepare_refdata = true`, the main pipeline runs the refdata-preparation workflow automatically
-- when `params.auto_prepare_refdata = false`, the main pipeline stops with a clear error and expects `params.refdata_dir` to point to a directory containing the reference-ID-based folders required by the manifest, for example `refdata/hev_c1_reference/`
+- when `params.auto_prepare_refdata = true`, the main pipeline runs the
+  refdata-preparation workflow automatically
+- when `params.auto_prepare_refdata = false`, the main pipeline stops with a
+  clear error
 
+## Output locations
 
-## Refdata preparation
+Each run keeps its own outputs separate from all other runs.
 
-The repository provides a standalone reference-data preparation workflow:
+Main output locations are:
 
-```bash
-bin/run_refdata_prep.sh
-```
+- `workspace/runs/<run_id>/outs/refdata_prep/`
+- `workspace/runs/<run_id>/outs/input_qc/`
+- `workspace/runs/<run_id>/outs/host_depletion/`
+- `workspace/runs/<run_id>/results/reports/`
+- `workspace/runs/<run_id>/work/`
+- `workspace/runs/<run_id>/logs/nextflow.log`
 
-By default, the workflow reads the manifest in `metadata/reference_accessions.tsv`
-and writes unchanged downloaded references into `refdata/`.
-Validation and inventory outputs are written to `outs/refdata_prep/`.
+Shared reusable assets are outside the run:
 
-The standalone refdata workflow uses the same repository-relative locations as
-the main pipeline. Running it independently prepares the exact same `refdata/`
-and `outs/refdata_prep/` content that the main pipeline expects.
+- unchanged references:
+  `workspace/shared/refdata_sets/<refdata_set_id>/refdata/`
+- reusable host-depletion indexes and other derived assets:
+  `workspace/shared/derived_sets/<derived_set_id>/derived_data/`
 
-The selected MultiQC report deliverable is:
+## Current reports
 
-- `results/reports/refdata_prep.multiqc.html`
+Current MultiQC report deliverables are:
 
-## User-configurable parameters
-
-User-editable runtime settings are defined in `config/user.config`.
-
-The refdata-related switches are:
-
-- `params.reference_manifest`: repository-relative path to the reference manifest
-- `params.refdata_dir`: repository-relative directory where unchanged references are stored
-- `params.auto_prepare_refdata`: enable or disable automatic refdata preparation from the main pipeline
-- `params.force_refdata_download`: force redownload of references even if files already exist
-
-`params.refdata_dir` defaults to `refdata`.
-
-## Input QC workflow
-
-The standalone input-QC workflow entrypoint is:
-
-```bash
-bin/run_input_qc.sh -with-conda
-```
-
-It validates paired inputs from `metadata/samples.tsv`, runs FastQC before and
-after filtering, filters reads with fastp, and renders one MultiQC report with
-per-sample before/after filtering metrics.
-
-Main output locations:
-
-- `outs/input_qc/trimmed/` for filtered FASTQs
-- `outs/input_qc/fastqc/` for raw and filtered FastQC artifacts
-- `outs/input_qc/metrics/` for validated manifests, fastp reports, and helper tables
-- `outs/input_qc/multiqc/` for operational MultiQC files
-- `results/reports/input_qc.multiqc.html` for the selected report deliverable
-
-## Host depletion workflow
-
-The standalone host-depletion workflow entrypoint is:
-
-```bash
-bin/run_host_depletion.sh -with-conda
-```
-
-It validates the trimmed reads and `fastp` metrics produced by `input_qc`,
-builds BWA indexes for the rat and human references, removes rat reads first,
-removes human reads second, and renders one MultiQC report with per-sample
-read accounting.
-
-Main output locations:
-
-- `derived_data/host_depletion/indexes/` for the derived BWA indexes
-- `outs/host_depletion/bam/` for audit BAMs and BAM indexes
-- `outs/host_depletion/clean_reads/` for rat- and human-depleted FASTQs
-- `outs/host_depletion/metrics/` for validated manifests, stage summaries, and read-accounting tables
-- `outs/host_depletion/multiqc/` for operational MultiQC files
-- `results/reports/host_depletion.multiqc.html` for the selected report deliverable
-
-The main pipeline calls the same host-depletion core workflow on the trimmed
-reads emitted by `input_qc`, so standalone and orchestrated runs share the same
-repository-relative outputs.
+- `workspace/runs/<run_id>/results/reports/refdata_prep.multiqc.html`
+- `workspace/runs/<run_id>/results/reports/input_qc.multiqc.html`
+- `workspace/runs/<run_id>/results/reports/host_depletion.multiqc.html`

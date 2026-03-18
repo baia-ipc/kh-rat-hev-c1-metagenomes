@@ -22,13 +22,17 @@ include { EMIT_REFDATA_INVENTORY } from '../modules/emit_refdata_inventory'
 include { PREPARE_REFDATA_PREP_MULTIQC_INPUTS } from '../modules/prepare_refdata_prep_multiqc_inputs'
 include { RUN_MULTIQC_REPORT } from '../modules/run_multiqc_report'
 
-def repoRelativePath(relativePath) {
+def codeRelativePath(relativePath) {
     new File(projectDir.toString(), "../${relativePath}").canonicalPath
+}
+
+def runtimeRelativePath(relativePath) {
+    new File(launchDir.toString(), relativePath.toString()).canonicalPath
 }
 
 def referenceManifestChannel() {
     Channel
-        .fromPath(repoRelativePath(params.reference_manifest.toString()), checkIfExists: true)
+        .fromPath(runtimeRelativePath(params.reference_manifest.toString()), checkIfExists: true)
         .splitCsv(header: true, sep: '\t')
         .map { row ->
             def accessionKind = row.accession_kind?.trim()
@@ -48,9 +52,9 @@ def referenceManifestChannel() {
 
 workflow PREP_REFDATA {
     main:
-    multiqcConfig = file(repoRelativePath(params.refdata_prep_multiqc_config.toString()))
-    methodsFile = file(repoRelativePath(params.refdata_prep_methods_file.toString()))
-    diagramFile = file(repoRelativePath(params.refdata_prep_diagram_svg.toString()))
+    multiqcConfig = file(codeRelativePath(params.refdata_prep_multiqc_config.toString()))
+    methodsFile = file(codeRelativePath(params.refdata_prep_methods_file.toString()))
+    diagramFile = file(codeRelativePath(params.refdata_prep_diagram_svg.toString()))
 
     if (!multiqcConfig.exists()) {
         error("MultiQC config `${params.refdata_prep_multiqc_config}` was not found.")

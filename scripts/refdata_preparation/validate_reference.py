@@ -3,11 +3,11 @@
 Validate one downloaded reference asset and emit a validation record.
 
 Usage:
-    validate_reference.py [options] <download_meta> <project_root>
+    validate_reference.py [options] <download_meta> <runtime_root>
 
 Arguments:
     <download_meta>  Download metadata JSON emitted by a download script.
-    <project_root>   Repository root used to resolve relative file paths.
+    <runtime_root>   Run root used to resolve relative file paths.
 
 Options:
     -o --record-json PATH  Write the validation JSON record to PATH.
@@ -146,11 +146,11 @@ def build_validation_record(
 
 def validate_reference_asset(
     download_meta: str,
-    project_root: str,
+    runtime_root: str,
     record_json: str,
 ) -> int:
     metadata = json.loads(pathlib.Path(download_meta).read_text("utf-8"))
-    target_path = pathlib.Path(project_root) / metadata["local_relative_path"]
+    target_path = pathlib.Path(runtime_root) / metadata["local_relative_path"]
 
     if not target_path.exists():
         raise SystemExit(
@@ -185,13 +185,13 @@ if __name__ == "__main__":
     set_logger(verbose, quiet)
 
     download_meta = str(arguments["<download_meta>"])
-    project_root = str(arguments["<project_root>"])
+    runtime_root = str(arguments["<runtime_root>"])
     record_json = require_option(arguments["--record-json"], "--record-json")
 
     sys.exit(
         validate_reference_asset(
             download_meta=download_meta,
-            project_root=project_root,
+            runtime_root=runtime_root,
             record_json=record_json,
         )
     )

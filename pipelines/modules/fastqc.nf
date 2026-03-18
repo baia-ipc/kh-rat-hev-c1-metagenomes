@@ -15,7 +15,7 @@ process FASTQC_READS {
     tag { "${sample_id}:${stage}" }
     label 'input_qc_tool'
     conda "${projectDir}/../${params.input_qc_env}"
-    publishDir { "${projectDir}/../${params.input_qc_fastqc_dir}/${stage}" }, mode: 'copy', overwrite: true
+    publishDir { "${launchDir}/${params.input_qc_fastqc_dir}/${stage}" }, mode: 'copy', overwrite: true
 
     input:
     tuple val(sample_id), path(read1), path(read2), val(stage)

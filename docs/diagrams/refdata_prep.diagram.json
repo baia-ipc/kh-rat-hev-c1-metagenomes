@@ -33,7 +33,10 @@
       "cy": 190,
       "radius": 18,
       "label": "Reference manifest",
-      "subtitles": ["metadata/reference_accessions.tsv"],
+      "subtitles": [
+        "shared/refdata_sets/<refdata_set_id>/",
+        "metadata/reference_accessions.tsv"
+      ],
       "preferred_position": "below",
       "anchor_x": 128,
       "align": "start",
@@ -49,7 +52,8 @@
       "label": "Accession download",
       "subtitles": [
         "NCBI Nucleotide / Assembly",
-        "unchanged assets in refdata/"
+        "unchanged assets in",
+        "shared/refdata_sets/<refdata_set_id>/refdata/"
       ],
       "preferred_position": "above",
       "anchor_x": 365,
@@ -103,7 +107,7 @@
       "radius": 18,
       "label": "MultiQC report",
       "subtitles": [
-        "results/reports/",
+        "runs/<run_id>/results/reports/",
         "refdata_prep.multiqc.html"
       ],
       "preferred_position": "above",

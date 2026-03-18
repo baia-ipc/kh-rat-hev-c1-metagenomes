@@ -1,0 +1,10 @@
+includeConfig '$CODE_CONFIG_PATH'
+includeConfig 'user.config'
+
+workDir = 'work'
+
+params.reference_manifest = '$REFERENCE_MANIFEST'
+params.refdata_dir = '$REFDATA_DIR'
+params.input_qc_manifest = '$SAMPLES_MANIFEST'
+params.host_depletion_manifest = '$SAMPLES_MANIFEST'
+params.host_depletion_index_dir = '$HOST_DEPLETION_INDEX_DIR'

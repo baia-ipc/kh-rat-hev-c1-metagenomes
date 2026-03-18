@@ -15,11 +15,11 @@ process FILTER_HOST_READS {
     tag { "${sample_id}:${stage_label}" }
     label 'host_depletion_tool'
     conda "${projectDir}/../${params.host_depletion_env}"
-    publishDir { "${projectDir}/../${params.host_depletion_bam_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.sorted.bam"
-    publishDir { "${projectDir}/../${params.host_depletion_bam_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.sorted.bam.bai"
-    publishDir { "${projectDir}/../${params.host_depletion_clean_reads_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.nonhost.R*.fastq.gz"
-    publishDir "${projectDir}/../${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.counts.json"
-    publishDir "${projectDir}/../${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.flagstat.tsv"
+    publishDir { "${launchDir}/${params.host_depletion_bam_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.sorted.bam"
+    publishDir { "${launchDir}/${params.host_depletion_bam_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.sorted.bam.bai"
+    publishDir { "${launchDir}/${params.host_depletion_clean_reads_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.nonhost.R*.fastq.gz"
+    publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.counts.json"
+    publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.flagstat.tsv"
 
     input:
     tuple val(sample_id), path(read1), path(read2), val(stage_label), val(reference_meta), path(reference_bundle)

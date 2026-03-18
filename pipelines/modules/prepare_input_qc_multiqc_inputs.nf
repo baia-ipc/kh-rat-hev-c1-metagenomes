@@ -15,7 +15,7 @@
  */
 process PREPARE_INPUT_QC_MULTIQC_INPUTS {
     label 'input_qc_light'
-    publishDir "${projectDir}/../${params.input_qc_multiqc_outs_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.input_qc_multiqc_outs_dir}", mode: 'copy', overwrite: true
 
     input:
     path(methods_md)

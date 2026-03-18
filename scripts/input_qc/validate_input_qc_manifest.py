@@ -3,11 +3,11 @@
 Validate the input-QC sample manifest and paired FASTQ entries.
 
 Usage:
-    validate_input_qc_manifest.py [options] <samples_tsv> <project_root>
+    validate_input_qc_manifest.py [options] <samples_tsv> <runtime_root>
 
 Arguments:
     <samples_tsv>   Sample manifest to validate.
-    <project_root>  Repository root used to resolve manifest paths.
+    <runtime_root>  Run root used to resolve manifest paths.
 
 Options:
     -o --output-tsv PATH  Write the validated manifest TSV to PATH.
@@ -65,9 +65,9 @@ def read_rows(samples_tsv: str) -> list[dict[str, str]]:
 
 def validate_rows(
     rows: Iterable[dict[str, str]],
-    project_root: str,
+    runtime_root: str,
 ) -> list[dict[str, str]]:
-    project_root_path = pathlib.Path(project_root)
+    runtime_root_path = pathlib.Path(runtime_root)
     validated = []
     seen_sample_ids = set()
 
@@ -77,8 +77,8 @@ def validate_rows(
             raise SystemExit(f"Duplicate sample_id `{sample_id}` in manifest.")
         seen_sample_ids.add(sample_id)
 
-        read1 = project_root_path / row["input_read1"].strip()
-        read2 = project_root_path / row["input_read2"].strip()
+        read1 = runtime_root_path / row["input_read1"].strip()
+        read2 = runtime_root_path / row["input_read2"].strip()
 
         if not read1.exists():
             raise SystemExit(f"Read 1 for `{sample_id}` was not found: `{row['input_read1']}`.")
@@ -109,11 +109,11 @@ def write_rows(output_tsv: str, rows: list[dict[str, str]]) -> None:
 
 def validate_input_qc_manifest(
     samples_tsv: str,
-    project_root: str,
+    runtime_root: str,
     output_tsv: str,
 ) -> int:
     rows = read_rows(samples_tsv)
-    validated = validate_rows(rows, project_root)
+    validated = validate_rows(rows, runtime_root)
     write_rows(output_tsv, validated)
     logger.info(f"Wrote validated manifest to `{output_tsv}`.")
     return 0
@@ -126,13 +126,13 @@ if __name__ == "__main__":
     set_logger(verbose, quiet)
 
     samples_tsv = str(arguments["<samples_tsv>"])
-    project_root = str(arguments["<project_root>"])
+    runtime_root = str(arguments["<runtime_root>"])
     output_tsv = require_option(arguments["--output-tsv"], "--output-tsv")
 
     sys.exit(
         validate_input_qc_manifest(
             samples_tsv=samples_tsv,
-            project_root=project_root,
+            runtime_root=runtime_root,
             output_tsv=output_tsv,
         )
     )
