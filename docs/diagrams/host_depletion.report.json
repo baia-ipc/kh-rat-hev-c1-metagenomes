@@ -1,0 +1,92 @@
+{
+  "spec": "host_depletion.diagram.json",
+  "status": "ok",
+  "issue_count": 0,
+  "issues": [],
+  "placements": [
+    {
+      "station_id": "input_qc_outputs",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 108.0,
+        "y0": 306.0,
+        "x1": 295.14,
+        "y1": 354.0
+      }
+    },
+    {
+      "station_id": "input_validation",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 418.0,
+        "y0": 186.0,
+        "x1": 593.04,
+        "y1": 234.0
+      }
+    },
+    {
+      "station_id": "host_references",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 606.0,
+        "y0": 48.0,
+        "x1": 770.6,
+        "y1": 96.0
+      }
+    },
+    {
+      "station_id": "bwa_indexes",
+      "position": "below",
+      "shift": 0,
+      "score": 1000.0,
+      "rect": {
+        "x0": 866.0,
+        "y0": 308.0,
+        "x1": 1066.92,
+        "y1": 374.0
+      }
+    },
+    {
+      "station_id": "rat_depletion",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 1154.0,
+        "y0": 186.0,
+        "x1": 1348.03,
+        "y1": 234.0
+      }
+    },
+    {
+      "station_id": "human_depletion",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 1422.0,
+        "y0": 186.0,
+        "x1": 1586.6,
+        "y1": 234.0
+      }
+    },
+    {
+      "station_id": "multiqc_report",
+      "position": "below",
+      "shift": 0.0,
+      "score": 1000.0,
+      "rect": {
+        "x0": 1578.0,
+        "y0": 306.0,
+        "x1": 1882.27,
+        "y1": 390.0
+      }
+    }
+  ]
+}

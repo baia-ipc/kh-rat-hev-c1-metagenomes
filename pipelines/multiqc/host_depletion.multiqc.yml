@@ -5,6 +5,10 @@ custom_data:
     plot_type: "html"
     section_name: "Methods summary"
     description: "Compact computational summary of host depletion"
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing host depletion and its immediate context"
   versions_table:
     file_format: "tsv"
     section_name: "Software, databases, and reference-sequence versions"
@@ -37,6 +41,8 @@ custom_data:
 sp:
   methods_summary:
     fn: "host_depletion.methods_summary.html"
+  pipeline_diagram:
+    fn: "host_depletion.pipeline_diagram.html"
   versions_table:
     fn: "host_depletion.software_versions.multiqc.tsv"
   output_locations_table:

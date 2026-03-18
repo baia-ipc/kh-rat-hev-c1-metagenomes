@@ -1,0 +1,80 @@
+{
+  "spec": "refdata_prep.diagram.json",
+  "status": "ok",
+  "issue_count": 0,
+  "issues": [],
+  "placements": [
+    {
+      "station_id": "reference_manifest",
+      "position": "below",
+      "shift": 0.0,
+      "score": 0.0,
+      "rect": {
+        "x0": 128.0,
+        "y0": 226.0,
+        "x1": 363.37,
+        "y1": 274.0
+      }
+    },
+    {
+      "station_id": "accession_download",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 365.0,
+        "y0": 88.0,
+        "x1": 565.9200000000001,
+        "y1": 154.0
+      }
+    },
+    {
+      "station_id": "validation",
+      "position": "below",
+      "shift": 0,
+      "score": 1000.0,
+      "rect": {
+        "x0": 642.0,
+        "y0": 228.0,
+        "x1": 884.26,
+        "y1": 276.0
+      }
+    },
+    {
+      "station_id": "inventory",
+      "position": "below",
+      "shift": 0,
+      "score": 1000.0,
+      "rect": {
+        "x0": 900.0,
+        "y0": 226.0,
+        "x1": 1052.69,
+        "y1": 274.0
+      }
+    },
+    {
+      "station_id": "methods_and_tables",
+      "position": "below",
+      "shift": 0,
+      "score": 1000.0,
+      "rect": {
+        "x0": 1122.0,
+        "y0": 226.0,
+        "x1": 1297.04,
+        "y1": 274.0
+      }
+    },
+    {
+      "station_id": "multiqc_report",
+      "position": "below",
+      "shift": 0,
+      "score": 1000.0,
+      "rect": {
+        "x0": 1305.0,
+        "y0": 122.0,
+        "x1": 1485.25,
+        "y1": 188.0
+      }
+    }
+  ]
+}

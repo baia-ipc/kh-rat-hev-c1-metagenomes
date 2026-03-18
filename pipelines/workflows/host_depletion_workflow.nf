@@ -112,11 +112,15 @@ workflow HOST_DEPLETION_CORE {
 
     main:
     methodsFile = file(repoRelativePath(params.host_depletion_methods_file.toString()))
+    diagramFile = file(repoRelativePath(params.host_depletion_diagram_svg.toString()))
     multiqcConfig = file(repoRelativePath(params.host_depletion_multiqc_config.toString()))
     referenceManifestFile = file(repoRelativePath(params.reference_manifest.toString()))
 
     if (!methodsFile.exists()) {
         error("Host-depletion methods file `${params.host_depletion_methods_file}` was not found.")
+    }
+    if (!diagramFile.exists()) {
+        error("Host-depletion workflow diagram `${params.host_depletion_diagram_svg}` was not found.")
     }
     if (!multiqcConfig.exists()) {
         error("Host-depletion MultiQC config `${params.host_depletion_multiqc_config}` was not found.")
@@ -175,6 +179,7 @@ workflow HOST_DEPLETION_CORE {
 
     multiqcInputs = PREPARE_HOST_DEPLETION_MULTIQC_INPUTS(
         methodsFile,
+        diagramFile,
         referenceManifestFile,
         fastp_json_reports.collect(),
         ratFiltered.counts_json.collect(),
@@ -183,6 +188,7 @@ workflow HOST_DEPLETION_CORE {
 
     stagedMultiqcInputs = multiqcInputs.methods_html
         .mix(
+            multiqcInputs.diagram_html,
             multiqcInputs.locations_tsv,
             multiqcInputs.accounting_tsv,
             multiqcInputs.nucleotide_accounting_tsv,

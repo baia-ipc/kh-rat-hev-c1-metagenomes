@@ -1,0 +1,131 @@
+{
+  "title": "Host depletion workflow",
+  "desc": "Metro-style diagram showing upstream input QC, host references, BWA indexing, rat depletion, human depletion, accounting, and MultiQC reporting.",
+  "canvas": {
+    "width": 1920,
+    "height": 420,
+    "rx": 24
+  },
+  "tag": {
+    "text": "host_depletion",
+    "x": 118,
+    "y": 52
+  },
+  "tracks": [
+    {
+      "id": "main",
+      "class": "track-main",
+      "stroke_width": 18,
+      "points": [[120, 270], [1680, 270]]
+    },
+    {
+      "id": "ref_branch",
+      "class": "track-ref",
+      "stroke_width": 18,
+      "points": [[660, 132], [960, 132], [960, 270]]
+    }
+  ],
+  "stations": [
+    {
+      "id": "input_qc_outputs",
+      "class": "station",
+      "cx": 190,
+      "cy": 270,
+      "radius": 18,
+      "label": "Input QC outputs",
+      "subtitles": ["trimmed reads + fastp JSON"],
+      "preferred_position": "below",
+      "anchor_x": 108,
+      "align": "start",
+      "priority": 10
+    },
+    {
+      "id": "input_validation",
+      "class": "station",
+      "cx": 500,
+      "cy": 270,
+      "radius": 18,
+      "label": "Input validation",
+      "subtitles": ["manifest and file checks"],
+      "preferred_position": "above",
+      "anchor_x": 418,
+      "align": "start",
+      "priority": 20
+    },
+    {
+      "id": "host_references",
+      "class": "station",
+      "cx": 720,
+      "cy": 132,
+      "radius": 18,
+      "label": "Host references",
+      "subtitles": ["rat + human assemblies"],
+      "preferred_position": "above",
+      "anchor_x": 606,
+      "align": "start",
+      "priority": 30
+    },
+    {
+      "id": "bwa_indexes",
+      "class": "junction",
+      "cx": 960,
+      "cy": 270,
+      "radius": 20,
+      "label": "BWA indexes",
+      "subtitles": [
+        "derived_data/host_depletion/",
+        "indexes"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 866,
+      "align": "start",
+      "priority": 40
+    },
+    {
+      "id": "rat_depletion",
+      "class": "station",
+      "cx": 1230,
+      "cy": 270,
+      "radius": 18,
+      "label": "Rat depletion",
+      "subtitles": ["audit BAM + non-host FASTQs"],
+      "preferred_position": "above",
+      "anchor_x": 1154,
+      "align": "start",
+      "priority": 50
+    },
+    {
+      "id": "human_depletion",
+      "class": "station",
+      "cx": 1510,
+      "cy": 270,
+      "radius": 18,
+      "label": "Human depletion",
+      "subtitles": ["final clean reads"],
+      "preferred_position": "above",
+      "anchor_x": 1422,
+      "align": "start",
+      "priority": 60
+    },
+    {
+      "id": "multiqc_report",
+      "class": "station",
+      "cx": 1720,
+      "cy": 270,
+      "radius": 18,
+      "label": "Accounting + MultiQC",
+      "subtitles": [
+        "methods, diagram, versions,",
+        "read and nucleotide tables",
+        "results/reports/host_depletion.multiqc.html"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1578,
+      "align": "start",
+      "priority": 70,
+      "candidate_shifts": [0, -40, -80, -120]
+    }
+  ],
+  "output_svg": "host_depletion.svg",
+  "output_report": "host_depletion.report.json"
+}

@@ -29,6 +29,7 @@ workflow RUN_INPUT_QC {
     main:
     manifestFile = file(repoRelativePath(params.input_qc_manifest.toString()))
     methodsFile = file(repoRelativePath(params.input_qc_methods_file.toString()))
+    diagramFile = file(repoRelativePath(params.input_qc_diagram_svg.toString()))
     multiqcConfig = file(repoRelativePath(params.input_qc_multiqc_config.toString()))
 
     if (!manifestFile.exists()) {
@@ -36,6 +37,9 @@ workflow RUN_INPUT_QC {
     }
     if (!methodsFile.exists()) {
         error("Input-QC methods file `${params.input_qc_methods_file}` was not found.")
+    }
+    if (!diagramFile.exists()) {
+        error("Input-QC workflow diagram `${params.input_qc_diagram_svg}` was not found.")
     }
     if (!multiqcConfig.exists()) {
         error("Input-QC MultiQC config `${params.input_qc_multiqc_config}` was not found.")
@@ -64,11 +68,12 @@ workflow RUN_INPUT_QC {
         tuple(sample_id, read1, read2, 'filtered')
     })
 
-    multiqcInputs = PREPARE_INPUT_QC_MULTIQC_INPUTS(methodsFile, trimmed.fastp_json.collect())
+    multiqcInputs = PREPARE_INPUT_QC_MULTIQC_INPUTS(methodsFile, diagramFile, trimmed.fastp_json.collect())
     stagedMultiqcInputs = rawFastqc.fastqc_zip
         .mix(filteredFastqc.fastqc_zip)
         .mix(trimmed.fastp_json)
         .mix(multiqcInputs.methods_html)
+        .mix(multiqcInputs.diagram_html)
         .mix(multiqcInputs.locations_tsv)
         .mix(multiqcInputs.filtering_summary_tsv)
         .mix(multiqcInputs.software_versions_tsv)

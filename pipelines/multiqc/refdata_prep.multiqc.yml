@@ -5,6 +5,10 @@ custom_data:
     plot_type: "html"
     section_name: "Methods summary"
     description: "Compact computational summary of reference-data preparation"
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing reference-data preparation and its immediate context"
   versions_table:
     file_format: "tsv"
     section_name: "Software, databases, and reference-sequence versions"
@@ -30,6 +34,8 @@ custom_data:
 sp:
   methods_summary:
     fn: "refdata_prep.methods_summary.html"
+  pipeline_diagram:
+    fn: "refdata_prep.pipeline_diagram.html"
   versions_table:
     fn: "refdata_prep.software_versions.multiqc.tsv"
   output_locations_table:

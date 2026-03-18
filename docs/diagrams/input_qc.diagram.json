@@ -1,0 +1,131 @@
+{
+  "title": "Input QC workflow",
+  "desc": "Metro-style diagram showing sample manifest and FASTQ inputs, validation, raw FastQC, fastp filtering, filtered FastQC, and MultiQC reporting.",
+  "canvas": {
+    "width": 1760,
+    "height": 380,
+    "rx": 24
+  },
+  "tag": {
+    "text": "input_qc",
+    "x": 96,
+    "y": 46
+  },
+  "tracks": [
+    {
+      "id": "main",
+      "class": "track-main",
+      "stroke_width": 18,
+      "points": [[110, 230], [1360, 230]]
+    },
+    {
+      "id": "report",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [[790, 230], [790, 96], [1670, 96]]
+    }
+  ],
+  "stations": [
+    {
+      "id": "sample_manifest",
+      "class": "station",
+      "cx": 150,
+      "cy": 230,
+      "radius": 18,
+      "label": "Sample manifest",
+      "subtitles": ["metadata/samples.tsv"],
+      "preferred_position": "below",
+      "anchor_x": 76,
+      "align": "start",
+      "priority": 10
+    },
+    {
+      "id": "fastq_inputs",
+      "class": "station",
+      "cx": 390,
+      "cy": 230,
+      "radius": 18,
+      "label": "FASTQ inputs",
+      "subtitles": ["input_data/ links or files"],
+      "preferred_position": "above",
+      "anchor_x": 312,
+      "align": "start",
+      "priority": 20
+    },
+    {
+      "id": "validation",
+      "class": "station",
+      "cx": 610,
+      "cy": 230,
+      "radius": 18,
+      "label": "Validation",
+      "subtitles": ["pairing and readability"],
+      "preferred_position": "below",
+      "anchor_x": 515,
+      "align": "start",
+      "priority": 30
+    },
+    {
+      "id": "raw_fastqc",
+      "class": "junction",
+      "cx": 790,
+      "cy": 230,
+      "radius": 20,
+      "label": "FastQC",
+      "subtitles": ["raw reads"],
+      "preferred_position": "above",
+      "anchor_x": 716,
+      "align": "start",
+      "priority": 40
+    },
+    {
+      "id": "fastp",
+      "class": "station",
+      "cx": 1030,
+      "cy": 230,
+      "radius": 18,
+      "label": "fastp",
+      "subtitles": [
+        "filtering and trimming",
+        "trimmed FASTQs + JSON"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 955,
+      "align": "start",
+      "priority": 50
+    },
+    {
+      "id": "filtered_fastqc",
+      "class": "station",
+      "cx": 1260,
+      "cy": 230,
+      "radius": 18,
+      "label": "FastQC",
+      "subtitles": ["filtered reads"],
+      "preferred_position": "above",
+      "anchor_x": 1180,
+      "align": "start",
+      "priority": 60
+    },
+    {
+      "id": "multiqc_report",
+      "class": "station",
+      "cx": 1620,
+      "cy": 96,
+      "radius": 18,
+      "label": "MultiQC report",
+      "subtitles": [
+        "methods, diagram, versions,",
+        "filtering summary",
+        "results/reports/input_qc.multiqc.html"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1468,
+      "align": "start",
+      "priority": 70,
+      "candidate_shifts": [0, -40, -80, -120]
+    }
+  ],
+  "output_svg": "input_qc.svg",
+  "output_report": "input_qc.report.json"
+}

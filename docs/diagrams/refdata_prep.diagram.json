@@ -1,0 +1,117 @@
+{
+  "title": "Reference data preparation workflow",
+  "desc": "Metro-style diagram showing reference manifest input, accession download, validation, inventory generation, and MultiQC reporting.",
+  "canvas": {
+    "width": 1560,
+    "height": 320,
+    "rx": 24
+  },
+  "tag": {
+    "text": "refdata_prep",
+    "x": 120,
+    "y": 48
+  },
+  "tracks": [
+    {
+      "id": "main",
+      "class": "track-main",
+      "stroke_width": 18,
+      "points": [[130, 190], [1220, 190]]
+    },
+    {
+      "id": "report",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [[700, 190], [700, 86], [1440, 86]]
+    }
+  ],
+  "stations": [
+    {
+      "id": "reference_manifest",
+      "class": "station",
+      "cx": 180,
+      "cy": 190,
+      "radius": 18,
+      "label": "Reference manifest",
+      "subtitles": ["metadata/reference_accessions.tsv"],
+      "preferred_position": "below",
+      "anchor_x": 128,
+      "align": "start",
+      "priority": 10,
+      "candidate_shifts": [0, -24, 24]
+    },
+    {
+      "id": "accession_download",
+      "class": "station",
+      "cx": 470,
+      "cy": 190,
+      "radius": 18,
+      "label": "Accession download",
+      "subtitles": [
+        "NCBI Nucleotide / Assembly",
+        "unchanged assets in refdata/"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 365,
+      "align": "start",
+      "priority": 20
+    },
+    {
+      "id": "validation",
+      "class": "junction",
+      "cx": 700,
+      "cy": 190,
+      "radius": 20,
+      "label": "Validation",
+      "subtitles": ["FASTA readability, accession, size"],
+      "preferred_position": "above",
+      "anchor_x": 642,
+      "align": "start",
+      "priority": 30
+    },
+    {
+      "id": "inventory",
+      "class": "station",
+      "cx": 960,
+      "cy": 190,
+      "radius": 18,
+      "label": "Inventory",
+      "subtitles": ["refdata_inventory.tsv"],
+      "preferred_position": "above",
+      "anchor_x": 900,
+      "align": "start",
+      "priority": 40
+    },
+    {
+      "id": "methods_and_tables",
+      "class": "station",
+      "cx": 1210,
+      "cy": 190,
+      "radius": 18,
+      "label": "Methods + tables",
+      "subtitles": ["custom MultiQC inputs"],
+      "preferred_position": "above",
+      "anchor_x": 1122,
+      "align": "start",
+      "priority": 50
+    },
+    {
+      "id": "multiqc_report",
+      "class": "station",
+      "cx": 1400,
+      "cy": 86,
+      "radius": 18,
+      "label": "MultiQC report",
+      "subtitles": [
+        "results/reports/",
+        "refdata_prep.multiqc.html"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1305,
+      "align": "start",
+      "priority": 60
+    }
+  ],
+  "output_svg": "refdata_prep.svg",
+  "output_report": "refdata_prep.report.json"
+}

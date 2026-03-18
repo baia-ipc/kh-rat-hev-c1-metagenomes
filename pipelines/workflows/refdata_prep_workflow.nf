@@ -50,12 +50,16 @@ workflow PREP_REFDATA {
     main:
     multiqcConfig = file(repoRelativePath(params.refdata_prep_multiqc_config.toString()))
     methodsFile = file(repoRelativePath(params.refdata_prep_methods_file.toString()))
+    diagramFile = file(repoRelativePath(params.refdata_prep_diagram_svg.toString()))
 
     if (!multiqcConfig.exists()) {
         error("MultiQC config `${params.refdata_prep_multiqc_config}` was not found.")
     }
     if (!methodsFile.exists()) {
         error("Methods paragraph `${params.refdata_prep_methods_file}` was not found.")
+    }
+    if (!diagramFile.exists()) {
+        error("Workflow diagram `${params.refdata_prep_diagram_svg}` was not found.")
     }
 
     nucleotide_downloads = DOWNLOAD_NUCLEOTIDE_ACCESSION(
@@ -69,10 +73,11 @@ workflow PREP_REFDATA {
     validation_records = VALIDATE_REFERENCE_ASSET(nucleotide_downloads.mix(assembly_downloads))
     inventoryStep = EMIT_REFDATA_INVENTORY(validation_records.collect())
     inventory = inventoryStep.inventory_tsv
-    multiqcInputs = PREPARE_REFDATA_PREP_MULTIQC_INPUTS(methodsFile, inventory)
+    multiqcInputs = PREPARE_REFDATA_PREP_MULTIQC_INPUTS(methodsFile, diagramFile, inventory)
     stagedMultiqcInputs = inventory
         .mix(
             multiqcInputs.methods_html,
+            multiqcInputs.diagram_html,
             multiqcInputs.locations_tsv,
             multiqcInputs.software_versions_tsv,
         )

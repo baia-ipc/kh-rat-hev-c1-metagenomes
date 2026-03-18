@@ -4,11 +4,12 @@ Prepare MultiQC helper inputs for the refdata-preparation workflow.
 
 Usage:
     prepare_refdata_prep_multiqc_inputs.py [options] <methods_md>
-        <inventory_input_tsv> <refdata_dir> <download_metadata_dir>
+        <diagram_svg> <inventory_input_tsv> <refdata_dir> <download_metadata_dir>
         <validation_dir> <inventory_dir> <report_path> <multiqc_env_yml>
 
 Arguments:
     <methods_md>             Methods paragraph file for the workflow.
+    <diagram_svg>            SVG diagram to embed into the report.
     <inventory_input_tsv>    Staged refdata inventory TSV produced by the workflow.
     <refdata_dir>            Repository-relative refdata directory.
     <download_metadata_dir>  Directory containing download metadata JSON files.
@@ -19,6 +20,7 @@ Arguments:
 
 Options:
     -m --methods-html PATH     Write the HTML methods section to PATH.
+    -d --diagram-html PATH     Write the HTML diagram section to PATH.
     -l --locations-tsv PATH    Write the output-locations TSV to PATH.
     -s --software-versions-tsv PATH
                                 Write the software and reference versions TSV.
@@ -70,6 +72,29 @@ def write_methods_html(methods_md: str, methods_html: str) -> None:
         f"{methods_text}\n"
     )
     pathlib.Path(methods_html).write_text(html, encoding="utf-8")
+
+
+def read_svg_markup(diagram_svg: str) -> str:
+    svg_text = pathlib.Path(diagram_svg).read_text(encoding="utf-8").strip()
+    if svg_text.startswith("<?xml"):
+        svg_text = svg_text.split("?>", 1)[1].lstrip()
+    return svg_text
+
+
+def write_pipeline_diagram_html(diagram_svg: str, diagram_html: str) -> None:
+    svg_markup = read_svg_markup(diagram_svg)
+    html = (
+        "<!--\n"
+        "id: pipeline_diagram\n"
+        'section_name: "Pipeline diagram"\n'
+        'description: "Workflow diagram showing reference acquisition and '
+        'its immediate context"\n'
+        "-->\n"
+        '<div style="max-width: 1200px; margin: 0 auto;">\n'
+        f"{svg_markup}\n"
+        "</div>\n"
+    )
+    pathlib.Path(diagram_html).write_text(html, encoding="utf-8")
 
 
 def location_rows(
@@ -241,6 +266,7 @@ def write_software_versions_tsv(
 
 def prepare_refdata_prep_multiqc_inputs(
     methods_md: str,
+    diagram_svg: str,
     inventory_input_tsv: str,
     refdata_dir: str,
     download_metadata_dir: str,
@@ -249,10 +275,12 @@ def prepare_refdata_prep_multiqc_inputs(
     report_path: str,
     multiqc_env_yml: str,
     methods_html: str,
+    diagram_html: str,
     locations_tsv: str,
     software_versions_tsv: str,
 ) -> int:
     write_methods_html(methods_md, methods_html)
+    write_pipeline_diagram_html(diagram_svg, diagram_html)
     write_locations_tsv(
         locations_tsv=locations_tsv,
         refdata_dir=refdata_dir,
@@ -268,6 +296,7 @@ def prepare_refdata_prep_multiqc_inputs(
         multiqc_env_yml=multiqc_env_yml,
     )
     logger.info(f"Wrote methods HTML to `{methods_html}`.")
+    logger.info(f"Wrote pipeline diagram HTML to `{diagram_html}`.")
     logger.info(f"Wrote output locations TSV to `{locations_tsv}`.")
     logger.info(
         f"Wrote software and reference versions TSV to "
@@ -283,6 +312,7 @@ if __name__ == "__main__":
     set_logger(verbose, quiet)
 
     methods_md = str(arguments["<methods_md>"])
+    diagram_svg = str(arguments["<diagram_svg>"])
     inventory_input_tsv = str(arguments["<inventory_input_tsv>"])
     refdata_dir = str(arguments["<refdata_dir>"])
     download_metadata_dir = str(arguments["<download_metadata_dir>"])
@@ -291,6 +321,7 @@ if __name__ == "__main__":
     report_path = str(arguments["<report_path>"])
     multiqc_env_yml = str(arguments["<multiqc_env_yml>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
+    diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
     locations_tsv = require_option(
         arguments["--locations-tsv"], "--locations-tsv"
     )
@@ -302,6 +333,7 @@ if __name__ == "__main__":
     sys.exit(
         prepare_refdata_prep_multiqc_inputs(
             methods_md=methods_md,
+            diagram_svg=diagram_svg,
             inventory_input_tsv=inventory_input_tsv,
             refdata_dir=refdata_dir,
             download_metadata_dir=download_metadata_dir,
@@ -310,6 +342,7 @@ if __name__ == "__main__":
             report_path=report_path,
             multiqc_env_yml=multiqc_env_yml,
             methods_html=methods_html,
+            diagram_html=diagram_html,
             locations_tsv=locations_tsv,
             software_versions_tsv=software_versions_tsv,
         )

@@ -3,10 +3,11 @@
 Prepare MultiQC helper inputs for the host-depletion workflow.
 
 Usage:
-    prepare_host_depletion_multiqc_inputs.py [options] <methods_md> <reference_manifest> <report_path> <bam_dir> <clean_reads_dir> <metrics_dir> <host_depletion_env_yml> <rat_reference_id> <human_reference_id>
+    prepare_host_depletion_multiqc_inputs.py [options] <methods_md> <diagram_svg> <reference_manifest> <report_path> <bam_dir> <clean_reads_dir> <metrics_dir> <host_depletion_env_yml> <rat_reference_id> <human_reference_id>
 
 Arguments:
     <methods_md>              Methods paragraph file for the workflow.
+    <diagram_svg>             SVG diagram to embed into the report.
     <reference_manifest>      Staged reference manifest consumed by the workflow.
     <report_path>             Repository-relative path of the MultiQC report.
     <bam_dir>                 Repository-relative BAM output directory.
@@ -18,6 +19,7 @@ Arguments:
 
 Options:
     -m --methods-html PATH            Write the HTML methods section to PATH.
+    -d --diagram-html PATH            Write the HTML diagram section to PATH.
     -l --locations-tsv PATH           Write the output-locations TSV to PATH.
     -a --accounting-tsv PATH          Write the read-accounting TSV to PATH.
     -n --nucleotide-accounting-tsv PATH
@@ -71,6 +73,29 @@ def write_methods_html(methods_md: str, methods_html: str) -> None:
         f"{methods_text}\n"
     )
     pathlib.Path(methods_html).write_text(html, encoding="utf-8")
+
+
+def read_svg_markup(diagram_svg: str) -> str:
+    svg_text = pathlib.Path(diagram_svg).read_text(encoding="utf-8").strip()
+    if svg_text.startswith("<?xml"):
+        svg_text = svg_text.split("?>", 1)[1].lstrip()
+    return svg_text
+
+
+def write_pipeline_diagram_html(diagram_svg: str, diagram_html: str) -> None:
+    svg_markup = read_svg_markup(diagram_svg)
+    html = (
+        "<!--\n"
+        "id: pipeline_diagram\n"
+        'section_name: "Pipeline diagram"\n'
+        'description: "Workflow diagram showing host depletion and its '
+        'immediate context"\n'
+        "-->\n"
+        '<div style="max-width: 1200px; margin: 0 auto;">\n'
+        f"{svg_markup}\n"
+        "</div>\n"
+    )
+    pathlib.Path(diagram_html).write_text(html, encoding="utf-8")
 
 
 def write_locations_tsv(
@@ -346,6 +371,7 @@ def write_software_versions_tsv(
 
 def prepare_host_depletion_multiqc_inputs(
     methods_md: str,
+    diagram_svg: str,
     reference_manifest: str,
     report_path: str,
     bam_dir: str,
@@ -355,6 +381,7 @@ def prepare_host_depletion_multiqc_inputs(
     rat_reference_id: str,
     human_reference_id: str,
     methods_html: str,
+    diagram_html: str,
     locations_tsv: str,
     accounting_tsv: str,
     nucleotide_accounting_tsv: str,
@@ -365,6 +392,7 @@ def prepare_host_depletion_multiqc_inputs(
     human_counts_jsons = staged_paths("*.human.counts.json")
 
     write_methods_html(methods_md, methods_html)
+    write_pipeline_diagram_html(diagram_svg, diagram_html)
     write_locations_tsv(
         locations_tsv=locations_tsv,
         report_path=report_path,
@@ -391,6 +419,7 @@ def prepare_host_depletion_multiqc_inputs(
         human_reference_id=human_reference_id,
     )
     logger.info(f"Wrote methods HTML to `{methods_html}`.")
+    logger.info(f"Wrote pipeline diagram HTML to `{diagram_html}`.")
     logger.info(f"Wrote output locations TSV to `{locations_tsv}`.")
     logger.info(f"Wrote accounting TSV to `{accounting_tsv}`.")
     logger.info(
@@ -407,6 +436,7 @@ if __name__ == "__main__":
     set_logger(verbose, quiet)
 
     methods_md = str(arguments["<methods_md>"])
+    diagram_svg = str(arguments["<diagram_svg>"])
     reference_manifest = str(arguments["<reference_manifest>"])
     report_path = str(arguments["<report_path>"])
     bam_dir = str(arguments["<bam_dir>"])
@@ -416,6 +446,7 @@ if __name__ == "__main__":
     rat_reference_id = str(arguments["<rat_reference_id>"])
     human_reference_id = str(arguments["<human_reference_id>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
+    diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
     locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
     accounting_tsv = require_option(arguments["--accounting-tsv"], "--accounting-tsv")
     nucleotide_accounting_tsv = require_option(
@@ -430,6 +461,7 @@ if __name__ == "__main__":
     sys.exit(
         prepare_host_depletion_multiqc_inputs(
             methods_md=methods_md,
+            diagram_svg=diagram_svg,
             reference_manifest=reference_manifest,
             report_path=report_path,
             bam_dir=bam_dir,
@@ -439,6 +471,7 @@ if __name__ == "__main__":
             rat_reference_id=rat_reference_id,
             human_reference_id=human_reference_id,
             methods_html=methods_html,
+            diagram_html=diagram_html,
             locations_tsv=locations_tsv,
             accounting_tsv=accounting_tsv,
             nucleotide_accounting_tsv=nucleotide_accounting_tsv,

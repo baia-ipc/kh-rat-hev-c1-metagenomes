@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 380" role="img" aria-labelledby="title desc">
+  <title id="title">Input QC workflow</title>
+  <desc id="desc">Metro-style diagram showing sample manifest and FASTQ inputs, validation, raw FastQC, fastp filtering, filtered FastQC, and MultiQC reporting.</desc>
+  <defs>
+    <style>
+            .bg { fill: #fbfaf5; }
+            .track {
+              fill: none;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+              stroke-width: 18;
+            }
+            .track-main { stroke: #165c7d; }
+            .track-side { stroke: #c7483c; }
+            .track-ref { stroke: #2c8a5a; }
+            .station { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .junction { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .label {
+              fill: #1f2933;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .sub {
+              fill: #465362;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 13px;
+            }
+            .tag {
+              fill: #165c7d;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }
+          
+    </style>
+  </defs>
+  <rect class="bg" width="1760" height="380" rx="24"/>
+  <path class="track track-main" d="M110 230 L1360 230"/>
+  <path class="track track-side" d="M790 230 L790 96 L1670 96"/>
+  <circle class="station" cx="150" cy="230" r="18"/>
+  <circle class="station" cx="390" cy="230" r="18"/>
+  <circle class="station" cx="610" cy="230" r="18"/>
+  <circle class="junction" cx="790" cy="230" r="20"/>
+  <circle class="station" cx="1030" cy="230" r="18"/>
+  <circle class="station" cx="1260" cy="230" r="18"/>
+  <circle class="station" cx="1620" cy="96" r="18"/>
+  <text class="tag" x="96" y="46">input_qc</text>
+  <text class="label" text-anchor="start" x="80.0" y="288.0">Sample manifest</text>
+  <text class="sub" text-anchor="start" x="80.0" y="306.0">metadata/samples.tsv</text>
+  <text class="label" text-anchor="start" x="316.0" y="168.0">FASTQ inputs</text>
+  <text class="sub" text-anchor="start" x="316.0" y="186.0">input_data/ links or files</text>
+  <text class="label" text-anchor="start" x="519.0" y="288.0">Validation</text>
+  <text class="sub" text-anchor="start" x="519.0" y="306.0">pairing and readability</text>
+  <text class="label" text-anchor="start" x="690.0" y="166.0">FastQC</text>
+  <text class="sub" text-anchor="start" x="690.0" y="184.0">raw reads</text>
+  <text class="label" text-anchor="start" x="959.0" y="150.0">fastp</text>
+  <text class="sub" text-anchor="start" x="959.0" y="168.0">filtering and trimming</text>
+  <text class="sub" text-anchor="start" x="959.0" y="186.0">trimmed FASTQs + JSON</text>
+  <text class="label" text-anchor="start" x="1184.0" y="168.0">FastQC</text>
+  <text class="sub" text-anchor="start" x="1184.0" y="186.0">filtered reads</text>
+  <text class="label" text-anchor="start" x="1472.0" y="154.0">MultiQC report</text>
+  <text class="sub" text-anchor="start" x="1472.0" y="172.0">methods, diagram, versions,</text>
+  <text class="sub" text-anchor="start" x="1472.0" y="190.0">filtering summary</text>
+  <text class="sub" text-anchor="start" x="1472.0" y="208.0">results/reports/input_qc.multiqc.html</text>
+</svg>

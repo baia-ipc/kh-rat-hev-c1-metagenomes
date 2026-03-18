@@ -3,12 +3,13 @@
 Prepare MultiQC helper inputs for the input-QC workflow.
 
 Usage:
-    prepare_input_qc_multiqc_inputs.py [options] <methods_md> <report_path>
-        <fastqc_dir> <trimmed_dir> <metrics_dir> <input_qc_env_yml>
+    prepare_input_qc_multiqc_inputs.py [options] <methods_md> <diagram_svg>
+        <report_path> <fastqc_dir> <trimmed_dir> <metrics_dir> <input_qc_env_yml>
         <fastp_json>...
 
 Arguments:
     <methods_md>   Methods paragraph file for the workflow.
+    <diagram_svg>  SVG diagram to embed into the report.
     <report_path>  Repository-relative path of the MultiQC report.
     <fastqc_dir>   Repository-relative FastQC output directory.
     <trimmed_dir>  Repository-relative trimmed-read output directory.
@@ -18,6 +19,7 @@ Arguments:
 
 Options:
     -m --methods-html PATH            Write the HTML methods section to PATH.
+    -d --diagram-html PATH            Write the HTML diagram section to PATH.
     -l --locations-tsv PATH           Write the output-locations TSV to PATH.
     -s --filtering-summary-tsv PATH   Write the filtering summary TSV to PATH.
     -w --software-versions-tsv PATH   Write the software versions TSV to PATH.
@@ -75,6 +77,29 @@ def write_methods_html(methods_md: str, methods_html: str) -> None:
         f"{methods_text}\n"
     )
     pathlib.Path(methods_html).write_text(html, encoding="utf-8")
+
+
+def read_svg_markup(diagram_svg: str) -> str:
+    svg_text = pathlib.Path(diagram_svg).read_text(encoding="utf-8").strip()
+    if svg_text.startswith("<?xml"):
+        svg_text = svg_text.split("?>", 1)[1].lstrip()
+    return svg_text
+
+
+def write_pipeline_diagram_html(diagram_svg: str, diagram_html: str) -> None:
+    svg_markup = read_svg_markup(diagram_svg)
+    html = (
+        "<!--\n"
+        "id: pipeline_diagram\n"
+        'section_name: "Pipeline diagram"\n'
+        'description: "Workflow diagram showing input QC and its immediate '
+        'context"\n'
+        "-->\n"
+        '<div style="max-width: 1200px; margin: 0 auto;">\n'
+        f"{svg_markup}\n"
+        "</div>\n"
+    )
+    pathlib.Path(diagram_html).write_text(html, encoding="utf-8")
 
 
 def write_locations_tsv(
@@ -229,6 +254,7 @@ def write_filtering_summary_tsv(
 
 def prepare_input_qc_multiqc_inputs(
     methods_md: str,
+    diagram_svg: str,
     report_path: str,
     fastqc_dir: str,
     trimmed_dir: str,
@@ -236,11 +262,13 @@ def prepare_input_qc_multiqc_inputs(
     input_qc_env_yml: str,
     fastp_jsons: list[str],
     methods_html: str,
+    diagram_html: str,
     locations_tsv: str,
     filtering_summary_tsv: str,
     software_versions_tsv: str,
 ) -> int:
     write_methods_html(methods_md, methods_html)
+    write_pipeline_diagram_html(diagram_svg, diagram_html)
     write_locations_tsv(
         locations_tsv=locations_tsv,
         report_path=report_path,
@@ -251,6 +279,7 @@ def prepare_input_qc_multiqc_inputs(
     write_filtering_summary_tsv(filtering_summary_tsv, fastp_jsons)
     write_software_versions_tsv(software_versions_tsv, input_qc_env_yml)
     logger.info(f"Wrote methods HTML to `{methods_html}`.")
+    logger.info(f"Wrote pipeline diagram HTML to `{diagram_html}`.")
     logger.info(f"Wrote output locations TSV to `{locations_tsv}`.")
     logger.info(
         f"Wrote filtering summary TSV to `{filtering_summary_tsv}`."
@@ -268,6 +297,7 @@ if __name__ == "__main__":
     set_logger(verbose, quiet)
 
     methods_md = str(arguments["<methods_md>"])
+    diagram_svg = str(arguments["<diagram_svg>"])
     report_path = str(arguments["<report_path>"])
     fastqc_dir = str(arguments["<fastqc_dir>"])
     trimmed_dir = str(arguments["<trimmed_dir>"])
@@ -275,6 +305,7 @@ if __name__ == "__main__":
     input_qc_env_yml = str(arguments["<input_qc_env_yml>"])
     fastp_jsons = [str(path) for path in arguments["<fastp_json>"]]
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
+    diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
     locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
     filtering_summary_tsv = require_option(
         arguments["--filtering-summary-tsv"],
@@ -288,6 +319,7 @@ if __name__ == "__main__":
     sys.exit(
         prepare_input_qc_multiqc_inputs(
             methods_md=methods_md,
+            diagram_svg=diagram_svg,
             report_path=report_path,
             fastqc_dir=fastqc_dir,
             trimmed_dir=trimmed_dir,
@@ -295,6 +327,7 @@ if __name__ == "__main__":
             input_qc_env_yml=input_qc_env_yml,
             fastp_jsons=fastp_jsons,
             methods_html=methods_html,
+            diagram_html=diagram_html,
             locations_tsv=locations_tsv,
             filtering_summary_tsv=filtering_summary_tsv,
             software_versions_tsv=software_versions_tsv,

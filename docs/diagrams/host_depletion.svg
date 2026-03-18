@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 420" role="img" aria-labelledby="title desc">
+  <title id="title">Host depletion workflow</title>
+  <desc id="desc">Metro-style diagram showing upstream input QC, host references, BWA indexing, rat depletion, human depletion, accounting, and MultiQC reporting.</desc>
+  <defs>
+    <style>
+            .bg { fill: #fbfaf5; }
+            .track {
+              fill: none;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+              stroke-width: 18;
+            }
+            .track-main { stroke: #165c7d; }
+            .track-side { stroke: #c7483c; }
+            .track-ref { stroke: #2c8a5a; }
+            .station { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .junction { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .label {
+              fill: #1f2933;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .sub {
+              fill: #465362;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 13px;
+            }
+            .tag {
+              fill: #165c7d;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }
+          
+    </style>
+  </defs>
+  <rect class="bg" width="1920" height="420" rx="24"/>
+  <path class="track track-main" d="M120 270 L1680 270"/>
+  <path class="track track-ref" d="M660 132 L960 132 L960 270"/>
+  <circle class="station" cx="190" cy="270" r="18"/>
+  <circle class="station" cx="500" cy="270" r="18"/>
+  <circle class="station" cx="720" cy="132" r="18"/>
+  <circle class="junction" cx="960" cy="270" r="20"/>
+  <circle class="station" cx="1230" cy="270" r="18"/>
+  <circle class="station" cx="1510" cy="270" r="18"/>
+  <circle class="station" cx="1720" cy="270" r="18"/>
+  <text class="tag" x="118" y="52">host_depletion</text>
+  <text class="label" text-anchor="start" x="112.0" y="328.0">Input QC outputs</text>
+  <text class="sub" text-anchor="start" x="112.0" y="346.0">trimmed reads + fastp JSON</text>
+  <text class="label" text-anchor="start" x="422.0" y="208.0">Input validation</text>
+  <text class="sub" text-anchor="start" x="422.0" y="226.0">manifest and file checks</text>
+  <text class="label" text-anchor="start" x="610.0" y="70.0">Host references</text>
+  <text class="sub" text-anchor="start" x="610.0" y="88.0">rat + human assemblies</text>
+  <text class="label" text-anchor="start" x="870.0" y="330.0">BWA indexes</text>
+  <text class="sub" text-anchor="start" x="870.0" y="348.0">derived_data/host_depletion/</text>
+  <text class="sub" text-anchor="start" x="870.0" y="366.0">indexes</text>
+  <text class="label" text-anchor="start" x="1158.0" y="208.0">Rat depletion</text>
+  <text class="sub" text-anchor="start" x="1158.0" y="226.0">audit BAM + non-host FASTQs</text>
+  <text class="label" text-anchor="start" x="1426.0" y="208.0">Human depletion</text>
+  <text class="sub" text-anchor="start" x="1426.0" y="226.0">final clean reads</text>
+  <text class="label" text-anchor="start" x="1582.0" y="328.0">Accounting + MultiQC</text>
+  <text class="sub" text-anchor="start" x="1582.0" y="346.0">methods, diagram, versions,</text>
+  <text class="sub" text-anchor="start" x="1582.0" y="364.0">read and nucleotide tables</text>
+  <text class="sub" text-anchor="start" x="1582.0" y="382.0">results/reports/host_depletion.multiqc.html</text>
+</svg>
