@@ -14,6 +14,7 @@
 process DOWNLOAD_NUCLEOTIDE_ACCESSION {
     tag { "${meta.reference_id}:${meta.accession}" }
     label 'refdata_download'
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.refdata_prep_download_metadata_dir}", mode: 'copy', overwrite: true
 
     input:

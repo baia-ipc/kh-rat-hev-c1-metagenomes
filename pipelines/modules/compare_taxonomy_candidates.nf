@@ -13,6 +13,7 @@
  */
 process COMPARE_TAXONOMY_CANDIDATES {
     label 'taxonomy_assembly_light'
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true
 
     input:

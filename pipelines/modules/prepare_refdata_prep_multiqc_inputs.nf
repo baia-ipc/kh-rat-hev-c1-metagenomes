@@ -15,6 +15,7 @@
  */
 process PREPARE_REFDATA_PREP_MULTIQC_INPUTS {
     label 'refdata_report'
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.refdata_prep_multiqc_outs_dir}", mode: 'copy', overwrite: true
 
     input:

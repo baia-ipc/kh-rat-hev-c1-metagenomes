@@ -12,6 +12,7 @@
  */
 process EMIT_REFDATA_INVENTORY {
     label 'refdata_inventory'
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.refdata_prep_inventory_dir}", mode: 'copy', overwrite: true
 
     input:
