@@ -15,7 +15,7 @@
  */
 process PREPARE_INPUT_QC_MULTIQC_INPUTS {
     label 'input_qc_light'
-    conda "${projectDir}/../${params.input_qc_env}"
+    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
     publishDir "${launchDir}/${params.input_qc_multiqc_outs_dir}", mode: 'copy', overwrite: true
 
     input:

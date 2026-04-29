@@ -15,7 +15,7 @@
  */
 process PREPARE_HOST_DEPLETION_MULTIQC_INPUTS {
     label 'host_depletion_light'
-    conda "${projectDir}/../${params.host_depletion_env}"
+    conda "/home/baia/prj/hev-c1/code-test/${params.host_depletion_env}"
     publishDir "${launchDir}/${params.host_depletion_multiqc_outs_dir}", mode: 'copy', overwrite: true
     publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "host_depletion.read_accounting.tsv"
 

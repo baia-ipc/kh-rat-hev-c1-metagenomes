@@ -14,7 +14,7 @@
  */
 process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
     label 'taxonomy_assembly_light'
-    conda "${projectDir}/../${params.taxonomy_assembly_env}"
+    conda "/home/baia/prj/hev-c1/code-test/${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_multiqc_outs_dir}", mode: 'copy', overwrite: true
 
     input:

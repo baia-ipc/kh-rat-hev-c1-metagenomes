@@ -14,7 +14,7 @@
 process RUN_TAXONOMY_ASSEMBLY_MULTIQC_REPORT {
     tag "multiqc"
     label 'taxonomy_assembly_report'
-    conda "${projectDir}/../${params.taxonomy_assembly_env}"
+    conda "/home/baia/prj/hev-c1/code-test/${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_multiqc_outs_dir}", mode: 'copy', overwrite: true
     publishDir "${launchDir}/${params.taxonomy_assembly_multiqc_results_dir}", mode: 'copy', pattern: "${params.taxonomy_assembly_multiqc_report_name}", overwrite: true
 
