@@ -13,7 +13,7 @@
  */
 process VALIDATE_HOST_DEPLETION_INPUTS {
     label 'host_depletion_light'
-    conda "/home/baia/prj/hev-c1/code-test/${params.host_depletion_env}"
+    conda "${projectDir}/../${params.host_depletion_env}"
     publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "validated_host_depletion_samples.tsv"
 
     input:

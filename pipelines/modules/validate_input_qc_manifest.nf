@@ -13,7 +13,7 @@
  */
 process VALIDATE_INPUT_QC_MANIFEST {
     label 'input_qc_light'
-    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.input_qc_metrics_dir}", mode: 'copy', overwrite: true, pattern: "validated_samples.tsv"
 
     input:

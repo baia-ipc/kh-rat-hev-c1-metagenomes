@@ -14,7 +14,7 @@
 process RUN_INPUT_QC_MULTIQC_REPORT {
     tag "multiqc"
     label 'input_qc_report'
-    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.input_qc_multiqc_outs_dir}", mode: 'copy', overwrite: true
     publishDir "${launchDir}/${params.input_qc_multiqc_results_dir}", mode: 'copy', pattern: "${params.input_qc_multiqc_report_name}", overwrite: true
 

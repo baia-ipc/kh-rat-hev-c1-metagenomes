@@ -12,7 +12,7 @@
  */
 process EMIT_REFDATA_INVENTORY {
     label 'refdata_inventory'
-    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.refdata_prep_inventory_dir}", mode: 'copy', overwrite: true
 
     input:

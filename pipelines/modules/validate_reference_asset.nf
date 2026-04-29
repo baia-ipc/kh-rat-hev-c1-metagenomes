@@ -15,7 +15,7 @@
 process VALIDATE_REFERENCE_ASSET {
     tag { "${meta.reference_id}:${meta.accession}" }
     label 'refdata_validation'
-    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.refdata_prep_validation_dir}", mode: 'copy', overwrite: true
 
     input:

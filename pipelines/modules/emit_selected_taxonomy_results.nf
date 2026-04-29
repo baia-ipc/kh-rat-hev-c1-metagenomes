@@ -13,7 +13,7 @@
  */
 process EMIT_SELECTED_TAXONOMY_RESULTS {
     label 'taxonomy_assembly_light'
-    conda "/home/baia/prj/hev-c1/code-test/${params.taxonomy_assembly_env}"
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
 
     input:
     path(selection_tsv)

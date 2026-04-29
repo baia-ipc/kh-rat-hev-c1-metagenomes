@@ -15,7 +15,7 @@
  */
 process PREPARE_REFDATA_PREP_MULTIQC_INPUTS {
     label 'refdata_report'
-    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.refdata_prep_multiqc_outs_dir}", mode: 'copy', overwrite: true
 
     input:

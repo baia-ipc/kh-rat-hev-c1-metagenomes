@@ -15,7 +15,7 @@
 process DOWNLOAD_GENOME_ASSEMBLY {
     tag { "${meta.reference_id}:${meta.accession}" }
     label 'refdata_download'
-    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
+    conda "${projectDir}/../${params.input_qc_env}"
     publishDir "${launchDir}/${params.refdata_prep_download_metadata_dir}", mode: 'copy', overwrite: true
 
     input:
