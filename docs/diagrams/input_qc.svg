@@ -66,6 +66,6 @@
   <text class="label" text-anchor="start" x="1472.0" y="154.0">MultiQC report</text>
   <text class="sub" text-anchor="start" x="1472.0" y="172.0">methods, diagram, versions,</text>
   <text class="sub" text-anchor="start" x="1472.0" y="190.0">filtering summary</text>
-  <text class="sub" text-anchor="start" x="1472.0" y="208.0">runs/<run_id>/results/reports/</text>
-  <text class="sub" text-anchor="start" x="1472.0" y="226.0">input_qc.multiqc.html</text>
+  <text class="sub" text-anchor="start" x="1472.0" y="208.0">runs/<run_id>/reports/</text>
+  <text class="sub" text-anchor="start" x="1472.0" y="226.0">020_input_qc.multiqc.html</text>
 </svg>

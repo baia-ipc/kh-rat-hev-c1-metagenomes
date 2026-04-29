@@ -34,7 +34,7 @@
       "radius": 18,
       "label": "Input QC outputs",
       "subtitles": [
-        "runs/<run_id>/outs/input_qc/",
+        "runs/<run_id>/outs/2_input_qc/",
         "trimmed reads + fastp JSON"
       ],
       "preferred_position": "below",
@@ -123,11 +123,11 @@
       "subtitles": [
         "methods, diagram, versions,",
         "read and nucleotide tables",
-        "runs/<run_id>/results/reports/",
-        "host_depletion.multiqc.html"
+        "runs/<run_id>/reports/",
+        "3_host_depletion.multiqc.html"
       ],
       "preferred_position": "above",
-      "anchor_x": 1578,
+      "anchor_x": 1602,
       "align": "start",
       "priority": 70,
       "candidate_shifts": [0, -40, -80, -120]

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2060 420" role="img" aria-labelledby="title desc">
+  <title id="title">Assembly and contigs taxonomy selection workflow</title>
+  <desc id="desc">Metro-style diagram showing host-depleted inputs, full-read dual assembly, contig-level HEV selection, draft construction, remap and consensus, and MultiQC reporting.</desc>
+  <defs>
+    <style>
+            .bg { fill: #fbfaf5; }
+            .track {
+              fill: none;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+              stroke-width: 18;
+            }
+            .track-main { stroke: #165c7d; }
+            .track-side { stroke: #c7483c; }
+            .track-ref { stroke: #2c8a5a; }
+            .station { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .junction { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .label {
+              fill: #1f2933;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .sub {
+              fill: #465362;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 13px;
+            }
+            .tag {
+              fill: #165c7d;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }
+          
+    </style>
+  </defs>
+  <rect class="bg" width="2060" height="420" rx="24"/>
+  <path class="track track-main" d="M110 260 L1670 260"/>
+  <path class="track track-side" d="M460 260 L460 120 L780 120 L780 260"/>
+  <path class="track track-side" d="M460 260 L460 380 L860 380 L860 260"/>
+  <path class="track track-side" d="M1670 260 L1670 100 L1980 100"/>
+  <circle class="station" cx="150" cy="260" r="18"/>
+  <circle class="junction" cx="460" cy="260" r="20"/>
+  <circle class="station" cx="620" cy="120" r="18"/>
+  <circle class="station" cx="660" cy="380" r="18"/>
+  <circle class="station" cx="970" cy="260" r="18"/>
+  <circle class="station" cx="1220" cy="260" r="18"/>
+  <circle class="station" cx="1450" cy="260" r="18"/>
+  <circle class="junction" cx="1670" cy="260" r="20"/>
+  <circle class="station" cx="1910" cy="100" r="18"/>
+  <text class="tag" x="92" y="46">assembly_and_contigs_taxonomy_selection</text>
+  <text class="label" text-anchor="start" x="52.0" y="318.0">Host-depleted reads</text>
+  <text class="sub" text-anchor="start" x="52.0" y="336.0">outs/3_host_depletion/2_clean_reads/</text>
+  <text class="sub" text-anchor="start" x="52.0" y="354.0">human/*.fastq.gz</text>
+  <text class="label" text-anchor="start" x="224.0" y="178.0">Assemble all reads</text>
+  <text class="sub" text-anchor="start" x="224.0" y="196.0">full host-depleted input</text>
+  <text class="sub" text-anchor="start" x="224.0" y="214.0">no read filter before assembly</text>
+  <text class="label" text-anchor="start" x="544.0" y="58.0">MEGAHIT</text>
+  <text class="sub" text-anchor="start" x="544.0" y="76.0">assembly candidate</text>
+  <text class="label" text-anchor="start" x="550.0" y="318.0">metaSPAdes</text>
+  <text class="sub" text-anchor="start" x="550.0" y="336.0">assembly candidate</text>
+  <text class="label" text-anchor="start" x="824.0" y="180.0">Contig HEV selection</text>
+  <text class="sub" text-anchor="start" x="824.0" y="198.0">BLASTn against HEV panel</text>
+  <text class="sub" text-anchor="start" x="824.0" y="216.0">supported contigs retained</text>
+  <text class="label" text-anchor="start" x="1080.0" y="318.0">Draft reference</text>
+  <text class="sub" text-anchor="start" x="1080.0" y="336.0">reference-guided scaffold</text>
+  <text class="sub" text-anchor="start" x="1080.0" y="354.0">sample-specific draft FASTA</text>
+  <text class="label" text-anchor="start" x="1322.0" y="180.0">Remap + consensus</text>
+  <text class="sub" text-anchor="start" x="1322.0" y="198.0">trimmed reads remapped</text>
+  <text class="sub" text-anchor="start" x="1322.0" y="216.0">5x masked consensus</text>
+  <text class="label" text-anchor="start" x="1518.0" y="320.0">Coverage + selection</text>
+  <text class="sub" text-anchor="start" x="1518.0" y="338.0">depth, horizontal coverage,</text>
+  <text class="sub" text-anchor="start" x="1518.0" y="356.0">best candidate per sample</text>
+  <text class="label" text-anchor="start" x="1624.0" y="-16.0">MultiQC report</text>
+  <text class="sub" text-anchor="start" x="1624.0" y="2.0">methods, diagram, versions,</text>
+  <text class="sub" text-anchor="start" x="1624.0" y="20.0">contig and assembly tables,</text>
+  <text class="sub" text-anchor="start" x="1624.0" y="38.0">runs/<run_id>/reports/</text>
+  <text class="sub" text-anchor="start" x="1624.0" y="56.0">4b_assembly_and_contigs_taxonomy_selection.multiqc.html</text>
+</svg>

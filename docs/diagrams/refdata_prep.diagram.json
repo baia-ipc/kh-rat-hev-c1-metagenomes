@@ -107,8 +107,8 @@
       "radius": 18,
       "label": "MultiQC report",
       "subtitles": [
-        "runs/<run_id>/results/reports/",
-        "refdata_prep.multiqc.html"
+        "runs/<run_id>/reports/",
+        "1_refdata_prep.multiqc.html"
       ],
       "preferred_position": "above",
       "anchor_x": 1305,

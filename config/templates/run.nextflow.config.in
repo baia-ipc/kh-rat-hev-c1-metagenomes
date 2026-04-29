@@ -3,8 +3,15 @@ includeConfig 'user.config'
 
 workDir = 'work'
 
+conda {
+    cacheDir = '../../shared/conda/envs'
+}
+
 params.reference_manifest = '$REFERENCE_MANIFEST'
 params.refdata_dir = '$REFDATA_DIR'
 params.input_qc_manifest = '$SAMPLES_MANIFEST'
 params.host_depletion_manifest = '$SAMPLES_MANIFEST'
 params.host_depletion_index_dir = '$HOST_DEPLETION_INDEX_DIR'
+params.taxonomy_assembly_manifest = '$SAMPLES_MANIFEST'
+params.taxonomy_assembly_hev_reference_panel = '$HEV_REFERENCE_PANEL'
+params.taxonomy_assembly_derived_dir = '$TAXONOMY_ASSEMBLY_DERIVED_DIR'

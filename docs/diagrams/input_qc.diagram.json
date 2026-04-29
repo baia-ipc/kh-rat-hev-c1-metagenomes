@@ -123,8 +123,8 @@
       "subtitles": [
         "methods, diagram, versions,",
         "filtering summary",
-        "runs/<run_id>/results/reports/",
-        "input_qc.multiqc.html"
+        "runs/<run_id>/reports/",
+        "2_input_qc.multiqc.html"
       ],
       "preferred_position": "above",
       "anchor_x": 1468,

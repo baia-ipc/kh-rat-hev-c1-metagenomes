@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2140 440" role="img" aria-labelledby="title desc">
+  <title id="title">Reads taxonomy selection and assembly workflow</title>
+  <desc id="desc">Metro-style diagram showing host-depleted inputs, read-level taxonomy selection, viral-read extraction, dual assembly, HEV draft construction, remap and consensus, and MultiQC reporting.</desc>
+  <defs>
+    <style>
+            .bg { fill: #fbfaf5; }
+            .track {
+              fill: none;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+              stroke-width: 18;
+            }
+            .track-main { stroke: #165c7d; }
+            .track-side { stroke: #c7483c; }
+            .track-ref { stroke: #2c8a5a; }
+            .station { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .junction { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .label {
+              fill: #1f2933;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .sub {
+              fill: #465362;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 13px;
+            }
+            .tag {
+              fill: #165c7d;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }
+          
+    </style>
+  </defs>
+  <rect class="bg" width="2140" height="440" rx="24"/>
+  <path class="track track-main" d="M110 260 L1730 260"/>
+  <path class="track track-side" d="M800 260 L800 120 L1100 120 L1100 260"/>
+  <path class="track track-side" d="M800 260 L800 380 L1180 380 L1180 260"/>
+  <path class="track track-side" d="M1730 260 L1730 100 L2050 100"/>
+  <circle class="station" cx="150" cy="260" r="18"/>
+  <circle class="station" cx="440" cy="260" r="18"/>
+  <circle class="junction" cx="800" cy="260" r="20"/>
+  <circle class="station" cx="950" cy="120" r="18"/>
+  <circle class="station" cx="990" cy="380" r="18"/>
+  <circle class="station" cx="1250" cy="260" r="18"/>
+  <circle class="station" cx="1490" cy="260" r="18"/>
+  <circle class="junction" cx="1730" cy="260" r="20"/>
+  <circle class="station" cx="1980" cy="100" r="18"/>
+  <text class="tag" x="92" y="46">reads_taxonomy_selection_and_assembly</text>
+  <text class="label" text-anchor="start" x="52.0" y="318.0">Host-depleted reads</text>
+  <text class="sub" text-anchor="start" x="52.0" y="336.0">outs/3_host_depletion/2_clean_reads/</text>
+  <text class="sub" text-anchor="start" x="52.0" y="354.0">human/*.fastq.gz</text>
+  <text class="label" text-anchor="start" x="296.0" y="180.0">Read taxonomy selection</text>
+  <text class="sub" text-anchor="start" x="296.0" y="198.0">Kraken2 default,</text>
+  <text class="sub" text-anchor="start" x="296.0" y="216.0">Centrifuge optional</text>
+  <text class="label" text-anchor="start" x="534.0" y="320.0">Selected viral reads</text>
+  <text class="sub" text-anchor="start" x="534.0" y="338.0">normalized backend output</text>
+  <text class="sub" text-anchor="start" x="534.0" y="356.0">paired reads retained</text>
+  <text class="label" text-anchor="start" x="874.0" y="58.0">MEGAHIT</text>
+  <text class="sub" text-anchor="start" x="874.0" y="76.0">assembly candidate</text>
+  <text class="label" text-anchor="start" x="880.0" y="318.0">metaSPAdes</text>
+  <text class="sub" text-anchor="start" x="880.0" y="336.0">assembly candidate</text>
+  <text class="label" text-anchor="start" x="1144.0" y="180.0">HEV contig ID + draft</text>
+  <text class="sub" text-anchor="start" x="1144.0" y="198.0">BLASTn against HEV panel</text>
+  <text class="sub" text-anchor="start" x="1144.0" y="216.0">reference-guided scaffold</text>
+  <text class="label" text-anchor="start" x="1392.0" y="180.0">Remap + consensus</text>
+  <text class="sub" text-anchor="start" x="1392.0" y="198.0">trimmed reads remapped</text>
+  <text class="sub" text-anchor="start" x="1392.0" y="216.0">5x masked consensus</text>
+  <text class="label" text-anchor="start" x="1582.0" y="320.0">Coverage + selection</text>
+  <text class="sub" text-anchor="start" x="1582.0" y="338.0">depth, horizontal coverage,</text>
+  <text class="sub" text-anchor="start" x="1582.0" y="356.0">best candidate per sample</text>
+  <text class="label" text-anchor="start" x="1738.0" y="-16.0">MultiQC report</text>
+  <text class="sub" text-anchor="start" x="1738.0" y="2.0">methods, diagram, versions,</text>
+  <text class="sub" text-anchor="start" x="1738.0" y="20.0">read-selection and assembly tables,</text>
+  <text class="sub" text-anchor="start" x="1738.0" y="38.0">runs/<run_id>/reports/</text>
+  <text class="sub" text-anchor="start" x="1738.0" y="56.0">4a_reads_taxonomy_selection_and_assembly.multiqc.html</text>
+</svg>

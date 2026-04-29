@@ -1,0 +1,89 @@
+title: "Reads Taxonomy Selection and Assembly - Report"
+
+custom_data:
+  methods_summary:
+    plot_type: "html"
+    section_name: "Methods summary"
+    description: "Compact computational summary of read-level taxonomy selection, assembly, and consensus recovery"
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing read classification, viral-read selection, assembly comparison, and consensus recovery"
+  versions_table:
+    file_format: "tsv"
+    section_name: "Software, databases, and reference-sequence versions"
+    description: "Versions of software components and accessioned reference assets used in reads-first taxonomy selection and assembly"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Entry ID"
+  output_locations_table:
+    file_format: "tsv"
+    section_name: "Output locations"
+    description: "Repository-relative locations of the main reads-first taxonomy-selection outputs"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Artifact"
+  taxonomy_summary_table:
+    file_format: "tsv"
+    section_name: "Broad taxonomy categories"
+    description: "Per-sample reads and bases assigned to broad classifier categories"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  extraction_summary_table:
+    file_format: "tsv"
+    section_name: "Viral-read extraction summary"
+    description: "Per-sample classifier summaries and extracted-read counts"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  megahit_assembly_comparison_table:
+    file_format: "tsv"
+    section_name: "Megahit assembly overview"
+    description: "Reads-first assembly summaries for megahit"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  metaspades_assembly_comparison_table:
+    file_format: "tsv"
+    section_name: "metaSPAdes assembly overview"
+    description: "Reads-first assembly summaries for metaSPAdes"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  megahit_coverage_summary_table:
+    file_format: "tsv"
+    section_name: "Megahit re-mapping and consensus"
+    description: "Reads-first remapping and consensus summary for megahit"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  metaspades_coverage_summary_table:
+    file_format: "tsv"
+    section_name: "metaSPAdes re-mapping and consensus"
+    description: "Reads-first remapping and consensus summary for metaSPAdes"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+
+sp:
+  methods_summary:
+    fn: "taxonomy_assembly.methods_summary.html"
+  pipeline_diagram:
+    fn: "taxonomy_assembly.pipeline_diagram.html"
+  versions_table:
+    fn: "taxonomy_assembly.software_versions.multiqc.tsv"
+  output_locations_table:
+    fn: "taxonomy_assembly.output_locations.multiqc.tsv"
+  taxonomy_summary_table:
+    fn: "taxonomy_assembly.taxonomy_category_summary.multiqc.tsv"
+  extraction_summary_table:
+    fn: "taxonomy_assembly.extraction_summary.multiqc.tsv"
+  megahit_assembly_comparison_table:
+    fn: "taxonomy_assembly.megahit_assembly_comparison.multiqc.tsv"
+  metaspades_assembly_comparison_table:
+    fn: "taxonomy_assembly.metaspades_assembly_comparison.multiqc.tsv"
+  megahit_coverage_summary_table:
+    fn: "taxonomy_assembly.megahit_coverage_summary.multiqc.tsv"
+  metaspades_coverage_summary_table:
+    fn: "taxonomy_assembly.metaspades_coverage_summary.multiqc.tsv"

@@ -121,3 +121,19 @@ When adding new analyses, keep the same contract:
   `code/config/templates/user.config`
 - workflow outputs must resolve under the run root or a selected shared set,
   never under `code/`
+
+## Taxonomy assembly
+
+The `taxonomy_assembly` phase follows the same standalone-plus-shared-workflow
+pattern as `input_qc` and `host_depletion`:
+
+- standalone entrypoint in `code/pipelines/taxonomy_assembly.nf`
+- reusable subworkflow in `code/pipelines/workflows/taxonomy_assembly_workflow.nf`
+- thin per-step modules under `code/pipelines/modules/`
+
+Classifier modularity is implemented at the workflow boundary:
+
+- `Kraken2` is the default backend
+- `Centrifuge` is supported through the same normalized extracted-read contract
+- downstream assembly, remap, selection, and reporting logic must remain
+  backend-agnostic

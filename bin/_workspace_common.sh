@@ -68,9 +68,19 @@ hev_c1_run_nextflow() {
 
     hev_c1_check_workspace "${workspace_dir}" "${run_id}"
 
-    mkdir -p "${run_dir}/logs" "${run_dir}/nxf_home"
+    local shared_conda_root legacy_conda_pkgs
+    shared_conda_root="$(cd "${workspace_dir}/shared/conda" && pwd -P)"
+    legacy_conda_pkgs="${run_dir}/conda_pkgs"
+
+    mkdir -p "${run_dir}/logs" "${run_dir}/nxf_home" "${shared_conda_root}/envs" "${shared_conda_root}/pkgs"
     export NXF_HOME="${run_dir}/nxf_home"
     export NXF_LOG="${run_dir}/logs/nextflow.log"
+
+    if [[ -d "${legacy_conda_pkgs}" ]]; then
+        export CONDA_PKGS_DIRS="${legacy_conda_pkgs}"
+    else
+        export CONDA_PKGS_DIRS="${shared_conda_root}/pkgs"
+    fi
 
     cd "${run_dir}"
     nextflow run "${code_root}/${entrypoint}" -c config/nextflow.config "$@"

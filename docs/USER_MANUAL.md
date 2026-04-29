@@ -110,6 +110,13 @@ Each run contains:
 - `config/user.config` for user-editable parameters
 - `config/nextflow.config` for generated workspace path wiring
 
+New runs also use a shared Conda cache under:
+
+- `workspace/shared/conda/envs/` for built environments
+- `workspace/shared/conda/pkgs/` for the package cache
+
+Existing historical runs are left unchanged and may still use older run-local Conda cache locations.
+
 `config/user.config` should only contain user-facing analysis parameters such
 as thread counts, quality thresholds, and toggles. Runtime paths are managed in
 the generated run-local `nextflow.config`.
@@ -136,6 +143,8 @@ The wrapper:
 - launches Nextflow from `workspace/runs/<run_id>/`
 - stores `.nextflow` state under `nxf_home/`
 - stores the Nextflow log under `logs/nextflow.log`
+- uses the legacy run-local `conda_pkgs/` cache if that directory exists for the selected run
+- otherwise uses the shared Conda package cache under `workspace/shared/conda/pkgs/`
 
 ## Run standalone analyses
 
@@ -157,8 +166,50 @@ Host depletion:
 code/bin/run_host_depletion.sh --workspace workspace --run-id <run_id> -- -with-conda
 ```
 
+Reads-first taxonomy selection and assembly:
+
+```bash
+code/bin/run_reads_taxonomy_selection_and_assembly.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Assembly-first with contig taxonomy selection:
+
+```bash
+code/bin/run_assembly_and_contigs_taxonomy_selection.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Compatibility wrapper for the historical taxonomy command:
+
+```bash
+code/bin/run_taxonomy_assembly.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
 Standalone analyses and the main pipeline share the same run-local output
 contract.
+
+## Taxonomy-recovery parameters
+
+The read-classifier-backed `4a` workflow uses these run-local user parameters:
+
+- `taxonomy_assembly_classifier`
+- `taxonomy_assembly_kraken_db`
+- `taxonomy_assembly_centrifuge_db`
+- `taxonomy_assembly_read_selection_taxid`
+- `taxonomy_assembly_run_megahit`
+- `taxonomy_assembly_run_metaspades`
+- `taxonomy_assembly_consensus_min_depth`
+
+For the current workspace, the default classifier is `kraken2`. Centrifuge is
+also implemented, but requires a valid Centrifuge database prefix. The default
+`taxonomy_assembly_read_selection_taxid` now targets `Hepeviridae`
+(`NCBI:txid3079366`) so the `4a` branch extracts HEV-family reads instead of
+all viral reads.
+
+The assembly-first `4b` workflow reuses the same assembler and consensus
+parameters, but it does not run a read-classifier stage before assembly. It
+screens assembled contigs against rat, human, and HEV references with
+`minimap2` before using the selected taxonomy backend to label the remaining
+non-host contigs.
 
 ## Refdata behavior
 
@@ -175,14 +226,22 @@ If one or more references are missing:
 
 ## Output locations
 
-Each run keeps its own outputs separate from all other runs.
+Each run keeps its own outputs separate from all other runs. Published workflow outputs use short lexical prefixes so lexical listings match pipeline order. The current stage labels are `1_refdata_prep`, `2_input_qc`, `3_host_depletion`, `4a_reads_taxonomy_selection_and_assembly`, and `4b_assembly_and_contigs_taxonomy_selection` when both taxonomy-recovery alternatives are used.
+
+Use `1_`, `2_`, `3_` style prefixes while the pipeline has fewer than ten stages. If a tenth stage is added, renumber the full published series to `01_`, `02_`, ... `10_` so lexical ordering remains correct. Alternative implementations within a stage family should use letter suffixes such as `4a_reads_taxonomy_selection_and_assembly` and `4b_assembly_and_contigs_taxonomy_selection`.
 
 Main output locations are:
 
-- `workspace/runs/<run_id>/outs/refdata_prep/`
-- `workspace/runs/<run_id>/outs/input_qc/`
-- `workspace/runs/<run_id>/outs/host_depletion/`
-- `workspace/runs/<run_id>/results/reports/`
+- `workspace/runs/<run_id>/outs/1_refdata_prep/`
+- `workspace/runs/<run_id>/outs/2_input_qc/`
+- `workspace/runs/<run_id>/outs/3_host_depletion/`
+- `workspace/runs/<run_id>/results/qc/`
+  Curated run-level QC assets include `results/qc/trimmed_reads/`.
+- `workspace/runs/<run_id>/results/host_depletion/`
+  Curated run-level host-depletion assets include `results/host_depletion/host_depleted_reads/`.
+- `workspace/runs/<run_id>/outs/4a_reads_taxonomy_selection_and_assembly/`
+- `workspace/runs/<run_id>/outs/4b_assembly_and_contigs_taxonomy_selection/`
+- `workspace/runs/<run_id>/reports/`
 - `workspace/runs/<run_id>/work/`
 - `workspace/runs/<run_id>/logs/nextflow.log`
 
@@ -197,6 +256,8 @@ Shared reusable assets are outside the run:
 
 Current MultiQC report deliverables are:
 
-- `workspace/runs/<run_id>/results/reports/refdata_prep.multiqc.html`
-- `workspace/runs/<run_id>/results/reports/input_qc.multiqc.html`
-- `workspace/runs/<run_id>/results/reports/host_depletion.multiqc.html`
+- `workspace/runs/<run_id>/reports/1_refdata_prep.multiqc.html`
+- `workspace/runs/<run_id>/reports/2_input_qc.multiqc.html`
+- `workspace/runs/<run_id>/reports/3_host_depletion.multiqc.html`
+- `workspace/runs/<run_id>/reports/4a_reads_taxonomy_selection_and_assembly.multiqc.html`
+- `workspace/runs/<run_id>/reports/4b_assembly_and_contigs_taxonomy_selection.multiqc.html`

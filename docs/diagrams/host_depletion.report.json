@@ -1,19 +1,8 @@
 {
   "spec": "host_depletion.diagram.json",
-  "status": "warning",
-  "issue_count": 2,
-  "issues": [
-    {
-      "station_id": "human_depletion",
-      "type": "text_overlap",
-      "target": "multiqc_report"
-    },
-    {
-      "station_id": "multiqc_report",
-      "type": "text_overlap",
-      "target": "human_depletion"
-    }
-  ],
+  "status": "ok",
+  "issue_count": 0,
+  "issues": [],
   "placements": [
     {
       "station_id": "input_qc_outputs",
@@ -23,7 +12,7 @@
       "rect": {
         "x0": 108.0,
         "y0": 306.0,
-        "x1": 308.92,
+        "x1": 336.48,
         "y1": 372.0
       }
     },
@@ -91,11 +80,11 @@
       "station_id": "multiqc_report",
       "position": "above",
       "shift": 0.0,
-      "score": 50000.0,
+      "score": 0.0,
       "rect": {
-        "x0": 1578.0,
+        "x0": 1602.0,
         "y0": 132.0,
-        "x1": 1794.8,
+        "x1": 1823.59,
         "y1": 234.0
       }
     }

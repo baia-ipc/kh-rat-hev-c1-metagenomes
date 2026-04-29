@@ -1,0 +1,116 @@
+{
+  "spec": "assembly_and_contigs_taxonomy_selection.diagram.json",
+  "status": "ok",
+  "issue_count": 0,
+  "issues": [],
+  "placements": [
+    {
+      "station_id": "host_depleted_reads",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 48.0,
+        "y0": 296.0,
+        "x1": 304.04,
+        "y1": 362.0
+      }
+    },
+    {
+      "station_id": "assembly_entry",
+      "position": "above",
+      "shift": 0.0,
+      "score": 0.0,
+      "rect": {
+        "x0": 220.0,
+        "y0": 156.0,
+        "x1": 434.70000000000005,
+        "y1": 222.0
+      }
+    },
+    {
+      "station_id": "megahit_node",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 540.0,
+        "y0": 36.0,
+        "x1": 672.02,
+        "y1": 84.0
+      }
+    },
+    {
+      "station_id": "metaspades_node",
+      "position": "above",
+      "shift": 0,
+      "score": 1000.0,
+      "rect": {
+        "x0": 546.0,
+        "y0": 296.0,
+        "x1": 678.02,
+        "y1": 344.0
+      }
+    },
+    {
+      "station_id": "contig_selection",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 820.0,
+        "y0": 158.0,
+        "x1": 1036.8,
+        "y1": 224.0
+      }
+    },
+    {
+      "station_id": "draft",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 1076.0,
+        "y0": 296.0,
+        "x1": 1270.03,
+        "y1": 362.0
+      }
+    },
+    {
+      "station_id": "remap",
+      "position": "above",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 1318.0,
+        "y0": 158.0,
+        "x1": 1503.48,
+        "y1": 224.0
+      }
+    },
+    {
+      "station_id": "selection",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 1514.0,
+        "y0": 298.0,
+        "x1": 1730.8,
+        "y1": 364.0
+      }
+    },
+    {
+      "station_id": "multiqc_report",
+      "position": "above",
+      "shift": -80.0,
+      "score": 104040.0,
+      "rect": {
+        "x0": 1620.0,
+        "y0": -38.0,
+        "x1": 2006.95,
+        "y1": 64.0
+      }
+    }
+  ]
+}

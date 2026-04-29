@@ -14,7 +14,7 @@
 process FASTQC_READS {
     tag { "${sample_id}:${stage}" }
     label 'input_qc_tool'
-    conda "${projectDir}/../${params.input_qc_env}"
+    conda "/home/baia/prj/hev-c1/code-test/${params.input_qc_env}"
     publishDir { "${launchDir}/${params.input_qc_fastqc_dir}/${stage}" }, mode: 'copy', overwrite: true
 
     input:

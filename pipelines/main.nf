@@ -19,6 +19,7 @@ nextflow.enable.dsl = 2
 include { PREP_REFDATA } from './workflows/refdata_prep_workflow'
 include { RUN_INPUT_QC } from './workflows/input_qc_workflow'
 include { HOST_DEPLETION_CORE } from './workflows/host_depletion_workflow'
+include { ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE } from './workflows/assembly_and_contigs_taxonomy_selection_workflow'
 
 def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
@@ -81,8 +82,9 @@ workflow MAIN_PIPELINE {
     log.info 'Launching the shared input-QC workflow from the main pipeline.'
     inputQc = RUN_INPUT_QC()
     log.info 'Launching the shared host-depletion workflow from the main pipeline.'
-    HOST_DEPLETION_CORE(inputQc.trimmed_reads, inputQc.fastp_json)
-    log.info 'Main pipeline execution reached the current implementation boundary after scheduling host depletion. Downstream HEV-C1 analyses have not been implemented yet.'
+    hostDepletion = HOST_DEPLETION_CORE(inputQc.trimmed_reads, inputQc.fastp_json)
+    log.info 'Launching the assembly-and-contigs-taxonomy-selection workflow from the main pipeline.'
+    ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE(hostDepletion.rat_depleted_reads, inputQc.trimmed_reads)
 }
 
 workflow {

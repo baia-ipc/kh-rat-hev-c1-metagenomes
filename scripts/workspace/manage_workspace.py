@@ -33,9 +33,12 @@ RUN_SUBDIRS = [
     "work",
     "outs",
     "results",
+    "reports",
 ]
 
 REQUIRED_WORKSPACE_DIRS = [
+    "shared/conda/envs",
+    "shared/conda/pkgs",
     "shared/input_sets",
     "shared/refdata_sets",
     "shared/derived_sets",
@@ -52,6 +55,14 @@ ALLOWED_USER_PARAMS = {
     "input_qc_trim_poly_g",
     "host_depletion_rat_reference_id",
     "host_depletion_human_reference_id",
+    "taxonomy_assembly_classifier",
+    "taxonomy_assembly_classification_stage",
+    "taxonomy_assembly_kraken_db",
+    "taxonomy_assembly_centrifuge_db",
+    "taxonomy_assembly_read_selection_taxid",
+    "taxonomy_assembly_run_megahit",
+    "taxonomy_assembly_run_metaspades",
+    "taxonomy_assembly_consensus_min_depth",
 }
 
 MANAGED_RUNTIME_PARAMS = {
@@ -60,6 +71,9 @@ MANAGED_RUNTIME_PARAMS = {
     "input_qc_manifest",
     "host_depletion_manifest",
     "host_depletion_index_dir",
+    "taxonomy_assembly_manifest",
+    "taxonomy_assembly_hev_reference_panel",
+    "taxonomy_assembly_derived_dir",
 }
 
 
@@ -148,12 +162,22 @@ def render_run_config(
         "../../shared/derived_sets/"
         f"{derived_set_id}/derived_data/host_depletion/indexes"
     )
+    hev_reference_panel = (
+        "../../shared/refdata_sets/"
+        f"{refdata_set_id}/refdata/hev_c1_reference/NC_038504.1.fasta"
+    )
+    taxonomy_assembly_derived_dir = (
+        "../../shared/derived_sets/"
+        f"{derived_set_id}/derived_data/taxonomy_assembly"
+    )
     return template.substitute(
         CODE_CONFIG_PATH=code_config_path,
         REFERENCE_MANIFEST=reference_manifest,
         REFDATA_DIR=refdata_dir,
         SAMPLES_MANIFEST=samples_manifest,
         HOST_DEPLETION_INDEX_DIR=host_depletion_index_dir,
+        HEV_REFERENCE_PANEL=hev_reference_panel,
+        TAXONOMY_ASSEMBLY_DERIVED_DIR=taxonomy_assembly_derived_dir,
     )
 
 
@@ -284,6 +308,18 @@ def validate_run_config(
         "host_depletion_index_dir": (
             "../../shared/derived_sets/"
             f"{run_manifest['derived_set_id']}/derived_data/host_depletion/indexes"
+        ),
+        "taxonomy_assembly_manifest": (
+            "../../shared/input_sets/"
+            f"{run_manifest['input_set_id']}/metadata/samples.tsv"
+        ),
+        "taxonomy_assembly_hev_reference_panel": (
+            "../../shared/refdata_sets/"
+            f"{run_manifest['refdata_set_id']}/refdata/hev_c1_reference/NC_038504.1.fasta"
+        ),
+        "taxonomy_assembly_derived_dir": (
+            "../../shared/derived_sets/"
+            f"{run_manifest['derived_set_id']}/derived_data/taxonomy_assembly"
         ),
     }
 

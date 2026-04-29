@@ -1,0 +1,255 @@
+{
+  "title": "Assembly and contigs taxonomy selection workflow",
+  "desc": "Metro-style diagram showing host-depleted inputs, full-read dual assembly, contig-level HEV selection, draft construction, remap and consensus, and MultiQC reporting.",
+  "canvas": {
+    "width": 2060,
+    "height": 420,
+    "rx": 24
+  },
+  "tag": {
+    "text": "assembly_and_contigs_taxonomy_selection",
+    "x": 92,
+    "y": 46
+  },
+  "tracks": [
+    {
+      "id": "main",
+      "class": "track-main",
+      "stroke_width": 18,
+      "points": [
+        [
+          110,
+          260
+        ],
+        [
+          1670,
+          260
+        ]
+      ]
+    },
+    {
+      "id": "megahit",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [
+        [
+          460,
+          260
+        ],
+        [
+          460,
+          120
+        ],
+        [
+          780,
+          120
+        ],
+        [
+          780,
+          260
+        ]
+      ]
+    },
+    {
+      "id": "metaspades",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [
+        [
+          460,
+          260
+        ],
+        [
+          460,
+          380
+        ],
+        [
+          860,
+          380
+        ],
+        [
+          860,
+          260
+        ]
+      ]
+    },
+    {
+      "id": "report",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [
+        [
+          1670,
+          260
+        ],
+        [
+          1670,
+          100
+        ],
+        [
+          1980,
+          100
+        ]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "host_depleted_reads",
+      "class": "station",
+      "cx": 150,
+      "cy": 260,
+      "radius": 18,
+      "label": "Host-depleted reads",
+      "subtitles": [
+        "outs/3_host_depletion/2_clean_reads/",
+        "human/*.fastq.gz"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 48,
+      "align": "start",
+      "priority": 10
+    },
+    {
+      "id": "assembly_entry",
+      "class": "junction",
+      "cx": 460,
+      "cy": 260,
+      "radius": 20,
+      "label": "Assemble all reads",
+      "subtitles": [
+        "full host-depleted input",
+        "no read filter before assembly"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 220,
+      "align": "start",
+      "priority": 20,
+      "candidate_shifts": [
+        0,
+        -20,
+        20
+      ]
+    },
+    {
+      "id": "megahit_node",
+      "class": "station",
+      "cx": 620,
+      "cy": 120,
+      "radius": 18,
+      "label": "MEGAHIT",
+      "subtitles": [
+        "assembly candidate"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 540,
+      "align": "start",
+      "priority": 30
+    },
+    {
+      "id": "metaspades_node",
+      "class": "station",
+      "cx": 660,
+      "cy": 380,
+      "radius": 18,
+      "label": "metaSPAdes",
+      "subtitles": [
+        "assembly candidate"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 546,
+      "align": "start",
+      "priority": 40
+    },
+    {
+      "id": "contig_selection",
+      "class": "station",
+      "cx": 970,
+      "cy": 260,
+      "radius": 18,
+      "label": "Contig HEV selection",
+      "subtitles": [
+        "BLASTn against HEV panel",
+        "supported contigs retained"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 820,
+      "align": "start",
+      "priority": 50
+    },
+    {
+      "id": "draft",
+      "class": "station",
+      "cx": 1220,
+      "cy": 260,
+      "radius": 18,
+      "label": "Draft reference",
+      "subtitles": [
+        "reference-guided scaffold",
+        "sample-specific draft FASTA"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 1076,
+      "align": "start",
+      "priority": 60
+    },
+    {
+      "id": "remap",
+      "class": "station",
+      "cx": 1450,
+      "cy": 260,
+      "radius": 18,
+      "label": "Remap + consensus",
+      "subtitles": [
+        "trimmed reads remapped",
+        "5x masked consensus"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1318,
+      "align": "start",
+      "priority": 70
+    },
+    {
+      "id": "selection",
+      "class": "junction",
+      "cx": 1670,
+      "cy": 260,
+      "radius": 20,
+      "label": "Coverage + selection",
+      "subtitles": [
+        "depth, horizontal coverage,",
+        "best candidate per sample"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 1514,
+      "align": "start",
+      "priority": 80
+    },
+    {
+      "id": "multiqc_report",
+      "class": "station",
+      "cx": 1910,
+      "cy": 100,
+      "radius": 18,
+      "label": "MultiQC report",
+      "subtitles": [
+        "methods, diagram, versions,",
+        "contig and assembly tables,",
+        "runs/<run_id>/reports/",
+        "4b_assembly_and_contigs_taxonomy_selection.multiqc.html"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1700,
+      "align": "start",
+      "priority": 90,
+      "candidate_shifts": [
+        0,
+        -40,
+        -80,
+        -120
+      ]
+    }
+  ],
+  "output_svg": "assembly_and_contigs_taxonomy_selection.svg",
+  "output_report": "assembly_and_contigs_taxonomy_selection.report.json"
+}

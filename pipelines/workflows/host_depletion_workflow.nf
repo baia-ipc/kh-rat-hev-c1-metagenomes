@@ -17,9 +17,7 @@ nextflow.enable.dsl = 2
 
 include { VALIDATE_HOST_DEPLETION_INPUTS } from '../modules/validate_host_depletion_inputs'
 include { BUILD_BWA_INDEX as BUILD_RAT_BWA_INDEX } from '../modules/build_bwa_index'
-include { BUILD_BWA_INDEX as BUILD_HUMAN_BWA_INDEX } from '../modules/build_bwa_index'
 include { FILTER_HOST_READS as FILTER_RAT_READS } from '../modules/filter_host_reads'
-include { FILTER_HOST_READS as FILTER_HUMAN_READS } from '../modules/filter_host_reads'
 include { PREPARE_HOST_DEPLETION_MULTIQC_INPUTS } from '../modules/prepare_host_depletion_multiqc_inputs'
 include { RUN_HOST_DEPLETION_MULTIQC_REPORT } from '../modules/run_host_depletion_multiqc_report'
 
@@ -148,22 +146,6 @@ workflow HOST_DEPLETION_CORE {
         )
     }
 
-    humanReferenceId = params.host_depletion_human_reference_id.toString()
-    humanReferenceRow = referenceRow(humanReferenceId)
-    humanPublishedIndex = resolvePublishedIndexBundle(humanReferenceId)
-    humanReferenceIndex = humanPublishedIndex
-        ? Channel.of(tuple(humanReferenceRow, humanPublishedIndex))
-        : BUILD_HUMAN_BWA_INDEX(
-            Channel.of(
-                tuple(humanReferenceRow, resolveReferenceFile(humanReferenceRow))
-            )
-        ).indexed_reference
-    if (humanPublishedIndex) {
-        log.info(
-            "Reusing published BWA index for `${humanReferenceId}` from " +
-            "`${params.host_depletion_index_dir}/${humanReferenceId}`."
-        )
-    }
 
     ratStageInputs = trimmed_reads
         .combine(ratReferenceIndex)
@@ -173,21 +155,12 @@ workflow HOST_DEPLETION_CORE {
 
     ratFiltered = FILTER_RAT_READS(ratStageInputs)
 
-    humanStageInputs = ratFiltered.nonhost_reads
-        .combine(humanReferenceIndex)
-        .map { sample_id, read1, read2, reference_meta, reference_bundle ->
-            tuple(sample_id, read1, read2, 'human', reference_meta, reference_bundle)
-        }
-
-    humanFiltered = FILTER_HUMAN_READS(humanStageInputs)
-
     multiqcInputs = PREPARE_HOST_DEPLETION_MULTIQC_INPUTS(
         methodsFile,
         diagramFile,
         referenceManifestFile,
         fastp_json_reports.collect(),
         ratFiltered.counts_json.collect(),
-        humanFiltered.counts_json.collect(),
     )
 
     stagedMultiqcInputs = multiqcInputs.methods_html
@@ -207,7 +180,6 @@ workflow HOST_DEPLETION_CORE {
 
     emit:
     rat_depleted_reads = ratFiltered.nonhost_reads
-    human_depleted_reads = humanFiltered.nonhost_reads
     read_accounting = multiqcInputs.accounting_tsv
     multiqc_report = multiqcReport.report_html
 }
@@ -244,7 +216,6 @@ workflow RUN_HOST_DEPLETION {
     emit:
     validated_manifest = validatedManifest
     rat_depleted_reads = core.rat_depleted_reads
-    human_depleted_reads = core.human_depleted_reads
     read_accounting = core.read_accounting
     multiqc_report = core.multiqc_report
 }
