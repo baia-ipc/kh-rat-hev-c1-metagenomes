@@ -13,7 +13,7 @@
  */
 process RUN_CENTRIFUGE_EXTRACT {
     label 'taxonomy_assembly_tool'
-    conda "/home/baia/prj/hev-c1/code-test/${params.taxonomy_assembly_env}"
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_kraken_dir}", mode: 'copy', overwrite: true, pattern: "centrifuge/*"
     publishDir "${launchDir}/${params.taxonomy_assembly_reads_dir}", mode: 'copy', overwrite: true, pattern: "reads/*"
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true, pattern: "metrics/*.centrifuge.*"

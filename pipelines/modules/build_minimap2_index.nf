@@ -14,7 +14,7 @@
 process BUILD_MINIMAP2_INDEX {
     tag { meta.reference_id }
     label 'taxonomy_assembly_tool'
-    conda "/home/baia/prj/hev-c1/code-test/${params.taxonomy_assembly_env}"
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir { "${launchDir}/${params.taxonomy_assembly_derived_dir}/minimap2_indexes/${meta.reference_id}" }, mode: 'copy', overwrite: true
 
     input:

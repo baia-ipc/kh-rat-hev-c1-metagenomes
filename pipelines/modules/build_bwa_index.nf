@@ -14,7 +14,7 @@
 process BUILD_BWA_INDEX {
     tag { meta.reference_id }
     label 'host_depletion_index'
-    conda "/home/baia/prj/hev-c1/code-test/${params.host_depletion_env}"
+    conda "${projectDir}/../${params.host_depletion_env}"
     publishDir { "${launchDir}/${params.host_depletion_index_dir}/${meta.reference_id}" }, mode: 'copy', overwrite: true
 
     input:

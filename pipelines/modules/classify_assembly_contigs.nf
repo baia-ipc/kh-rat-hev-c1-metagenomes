@@ -13,7 +13,7 @@
  */
 process CLASSIFY_ASSEMBLY_CONTIGS {
     label 'taxonomy_assembly_tool'
-    conda "/home/baia/prj/hev-c1/code-test/${params.taxonomy_assembly_env}"
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_contig_id_dir}", mode: 'copy', overwrite: true, pattern: "contig_taxonomy/*"
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true, pattern: "metrics/*.contig_taxonomy.*"
 

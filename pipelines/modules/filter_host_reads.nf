@@ -14,13 +14,10 @@
 process FILTER_HOST_READS {
     tag { "${sample_id}:${stage_label}" }
     label 'host_depletion_tool'
-    conda "/home/baia/prj/hev-c1/code-test/${params.host_depletion_env}"
+    conda "${projectDir}/../${params.host_depletion_env}"
     publishDir { "${launchDir}/${params.host_depletion_bam_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.sorted.bam"
     publishDir { "${launchDir}/${params.host_depletion_bam_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.sorted.bam.bai"
     publishDir { "${launchDir}/${params.host_depletion_clean_reads_dir}/${stage_label}" }, mode: 'copy', overwrite: true, pattern: "*.nonhost.R*.fastq.gz"
-    publishDir "${launchDir}/${params.host_depletion_host_depleted_reads_results_dir}", mode: 'copy', overwrite: true, pattern: "*.nonhost.R*.fastq.gz", saveAs: { filename ->
-        stage_label == 'human' ? filename.replace('.human.nonhost.', '.host_depleted.') : null
-    }
     publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.counts.json"
     publishDir "${launchDir}/${params.host_depletion_metrics_dir}", mode: 'copy', overwrite: true, pattern: "*.flagstat.tsv"
 

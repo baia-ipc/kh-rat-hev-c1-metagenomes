@@ -14,7 +14,7 @@
 process RUN_HOST_DEPLETION_MULTIQC_REPORT {
     tag "multiqc"
     label 'host_depletion_report'
-    conda "/home/baia/prj/hev-c1/code-test/${params.host_depletion_env}"
+    conda "${projectDir}/../${params.host_depletion_env}"
     publishDir "${launchDir}/${params.host_depletion_multiqc_outs_dir}", mode: 'copy', overwrite: true
     publishDir "${launchDir}/${params.host_depletion_multiqc_results_dir}", mode: 'copy', pattern: "${params.host_depletion_multiqc_report_name}", overwrite: true
 

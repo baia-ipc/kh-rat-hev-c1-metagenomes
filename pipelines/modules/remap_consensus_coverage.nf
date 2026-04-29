@@ -13,7 +13,7 @@
  */
 process REMAP_CONSENSUS_COVERAGE {
     label 'taxonomy_assembly_tool'
-    conda "/home/baia/prj/hev-c1/code-test/${params.taxonomy_assembly_env}"
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_remap_dir}", mode: 'copy', overwrite: true, pattern: "remap/*"
     publishDir "${launchDir}/${params.taxonomy_assembly_coverage_dir}", mode: 'copy', overwrite: true, pattern: "coverage/*"
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true, pattern: "metrics/*.remap_summary.*"
