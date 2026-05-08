@@ -340,7 +340,7 @@ def write_software_versions_tsv(
         row = selected_rows[reference_id]
         rows.append(
             [
-                "ref_seq_human" if reference_id == human_reference_id else "ref_seq_rat",
+                "ref_seq_rat",
                 "reference_sequence",
                 row["organism"],
                 row["accession"],
