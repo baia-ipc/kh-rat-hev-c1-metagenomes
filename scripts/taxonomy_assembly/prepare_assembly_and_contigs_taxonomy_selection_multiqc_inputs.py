@@ -138,7 +138,9 @@ def read_tsv(path: pathlib.Path) -> list[dict[str, str]]:
         return [dict(row) for row in csv.DictReader(handle, delimiter="\t")]
 
 
-def write_tsv(path: str, header: list[str], rows: list[list[object]]) -> None:
+def write_tsv(path: str | None, header: list[str], rows: list[list[object]]) -> None:
+    if path is None:
+        return
     with pathlib.Path(path).open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t")
         writer.writerow(header)
