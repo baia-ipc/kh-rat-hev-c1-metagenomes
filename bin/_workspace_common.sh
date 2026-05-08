@@ -82,6 +82,13 @@ hev_c1_run_nextflow() {
         export CONDA_PKGS_DIRS="${shared_conda_root}/pkgs"
     fi
 
+    # Initialize conda so that subshell activation works in Nextflow processes
+    local conda_init="/home/sivyi/miniconda3/etc/profile.d/conda.sh"
+    if [[ -f "${conda_init}" ]]; then
+        # shellcheck source=/dev/null
+        source "${conda_init}"
+    fi
+
     cd "${run_dir}"
     nextflow run "${code_root}/${entrypoint}" -c config/nextflow.config "$@"
 }

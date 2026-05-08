@@ -6,7 +6,7 @@ broad taxonomy.
 Usage:
     screen_assembly_contigs.py [options] <sample_id> <assembler> <classifier>
         <classification_tsv> <classification_report_tsv> <db_path>
-        <assembly_fasta> <rat_paf> <human_paf> <hev_blast_tsv>
+        <assembly_fasta> <rat_paf> <hev_blast_tsv>
 
 Arguments:
     <sample_id>          Sample identifier.
@@ -17,7 +17,6 @@ Arguments:
     <db_path>            Classifier database path or prefix.
     <assembly_fasta>     Assembly FASTA file.
     <rat_paf>            minimap2 PAF against the rat host reference.
-    <human_paf>          minimap2 PAF against the human host reference.
     <hev_blast_tsv>      BLAST tabular hits against the HEV reference panel.
 
 Options:
@@ -67,7 +66,6 @@ from taxonomy_categories import read_taxonomy_parents
 VERSION = "0.1.0"
 
 CATEGORY_ORDER = [
-    "human",
     "rat",
     "bacteria",
     "archaea",
@@ -417,7 +415,6 @@ def screen_assembly_contigs(
     db_path: str,
     assembly_fasta: str,
     rat_paf: str,
-    human_paf: str,
     hev_blast_tsv: str,
     hev_c1_taxid: str,
     min_hev_hit_length: int,
@@ -436,7 +433,6 @@ def screen_assembly_contigs(
     assignments = load_assignments(classifier, pathlib.Path(classification_tsv))
     taxon_names = load_taxon_names(classifier, pathlib.Path(classification_report_tsv))
     rat_hits = read_paf_hits(pathlib.Path(rat_paf))
-    human_hits = read_paf_hits(pathlib.Path(human_paf))
     hev_hits = read_blast_hits(pathlib.Path(hev_blast_tsv))
 
     nodes_file = find_nodes_file(pathlib.Path(db_path))
@@ -461,25 +457,11 @@ def screen_assembly_contigs(
                 min_query_coverage=min_host_query_coverage,
             )
         ]
-        qualifying_human = [
-            hit
-            for hit in human_hits.get(contig_id, [])
-            if host_hit_qualifies(
-                hit,
-                min_hit_length=min_host_hit_length,
-                min_identity=min_host_hit_identity,
-                min_query_coverage=min_host_query_coverage,
-            )
-        ]
 
         best_rat = choose_best_paf_hit(qualifying_rat)
-        best_human = choose_best_paf_hit(qualifying_human)
         host_category: str | None = None
-        if best_rat or best_human:
-            if best_rat and best_human:
-                host_category = "rat" if paf_sort_key(best_rat) >= paf_sort_key(best_human) else "human"
-            else:
-                host_category = "rat" if best_rat else "human"
+        if best_rat:
+            host_category = "rat"
 
         qualifying_hev = [
             hit
@@ -601,8 +583,6 @@ def screen_assembly_contigs(
                 "Sample",
                 "Assembler",
                 "Classifier",
-                "Human contigs",
-                "Human bases",
                 "Rat contigs",
                 "Rat bases",
                 "Bacteria contigs",
@@ -621,8 +601,6 @@ def screen_assembly_contigs(
                 sample_id,
                 assembler,
                 classifier,
-                category_stats["human"].contig_count,
-                category_stats["human"].base_count,
                 category_stats["rat"].contig_count,
                 category_stats["rat"].base_count,
                 category_stats["bacteria"].contig_count,
@@ -719,7 +697,6 @@ if __name__ == "__main__":
     db_path = str(arguments["<db_path>"])
     assembly_fasta = str(arguments["<assembly_fasta>"])
     rat_paf = str(arguments["<rat_paf>"])
-    human_paf = str(arguments["<human_paf>"])
     hev_blast_tsv = str(arguments["<hev_blast_tsv>"])
 
     sys.exit(
@@ -732,7 +709,6 @@ if __name__ == "__main__":
             db_path=db_path,
             assembly_fasta=assembly_fasta,
             rat_paf=rat_paf,
-            human_paf=human_paf,
             hev_blast_tsv=hev_blast_tsv,
             hev_c1_taxid=str(arguments["--hev-c1-taxid"]),
             min_hev_hit_length=int(arguments["--min-hev-hit-length"]),
