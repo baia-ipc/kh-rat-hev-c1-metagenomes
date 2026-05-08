@@ -880,40 +880,28 @@ if __name__ == "__main__":
         arguments["--megahit-taxonomy-summary-tsv"],
         "--megahit-taxonomy-summary-tsv",
     )
-    metaspades_taxonomy_summary_tsv = require_option(
-        arguments["--metaspades-taxonomy-summary-tsv"],
-        "--metaspades-taxonomy-summary-tsv",
-    )
+    metaspades_taxonomy_summary_tsv = arguments["--metaspades-taxonomy-summary-tsv"] or None
     contig_summary_tsv = require_option(arguments["--contig-summary-tsv"], "--contig-summary-tsv")
     megahit_contig_summary_tsv = require_option(
         arguments["--megahit-contig-summary-tsv"],
         "--megahit-contig-summary-tsv",
     )
-    metaspades_contig_summary_tsv = require_option(
-        arguments["--metaspades-contig-summary-tsv"],
-        "--metaspades-contig-summary-tsv",
-    )
+    metaspades_contig_summary_tsv = arguments["--metaspades-contig-summary-tsv"] or None
     assembly_comparison_tsv = require_option(arguments["--assembly-comparison-tsv"], "--assembly-comparison-tsv")
     megahit_assembly_comparison_tsv = require_option(
         arguments["--megahit-assembly-comparison-tsv"],
         "--megahit-assembly-comparison-tsv",
     )
-    metaspades_assembly_comparison_tsv = require_option(
-        arguments["--metaspades-assembly-comparison-tsv"],
-        "--metaspades-assembly-comparison-tsv",
-    )
+    metaspades_assembly_comparison_tsv = arguments["--metaspades-assembly-comparison-tsv"] or None
     coverage_summary_tsv = require_option(arguments["--coverage-summary-tsv"], "--coverage-summary-tsv")
     megahit_coverage_summary_tsv = require_option(
         arguments["--megahit-coverage-summary-tsv"],
         "--megahit-coverage-summary-tsv",
     )
-    metaspades_coverage_summary_tsv = require_option(
-        arguments["--metaspades-coverage-summary-tsv"],
-        "--metaspades-coverage-summary-tsv",
-    )
+    metaspades_coverage_summary_tsv = arguments["--metaspades-coverage-summary-tsv"] or None
     selection_summary_tsv = require_option(arguments["--selection-summary-tsv"], "--selection-summary-tsv")
     megahit_results_tsv = require_option(arguments["--megahit-results-tsv"], "--megahit-results-tsv")
-    metaspades_results_tsv = require_option(arguments["--metaspades-results-tsv"], "--metaspades-results-tsv")
+    metaspades_results_tsv = arguments["--metaspades-results-tsv"] or None
     software_versions_tsv = require_option(arguments["--software-versions-tsv"], "--software-versions-tsv")
 
     sys.exit(
