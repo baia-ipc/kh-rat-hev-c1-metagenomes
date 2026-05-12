@@ -1,0 +1,111 @@
+/*
+ * Build phylogenetic tree from consensus and reference sequences.
+ *
+ * Method:
+ * - filters consensus sequences by quality metrics (depth, N%, coverage)
+ * - combines filtered consensus with tree reference sequences
+ * - aligns with mafft (L-INS-i algorithm)
+ * - trims alignment with trimAl
+ * - infers tree with IQ-TREE (MFP + bootstrap + SH-aLRT)
+ * - generates MultiQC report
+ *
+ * Usage:
+ *   Import `PHYLOGENETIC_ANALYSIS` into entrypoints or other workflows.
+ *
+ */
+nextflow.enable.dsl = 2
+
+include { FILTER_CONSENSUS_SEQUENCES } from '../modules/filter_consensus_sequences'
+include { COMBINE_SEQUENCES_FOR_ALIGNMENT } from '../modules/combine_sequences_for_alignment'
+include { RUN_MAFFT_ALIGNMENT } from '../modules/run_mafft_alignment'
+include { RUN_TRIMAL_TRIMMING } from '../modules/run_trimal_trimming'
+include { RUN_IQTREE_INFERENCE } from '../modules/run_iqtree_inference'
+include { PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS } from '../modules/prepare_phylogenetic_analysis_multiqc_inputs'
+include { RUN_PHYLOGENETIC_ANALYSIS_MULTIQC_REPORT } from '../modules/run_phylogenetic_analysis_multiqc_report'
+
+def codeRelativePath(relativePath) {
+    new File(projectDir.toString(), "../${relativePath}").canonicalPath
+}
+
+def runtimeRelativePath(relativePath) {
+    new File(launchDir.toString(), relativePath.toString()).canonicalPath
+}
+
+workflow PHYLOGENETIC_ANALYSIS {
+    take:
+    selected_candidates_tsv
+    tree_refdata_dir
+
+    main:
+    methodsFile = file(codeRelativePath(params.phylogenetic_analysis_methods_file.toString()))
+    diagramFile = file(codeRelativePath(params.phylogenetic_analysis_diagram_svg.toString()))
+    multiqcConfig = file(codeRelativePath(params.phylogenetic_analysis_multiqc_config.toString()))
+
+    if (!methodsFile.exists()) {
+        error("Phylogenetic analysis methods file `${params.phylogenetic_analysis_methods_file}` was not found.")
+    }
+    if (!diagramFile.exists()) {
+        error("Phylogenetic analysis workflow diagram `${params.phylogenetic_analysis_diagram_svg}` was not found.")
+    }
+    if (!multiqcConfig.exists()) {
+        error("Phylogenetic analysis MultiQC config `${params.phylogenetic_analysis_multiqc_config}` was not found.")
+    }
+
+    // 1. Filter consensus by quality metrics
+    filteredConsensus = FILTER_CONSENSUS_SEQUENCES(selected_candidates_tsv)
+
+    // 2. Combine with references
+    treeRefDir = file(runtimeRelativePath(tree_refdata_dir.toString()))
+    combinedSequences = COMBINE_SEQUENCES_FOR_ALIGNMENT(
+        filteredConsensus.consensus_fasta,
+        treeRefDir
+    )
+
+    // 3. Align
+    alignment = RUN_MAFFT_ALIGNMENT(combinedSequences.combined_fasta)
+
+    // 4. Trim
+    trimmed = RUN_TRIMAL_TRIMMING(alignment.aligned_fasta)
+
+    // 5. Build tree
+    tree = RUN_IQTREE_INFERENCE(trimmed.trimmed_fasta)
+
+    // 6. Prepare MultiQC inputs
+    multiqcInputs = PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS(
+        methodsFile,
+        diagramFile,
+        filteredConsensus.selection_tsv,
+        alignment.aligned_fasta,
+        trimmed.trimming_stats,
+        tree.tree_stats
+    )
+
+    // 7. Stage MultiQC inputs
+    stagedMultiqcInputs = multiqcInputs.methods_html
+        .mix(
+            multiqcInputs.diagram_html,
+            multiqcInputs.locations_tsv,
+            multiqcInputs.software_versions_tsv,
+            filteredConsensus.selection_tsv,
+            trimmed.trimming_stats,
+            tree.tree_stats,
+        )
+        .collect()
+
+    // 8. Generate MultiQC report
+    multiqcReport = RUN_PHYLOGENETIC_ANALYSIS_MULTIQC_REPORT(
+        multiqcConfig,
+        stagedMultiqcInputs
+    )
+
+    emit:
+    filtered_consensus = filteredConsensus.consensus_fasta
+    consensus_selection = filteredConsensus.selection_tsv
+    alignment = alignment.aligned_fasta
+    trimmed = trimmed.trimmed_fasta
+    tree_newick = tree.tree_newick
+    tree_nexus = tree.tree_nexus
+    tree_contree = tree.contree
+    tree_model_info = tree.model_info
+    multiqc_report = multiqcReport.report_html
+}

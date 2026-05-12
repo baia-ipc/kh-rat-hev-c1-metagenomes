@@ -1,0 +1,12 @@
+name: phylogenetic_analysis
+channels:
+  - bioconda
+  - conda-forge
+  - defaults
+dependencies:
+  - mafft=7.481
+  - trimal=1.4.1
+  - iqtree=2.2.0
+  - python=3.11
+  - numpy
+  - pandas

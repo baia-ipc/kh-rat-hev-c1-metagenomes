@@ -21,6 +21,7 @@ include { PREP_TREE_REFDATA } from './workflows/tree_refdata_prep_workflow'
 include { RUN_INPUT_QC } from './workflows/input_qc_workflow'
 include { HOST_DEPLETION_CORE } from './workflows/host_depletion_workflow'
 include { ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE } from './workflows/assembly_and_contigs_taxonomy_selection_workflow'
+include { PHYLOGENETIC_ANALYSIS } from './workflows/phylogenetic_analysis_workflow'
 
 def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
@@ -88,7 +89,9 @@ workflow MAIN_PIPELINE {
     log.info 'Launching the shared host-depletion workflow from the main pipeline.'
     hostDepletion = HOST_DEPLETION_CORE(inputQc.trimmed_reads, inputQc.fastp_json)
     log.info 'Launching the assembly-and-contigs-taxonomy-selection workflow from the main pipeline.'
-    ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE(hostDepletion.rat_depleted_reads, inputQc.trimmed_reads)
+    assemblyTaxonomy = ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE(hostDepletion.rat_depleted_reads, inputQc.trimmed_reads)
+    log.info 'Launching the phylogenetic-analysis workflow from the main pipeline.'
+    PHYLOGENETIC_ANALYSIS(assemblyTaxonomy.selected_candidates, params.tree_refdata_dir)
 }
 
 workflow {

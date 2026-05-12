@@ -1,0 +1,53 @@
+{
+  "spec": "phylogenetic_analysis.diagram.json",
+  "canvas": {
+    "width": 1400,
+    "height": 320,
+    "rx": 24
+  },
+  "tracks": [
+    {
+      "id": "track-main",
+      "kind": "main",
+      "path": "M130 190 L1080 190"
+    },
+    {
+      "id": "track-side",
+      "kind": "side",
+      "path": "M620 190 L620 86 L1280 86"
+    }
+  ],
+  "stations": [
+    {
+      "id": "consensus_input",
+      "name": "Consensus input",
+      "position": { "cx": 180, "cy": 190 }
+    },
+    {
+      "id": "filter_consensus",
+      "name": "Filter consensus",
+      "position": { "cx": 420, "cy": 190 }
+    },
+    {
+      "id": "combine",
+      "name": "Combine sequences",
+      "position": { "cx": 620, "cy": 190 },
+      "kind": "junction"
+    },
+    {
+      "id": "alignment",
+      "name": "MAFFT alignment",
+      "position": { "cx": 850, "cy": 190 }
+    },
+    {
+      "id": "trimming",
+      "name": "trimAl trimming",
+      "position": { "cx": 1060, "cy": 190 }
+    },
+    {
+      "id": "tree_inference",
+      "name": "IQ-TREE inference",
+      "position": { "cx": 1260, "cy": 86 }
+    }
+  ]
+}

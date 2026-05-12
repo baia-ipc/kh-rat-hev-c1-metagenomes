@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 320" role="img" aria-labelledby="title desc">
+  <title id="title">Phylogenetic analysis workflow</title>
+  <desc id="desc">Metro-style diagram showing tree accessions input, phylogenetic reference sequence download, validation, inventory generation, and MultiQC reporting.</desc>
+  <defs>
+    <style>
+            .bg { fill: #fbfaf5; }
+            .track {
+              fill: none;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+              stroke-width: 18;
+            }
+            .track-main { stroke: #165c7d; }
+            .track-side { stroke: #c7483c; }
+            .track-ref { stroke: #2c8a5a; }
+            .station { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .junction { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .label {
+              fill: #1f2933;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .sub {
+              fill: #465362;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 13px;
+            }
+            .tag {
+              fill: #165c7d;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }
+    </style>
+  </defs>
+  <rect class="bg" width="1400" height="320" rx="24"/>
+  <path class="track track-main" d="M130 190 L1080 190"/>
+  <path class="track track-side" d="M620 190 L620 86 L1280 86"/>
+  <circle class="station" cx="180" cy="190" r="18"/>
+  <circle class="station" cx="420" cy="190" r="18"/>
+  <circle class="junction" cx="620" cy="190" r="20"/>
+  <circle class="station" cx="850" cy="190" r="18"/>
+  <circle class="station" cx="1060" cy="190" r="18"/>
+  <circle class="station" cx="1260" cy="86" r="18"/>
+  <text class="tag" x="120" y="48">phylogenetic_analysis</text>
+  <text class="label" text-anchor="start" x="128.0" y="248.0">Consensus input</text>
+  <text class="sub" text-anchor="start" x="128.0" y="266.0">selected_candidates.tsv</text>
+  <text class="sub" text-anchor="start" x="128.0" y="284.0">megahit, 14 samples</text>
+  <text class="label" text-anchor="start" x="300.0" y="248.0">Filter consensus</text>
+  <text class="sub" text-anchor="start" x="300.0" y="266.0">depth >50x, N <5%, cov >90%</text>
+  <text class="sub" text-anchor="start" x="300.0" y="284.0">~13 high-quality sequences</text>
+  <text class="label" text-anchor="start" x="480.0" y="248.0">Combine</text>
+  <text class="sub" text-anchor="start" x="480.0" y="266.0">consensus + tree references</text>
+  <text class="sub" text-anchor="start" x="480.0" y="284.0">C1/C2/C3/C4, ~61 sequences</text>
+  <text class="label" text-anchor="start" x="700.0" y="80.0">MAFFT alignment</text>
+  <text class="sub" text-anchor="start" x="700.0" y="98.0">L-INS-i algorithm</text>
+  <text class="sub" text-anchor="start" x="700.0" y="116.0">divergent sequences</text>
+  <text class="label" text-anchor="start" x="850.0" y="248.0">trimAl trimming</text>
+  <text class="sub" text-anchor="start" x="850.0" y="266.0">automated1 mode</text>
+  <text class="label" text-anchor="start" x="988.0" y="248.0">IQ-TREE inference</text>
+  <text class="sub" text-anchor="start" x="988.0" y="266.0">MFP, bootstraps, aLRT</text>
+  <text class="label" text-anchor="start" x="1180.0" y="144.0">MultiQC report</text>
+  <text class="sub" text-anchor="start" x="1180.0" y="162.0">runs/<run_id>/reports/</text>
+  <text class="sub" text-anchor="start" x="1180.0" y="180.0">2_phylogenetic_analysis.multiqc.html</text>
+</svg>

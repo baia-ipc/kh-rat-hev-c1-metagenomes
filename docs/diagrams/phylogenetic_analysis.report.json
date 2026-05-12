@@ -1,0 +1,80 @@
+{
+  "spec": "phylogenetic_analysis.diagram.json",
+  "status": "ok",
+  "issue_count": 0,
+  "issues": [],
+  "placements": [
+    {
+      "station_id": "consensus_input",
+      "position": "below",
+      "shift": 0.0,
+      "score": 0.0,
+      "rect": {
+        "x0": 128.0,
+        "y0": 226.0,
+        "x1": 390.0,
+        "y1": 292.0
+      }
+    },
+    {
+      "station_id": "filter_consensus",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 300.0,
+        "y0": 226.0,
+        "x1": 510.0,
+        "y1": 292.0
+      }
+    },
+    {
+      "station_id": "combine",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 480.0,
+        "y0": 226.0,
+        "x1": 690.0,
+        "y1": 292.0
+      }
+    },
+    {
+      "station_id": "alignment",
+      "position": "above",
+      "shift": 0,
+      "score": 85.0,
+      "rect": {
+        "x0": 700.0,
+        "y0": 68.0,
+        "x1": 900.0,
+        "y1": 134.0
+      }
+    },
+    {
+      "station_id": "trimming",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 850.0,
+        "y0": 226.0,
+        "x1": 1050.0,
+        "y1": 276.0
+      }
+    },
+    {
+      "station_id": "tree_inference",
+      "position": "below",
+      "shift": 0,
+      "score": 0.0,
+      "rect": {
+        "x0": 988.0,
+        "y0": 226.0,
+        "x1": 1258.0,
+        "y1": 292.0
+      }
+    }
+  ]
+}

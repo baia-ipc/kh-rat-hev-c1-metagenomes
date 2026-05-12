@@ -1,0 +1,38 @@
+# MultiQC configuration for phylogenetic analysis workflow
+
+title: "Phylogenetic Analysis"
+subtitle: "HEV phylogenetic tree construction report"
+introduction_text: |
+  This report documents the phylogenetic analysis workflow for HEV consensus sequences,
+  including consensus sequence filtering, multiple sequence alignment, alignment trimming,
+  and phylogenetic tree inference using maximum likelihood methods.
+
+report_comment: |
+  Phylogenetic tree files and supporting alignment files are available in the
+  output directories listed below.
+
+top_modules:
+  - methods
+  - custom_content
+
+custom_data:
+  methods:
+    section_name: "Methods"
+    description: "Phylogenetic analysis methodology"
+    file_format: "html"
+
+export_plots: false
+exclude_modules:
+  - fastqc
+  - bowtie2
+  - samtools
+  - bwa
+  - picard
+  - qualimap
+  - salmon
+  - kallisto
+  - star
+  - hisat2
+  - cutadapt
+  - trim_galore
+  - snpEff
