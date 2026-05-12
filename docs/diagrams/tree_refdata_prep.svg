@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <defs>
+    <style>
+      .box { fill: #e8f4f8; stroke: #2c3e50; stroke-width: 2; }
+      .text { font-family: Arial, sans-serif; font-size: 14px; text-anchor: middle; }
+      .label { font-weight: bold; }
+      .arrow { stroke: #2c3e50; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#2c3e50" />
+    </marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="400" y="30" class="text label" style="font-size: 18px;">Tree Reference Data Preparation Workflow</text>
+
+  <!-- Input -->
+  <rect x="50" y="70" width="200" height="60" class="box" rx="5"/>
+  <text x="150" y="95" class="text label">tree_ref_accessions.tsv</text>
+  <text x="150" y="115" class="text" style="font-size: 12px;">(HEV-C1, C2, C3, C4)</text>
+
+  <!-- Download -->
+  <rect x="350" y="70" width="200" height="60" class="box" rx="5"/>
+  <text x="450" y="95" class="text label">Download Sequences</text>
+  <text x="450" y="115" class="text" style="font-size: 12px;">from NCBI Nucleotide</text>
+
+  <!-- Validation -->
+  <rect x="650" y="70" width="130" height="60" class="box" rx="5"/>
+  <text x="715" y="100" class="text label">Validate</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M 250 100 L 350 100"/>
+  <path class="arrow" d="M 550 100 L 650 100"/>
+
+  <!-- Inventory -->
+  <rect x="200" y="220" width="200" height="60" class="box" rx="5"/>
+  <text x="300" y="245" class="text label">Generate Inventory</text>
+  <text x="300" y="265" class="text" style="font-size: 12px;">tree_refdata_inventory.tsv</text>
+
+  <!-- Arrow down -->
+  <path class="arrow" d="M 715 130 L 715 150 L 300 150 L 300 220"/>
+
+  <!-- MultiQC -->
+  <rect x="500" y="220" width="200" height="60" class="box" rx="5"/>
+  <text x="600" y="245" class="text label">Generate Report</text>
+  <text x="600" y="265" class="text" style="font-size: 12px;">MultiQC HTML</text>
+
+  <!-- Arrow -->
+  <path class="arrow" d="M 400 220 L 500 250"/>
+
+  <!-- Output -->
+  <rect x="300" y="340" width="300" height="50" class="box" rx="5" style="fill: #fff3cd;"/>
+  <text x="450" y="362" class="text label">tree_reference/</text>
+  <text x="450" y="378" class="text" style="font-size: 12px;">46 validated reference sequences (FASTA)</text>
+
+  <!-- Final arrows -->
+  <path class="arrow" d="M 300 280 L 350 340"/>
+  <path class="arrow" d="M 600 280 L 550 340"/>
+</svg>

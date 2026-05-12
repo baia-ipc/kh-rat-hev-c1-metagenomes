@@ -1,0 +1,44 @@
+title: "Tree Reference Data Preparation - Report"
+
+custom_data:
+  methods_summary:
+    plot_type: "html"
+    section_name: "Methods summary"
+    description: "Compact computational summary of tree reference-data preparation"
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing tree reference-data preparation and its immediate context"
+  versions_table:
+    file_format: "tsv"
+    section_name: "Software, databases, and reference-sequence versions"
+    description: "Software versions, database sources, and accessioned reference assets used by this workflow"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Entry ID"
+  output_locations_table:
+    file_format: "tsv"
+    section_name: "Output locations"
+    description: "Repository-relative locations of the main workflow outputs"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Artifact"
+  tree_refdata_inventory_table:
+    file_format: "tsv"
+    section_name: "Tree reference inventory"
+    description: "Validated reference assets prepared by this workflow"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Reference ID"
+
+sp:
+  methods_summary:
+    fn: "tree_refdata_prep.methods_summary.html"
+  pipeline_diagram:
+    fn: "tree_refdata_prep.pipeline_diagram.html"
+  versions_table:
+    fn: "tree_refdata_prep.software_versions.multiqc.tsv"
+  output_locations_table:
+    fn: "tree_refdata_prep.output_locations.multiqc.tsv"
+  tree_refdata_inventory_table:
+    fn: "refdata_inventory.tsv"

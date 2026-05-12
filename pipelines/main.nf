@@ -17,6 +17,7 @@
 nextflow.enable.dsl = 2
 
 include { PREP_REFDATA } from './workflows/refdata_prep_workflow'
+include { PREP_TREE_REFDATA } from './workflows/tree_refdata_prep_workflow'
 include { RUN_INPUT_QC } from './workflows/input_qc_workflow'
 include { HOST_DEPLETION_CORE } from './workflows/host_depletion_workflow'
 include { ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE } from './workflows/assembly_and_contigs_taxonomy_selection_workflow'
@@ -77,6 +78,9 @@ workflow MAIN_PIPELINE {
     } else {
         log.info "All reference assets required by `${params.reference_manifest}` are already available under `${params.refdata_dir}`. Skipping refdata prep."
     }
+
+    log.info "Launching the tree-refdata-preparation workflow from the main pipeline."
+    PREP_TREE_REFDATA()
 
     log.info "Standalone analyses and the main pipeline share the same run-local output contract. Refdata stays under `${params.refdata_dir}`."
     log.info 'Launching the shared input-QC workflow from the main pipeline.'
