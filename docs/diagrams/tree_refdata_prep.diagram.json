@@ -1,0 +1,121 @@
+{
+  "title": "Tree reference data preparation workflow",
+  "desc": "Metro-style diagram showing tree accessions input, phylogenetic reference sequence download, validation, inventory generation, and MultiQC reporting.",
+  "canvas": {
+    "width": 1400,
+    "height": 320,
+    "rx": 24
+  },
+  "tag": {
+    "text": "tree_refdata_prep",
+    "x": 120,
+    "y": 48
+  },
+  "tracks": [
+    {
+      "id": "main",
+      "class": "track-main",
+      "stroke_width": 18,
+      "points": [[130, 190], [1080, 190]]
+    },
+    {
+      "id": "report",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [[620, 190], [620, 86], [1280, 86]]
+    }
+  ],
+  "stations": [
+    {
+      "id": "tree_accessions",
+      "class": "station",
+      "cx": 180,
+      "cy": 190,
+      "radius": 18,
+      "label": "Tree accessions",
+      "subtitles": [
+        "shared/refdata_sets/<refdata_set_id>/",
+        "metadata/tree_ref_accessions.tsv"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 128,
+      "align": "start",
+      "priority": 10,
+      "candidate_shifts": [0, -24, 24]
+    },
+    {
+      "id": "accession_download",
+      "class": "station",
+      "cx": 420,
+      "cy": 190,
+      "radius": 18,
+      "label": "Download sequences",
+      "subtitles": [
+        "NCBI Nucleotide",
+        "46 accessions (HEV-C1/C2/C3/C4)",
+        "shared/refdata_sets/<refdata_set_id>/refdata/tree_reference/"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 330,
+      "align": "start",
+      "priority": 20
+    },
+    {
+      "id": "validation",
+      "class": "junction",
+      "cx": 620,
+      "cy": 190,
+      "radius": 20,
+      "label": "Validation",
+      "subtitles": ["FASTA format, accession consistency"],
+      "preferred_position": "below",
+      "anchor_x": 566,
+      "align": "start",
+      "priority": 30
+    },
+    {
+      "id": "inventory",
+      "class": "station",
+      "cx": 850,
+      "cy": 190,
+      "radius": 18,
+      "label": "Inventory",
+      "subtitles": ["tree_refdata_inventory.tsv"],
+      "preferred_position": "below",
+      "anchor_x": 790,
+      "align": "start",
+      "priority": 40
+    },
+    {
+      "id": "multiqc_inputs",
+      "class": "station",
+      "cx": 1060,
+      "cy": 190,
+      "radius": 18,
+      "label": "Methods + tables",
+      "subtitles": ["custom MultiQC inputs"],
+      "preferred_position": "below",
+      "anchor_x": 988,
+      "align": "start",
+      "priority": 50
+    },
+    {
+      "id": "multiqc_report",
+      "class": "station",
+      "cx": 1260,
+      "cy": 86,
+      "radius": 18,
+      "label": "MultiQC report",
+      "subtitles": [
+        "runs/<run_id>/reports/",
+        "1b_tree_refdata_prep.multiqc.html"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1180,
+      "align": "start",
+      "priority": 60
+    }
+  ],
+  "output_svg": "tree_refdata_prep.svg",
+  "output_report": "tree_refdata_prep.report.json"
+}
