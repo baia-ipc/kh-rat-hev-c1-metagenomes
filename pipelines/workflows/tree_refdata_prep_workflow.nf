@@ -15,7 +15,7 @@
 nextflow.enable.dsl = 2
 
 include { DOWNLOAD_TREE_REFERENCE_ACCESSION } from '../modules/download_tree_reference_accession'
-include { VALIDATE_REFERENCE_ASSET } from '../modules/validate_reference_asset'
+include { VALIDATE_TREE_REFERENCE_ASSET } from '../modules/validate_tree_reference_asset'
 include { EMIT_REFDATA_INVENTORY } from '../modules/emit_refdata_inventory'
 include { PREPARE_TREE_REFDATA_PREP_MULTIQC_INPUTS } from '../modules/prepare_tree_refdata_prep_multiqc_inputs'
 include { RUN_MULTIQC_REPORT } from '../modules/run_multiqc_report'
@@ -61,7 +61,7 @@ workflow PREP_TREE_REFDATA {
     }
 
     tree_downloads = DOWNLOAD_TREE_REFERENCE_ACCESSION(treeRefAccessionsChannel())
-    validation_records = VALIDATE_REFERENCE_ASSET(tree_downloads)
+    validation_records = VALIDATE_TREE_REFERENCE_ASSET(tree_downloads)
     inventoryStep = EMIT_REFDATA_INVENTORY(validation_records.collect())
     inventory = inventoryStep.inventory_tsv
     multiqcInputs = PREPARE_TREE_REFDATA_PREP_MULTIQC_INPUTS(methodsFile, diagramFile, inventory)
