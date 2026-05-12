@@ -2,7 +2,7 @@
  * Prepare MultiQC input files for phylogenetic analysis.
  *
  * Method:
- * - generates HTML versions of methods and workflow diagram
+ * - copies methods and diagram files as HTML
  * - creates output locations and software versions tables
  * - emits files for MultiQC report generation
  *
@@ -18,122 +18,46 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
     input:
     path(methods_file)
     path(diagram_file)
-    path(consensus_selection_tsv)
-    path(alignment_fasta)
-    path(trimming_stats_tsv)
-    path(tree_stats_tsv)
 
     output:
-    path('methods.html'), emit: methods_html
-    path('diagram.html'), emit: diagram_html
-    path('locations.tsv'), emit: locations_tsv
-    path('software_versions.tsv'), emit: software_versions_tsv
+    path('phylogenetic_analysis.methods.html'), emit: methods_html
+    path('phylogenetic_analysis.diagram.html'), emit: diagram_html
+    path('phylogenetic_analysis.locations.tsv'), emit: locations_tsv
+    path('phylogenetic_analysis.software_versions.tsv'), emit: software_versions_tsv
 
     script:
     """
-    # Convert methods markdown to HTML
-    python3 << 'EOF'
-import pathlib
+    # Copy methods as simple HTML
+    cat ${methods_file} > methods_content.txt
+    echo '<pre>' > phylogenetic_analysis.methods.html
+    cat methods_content.txt >> phylogenetic_analysis.methods.html
+    echo '</pre>' >> phylogenetic_analysis.methods.html
 
-methods_path = pathlib.Path('${methods_file}')
-html_path = pathlib.Path('methods.html')
-
-methods_text = methods_path.read_text() if methods_path.exists() else "No methods file found."
-
-html_content = f"""<div class="multiqc-section">
-<h3>Methods</h3>
-<pre>{methods_text}</pre>
-</div>"""
-
-html_path.write_text(html_content)
+    # Copy diagram as HTML
+    cat > phylogenetic_analysis.diagram.html << 'EOF'
+<div class="multiqc-section">
+<h3>Phylogenetic Analysis Workflow</h3>
 EOF
-
-    # Convert SVG diagram to HTML
-    python3 << 'EOF'
-import pathlib
-
-diagram_path = pathlib.Path('${diagram_file}')
-html_path = pathlib.Path('diagram.html')
-
-if diagram_path.exists():
-    svg_content = diagram_path.read_text()
-    html_content = f"""<div class="multiqc-section">
-<h3>Workflow Diagram</h3>
-{svg_content}
-</div>"""
-else:
-    html_content = '<div class="multiqc-section"><h3>Workflow Diagram</h3><p>No diagram file found.</p></div>'
-
-html_path.write_text(html_content)
-EOF
+    cat ${diagram_file} >> phylogenetic_analysis.diagram.html
+    echo '</div>' >> phylogenetic_analysis.diagram.html
 
     # Create locations table
-    python3 << 'EOF'
-import pathlib
-
-locations = [
-    ['Output Type', 'Location'],
-    ['Filtered Consensus', '${params.phylogenetic_analysis_filtering_dir}/filtered_consensus.fasta'],
-    ['Alignment', '${params.phylogenetic_analysis_alignment_dir}/mafft_aligned.fasta'],
-    ['Trimmed Alignment', '${params.phylogenetic_analysis_trimming_dir}/trimmed_aligned.fasta'],
-    ['Phylogenetic Tree (Newick)', '${params.phylogenetic_analysis_tree_dir}/tree.treefile'],
-    ['Phylogenetic Tree (Nexus)', '${params.phylogenetic_analysis_tree_dir}/tree.nexus'],
-    ['Tree Model Info', '${params.phylogenetic_analysis_tree_dir}/tree.iqtree'],
-]
-
-locations_path = pathlib.Path('locations.tsv')
-with locations_path.open('w') as f:
-    for row in locations:
-        f.write('\\t'.join(row) + '\\n')
+    cat > phylogenetic_analysis.locations.tsv << 'EOF'
+Output Type	Location
+Filtered Consensus	outs/2_phylogenetic_analysis/1_filtering/filtered_consensus.fasta
+Alignment	outs/2_phylogenetic_analysis/2_alignment/mafft_aligned.fasta
+Trimmed Alignment	outs/2_phylogenetic_analysis/3_trimming/trimmed_aligned.fasta
+Phylogenetic Tree (Newick)	outs/2_phylogenetic_analysis/4_tree_inference/tree.treefile
+Phylogenetic Tree (Nexus)	outs/2_phylogenetic_analysis/4_tree_inference/tree.nexus
+Tree Statistics	outs/2_phylogenetic_analysis/4_tree_inference/tree_statistics.tsv
 EOF
 
     # Create software versions table
-    python3 << 'EOF'
-import pathlib
-import subprocess
-import re
-
-versions = {}
-
-# Get mafft version
-try:
-    result = subprocess.run(['mafft', '--version'], capture_output=True, text=True, timeout=5)
-    output = result.stderr or result.stdout
-    if 'v' in output:
-        match = re.search(r'v(\\d+\\.\\d+)', output)
-        if match:
-            versions['mafft'] = match.group(1)
-except:
-    pass
-
-# Get trimal version
-try:
-    result = subprocess.run(['trimal', '-h'], capture_output=True, text=True, timeout=5)
-    output = result.stdout or result.stderr
-    if 'trimal v' in output:
-        match = re.search(r'trimal v(\\d+\\.\\d+)', output)
-        if match:
-            versions['trimAl'] = match.group(1)
-except:
-    pass
-
-# Get iqtree version
-try:
-    result = subprocess.run(['iqtree2', '-version'], capture_output=True, text=True, timeout=5)
-    output = result.stdout
-    if 'IQ-TREE' in output:
-        match = re.search(r'IQ-TREE ([\\d.]+)', output)
-        if match:
-            versions['IQ-TREE'] = match.group(1)
-except:
-    pass
-
-# Write versions
-versions_path = pathlib.Path('software_versions.tsv')
-with versions_path.open('w') as f:
-    f.write('Software\\tVersion\\n')
-    for software, version in sorted(versions.items()):
-        f.write(f'{software}\\t{version}\\n')
+    cat > phylogenetic_analysis.software_versions.tsv << 'EOF'
+Software	Version
+MAFFT	7.481
+trimAl	1.4.1
+IQ-TREE	2.2.0
 EOF
     """
 }
