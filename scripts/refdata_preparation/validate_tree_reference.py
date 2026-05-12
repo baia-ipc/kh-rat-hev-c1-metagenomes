@@ -98,17 +98,17 @@ def validate_nucleotide(
 def build_validation_record(
     metadata: dict[str, Any],
     target_path: pathlib.Path,
-    checksum: str,
 ) -> dict[str, Any]:
     return {
         "reference_id": metadata["reference_id"],
         "organism": metadata["organism"],
         "accession": metadata["accession"],
         "accession_kind": metadata["accession_kind"],
-        "intended_use": metadata["intended_use"],
-        "notes": metadata.get("notes", ""),
-        "asset_path": str(target_path.relative_to(target_path.parent.parent.parent)),
-        "file_checksum": checksum,
+        "local_relative_path": metadata["local_relative_path"],
+        "source_url_or_mechanism": metadata["source_url_or_mechanism"],
+        "checksum": sha256sum(target_path),
+        "file_size": target_path.stat().st_size,
+        "validation_status": "validated",
     }
 
 
@@ -123,7 +123,7 @@ def main() -> None:
     with download_meta_path.open("r", encoding="utf-8") as handle:
         metadata = json.load(handle)
 
-    asset_path = runtime_root / metadata["asset_path"]
+    asset_path = runtime_root / metadata["local_relative_path"]
     if not asset_path.exists():
         raise SystemExit(
             f"Asset path `{asset_path}` for accession `{metadata['accession']}` "
@@ -135,9 +135,7 @@ def main() -> None:
         f"({metadata['accession']})"
     )
     validate_nucleotide(metadata, asset_path)
-    checksum = sha256sum(asset_path)
-
-    record = build_validation_record(metadata, asset_path, checksum)
+    record = build_validation_record(metadata, asset_path)
     record_path = pathlib.Path(record_json)
     with record_path.open("w", encoding="utf-8") as handle:
         json.dump(record, handle, indent=2)
