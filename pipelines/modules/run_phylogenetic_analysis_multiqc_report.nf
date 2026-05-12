@@ -22,13 +22,13 @@ process RUN_PHYLOGENETIC_ANALYSIS_MULTIQC_REPORT {
     path(multiqc_inputs)
 
     output:
-    path("2_phylogenetic_analysis.multiqc.html"), emit: report_html
+    path("6_phylogenetic_analysis.multiqc.html"), emit: report_html
     path("*.multiqc_data"), emit: report_data
 
     script:
     """
     multiqc --force \\
-      --filename "2_phylogenetic_analysis.multiqc.html" \\
+      --filename "6_phylogenetic_analysis.multiqc.html" \\
       --config "${multiqc_config}" \\
       --outdir . \\
       .
