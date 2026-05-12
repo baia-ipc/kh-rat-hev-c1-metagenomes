@@ -1,9 +1,9 @@
 /*
- * Download a tree reference sequence by accession from NCBI.
+ * Download a tree reference sequence directly to flat directory (no subdirectories).
  *
  * Method:
  * - downloads an accession-resolved FASTA from NCBI nucleotide EUtils
- * - stores the file in the tree refdata directory
+ * - stores the file directly in tree_reference directory with accession as filename
  * - emits a JSON metadata record describing the downloaded asset
  *
  * Usage:
@@ -21,20 +21,16 @@ process DOWNLOAD_TREE_REFERENCE_ACCESSION {
     val(meta)
 
     output:
-    tuple val(meta), path("${meta.reference_id}__${meta.accession}.download.json")
+    tuple val(meta), path("${meta.accession}.download.json")
 
     script:
     def forceFlag = params.force_refdata_download ? '--force' : ''
     """
-    python3 ${projectDir}/../scripts/refdata_preparation/download_nucleotide_reference.py \\
-      ${meta.reference_id.inspect()} \\
-      ${meta.organism.inspect()} \\
+    python3 ${projectDir}/../scripts/refdata_preparation/download_tree_reference_flat.py \\
       ${meta.accession.inspect()} \\
-      ${meta.accession_kind.inspect()} \\
-      ${meta.intended_use.inspect()} \\
       ${"${launchDir}/${params.tree_refdata_dir}".inspect()} \\
       ${params.tree_refdata_dir.inspect()} \\
-      --meta-json ${"${meta.reference_id}__${meta.accession}.download.json".inspect()} \\
+      --meta-json ${"${meta.accession}.download.json".inspect()} \\
       ${forceFlag}
     """
 }
