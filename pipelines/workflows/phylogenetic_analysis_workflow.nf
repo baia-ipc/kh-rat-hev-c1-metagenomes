@@ -91,7 +91,10 @@ workflow PHYLOGENETIC_ANALYSIS {
     // 8. Generate MultiQC report
     multiqcReport = RUN_PHYLOGENETIC_ANALYSIS_MULTIQC_REPORT(
         multiqcConfig,
-        stagedMultiqcInputs
+        stagedMultiqcInputs,
+        params.phylogenetic_analysis_multiqc_outs_dir,
+        params.phylogenetic_analysis_multiqc_results_dir,
+        params.phylogenetic_analysis_multiqc_report_name
     )
 
     emit:

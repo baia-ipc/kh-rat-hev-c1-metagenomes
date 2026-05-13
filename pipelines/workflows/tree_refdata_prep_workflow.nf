@@ -75,7 +75,10 @@ workflow PREP_TREE_REFDATA {
         .collect()
     multiqcReport = RUN_MULTIQC_REPORT(
         multiqcConfig,
-        stagedMultiqcInputs
+        stagedMultiqcInputs,
+        params.tree_refdata_prep_multiqc_outs_dir,
+        params.tree_refdata_prep_multiqc_results_dir,
+        params.tree_refdata_prep_multiqc_report_name
     )
 
     emit:

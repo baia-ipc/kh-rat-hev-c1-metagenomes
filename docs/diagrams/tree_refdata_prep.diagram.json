@@ -108,7 +108,7 @@
       "label": "MultiQC report",
       "subtitles": [
         "runs/<run_id>/reports/",
-        "1b_tree_refdata_prep.multiqc.html"
+        "5_tree_refdata_prep.multiqc.html"
       ],
       "preferred_position": "above",
       "anchor_x": 1180,

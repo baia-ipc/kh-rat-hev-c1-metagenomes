@@ -1,38 +1,35 @@
-# MultiQC configuration for phylogenetic analysis workflow
-
-title: "Phylogenetic Analysis"
-subtitle: "HEV phylogenetic tree construction report"
-introduction_text: |
-  This report documents the phylogenetic analysis workflow for HEV consensus sequences,
-  including consensus sequence filtering, multiple sequence alignment, alignment trimming,
-  and phylogenetic tree inference using maximum likelihood methods.
-
-report_comment: |
-  Phylogenetic tree files and supporting alignment files are available in the
-  output directories listed below.
-
-top_modules:
-  - methods
-  - custom_content
+title: "Phylogenetic Analysis - Report"
 
 custom_data:
-  methods:
-    section_name: "Methods"
-    description: "Phylogenetic analysis methodology"
-    file_format: "html"
+  methods_summary:
+    plot_type: "html"
+    section_name: "Methods summary"
+    description: "Phylogenetic analysis workflow: consensus filtering, alignment, trimming, and tree inference"
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing phylogenetic analysis stages"
+  output_locations_table:
+    file_format: "tsv"
+    section_name: "Output locations"
+    description: "Repository-relative locations of phylogenetic analysis outputs"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Artifact"
+  software_versions_table:
+    file_format: "tsv"
+    section_name: "Software versions"
+    description: "Software and tool versions used in phylogenetic analysis"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Entry ID"
 
-export_plots: false
-exclude_modules:
-  - fastqc
-  - bowtie2
-  - samtools
-  - bwa
-  - picard
-  - qualimap
-  - salmon
-  - kallisto
-  - star
-  - hisat2
-  - cutadapt
-  - trim_galore
-  - snpEff
+sp:
+  methods_summary:
+    fn: "phylogenetic_analysis.methods_summary.html"
+  pipeline_diagram:
+    fn: "phylogenetic_analysis.pipeline_diagram.html"
+  output_locations_table:
+    fn: "phylogenetic_analysis.output_locations.multiqc.tsv"
+  software_versions_table:
+    fn: "phylogenetic_analysis.software_versions.multiqc.tsv"
