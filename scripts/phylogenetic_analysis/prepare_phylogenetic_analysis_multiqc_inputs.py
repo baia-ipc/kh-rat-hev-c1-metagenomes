@@ -307,12 +307,12 @@ def write_alignment_metrics_table(output_path: str) -> None:
     metrics = [
         ["Metric", "Meaning"],
         ["Number of sequences", "Total aligned sequences"],
-        ["Alignment length", "Total columns after alignment"],
+        ["Alignment length", "Total alignment columns (positions including gaps)"],
         ["Gap percentage", "Fraction of gaps in alignment"],
         ["Conserved sites", "Identical positions across all sequences"],
         ["Variable sites", "Positions with differences"],
         ["Parsimony informative sites", "Positions useful for phylogeny (2+ bases, each 2+ times)"],
-        ["Average identity", "Mean pairwise similarity between sequences"],
+        ["Average identity", "Mean pairwise similarity between sequences (%)"],
     ]
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
@@ -381,12 +381,12 @@ def write_trimming_metrics_table(output_path: str) -> None:
     """Write trimming metrics meaning table."""
     metrics = [
         ["Metric", "Meaning"],
-        ["Original alignment length", "Columns before trimming"],
-        ["Trimmed alignment length", "Columns after trimming"],
-        ["Columns removed", "Number of columns removed"],
-        ["Percent retained", "Remaining alignment percentage"],
-        ["Percent removed", "Trimming severity percentage"],
-        ["Number of sequences", "Sequences retained (unchanged)"],
+        ["Original alignment length", "Alignment columns before trimming (positions including gaps)"],
+        ["Trimmed alignment length", "Alignment columns after trimming (positions including gaps)"],
+        ["Columns removed", "Number of alignment columns removed"],
+        ["Percent retained", "Remaining alignment percentage (%)"],
+        ["Percent removed", "Trimming severity percentage (%)"],
+        ["Number of sequences", "Sequences retained (unchanged from alignment)"],
         ["Gap threshold used", "Trimming strictness parameter"],
         ["Method used", "Trimming algorithm (automated1, gappyout, strict, etc.)"],
     ]
