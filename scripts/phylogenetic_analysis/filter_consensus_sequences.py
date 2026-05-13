@@ -230,10 +230,15 @@ def filter_consensus_sequences(
         output_path = pathlib.Path(output_fasta)
         with output_path.open("w", encoding="utf-8") as out_handle:
             for candidate in filtered:
+                sample_id = candidate["sample_id"]
                 consensus_path = candidate["consensus_path"]
                 with consensus_path.open("r", encoding="utf-8") as in_handle:
                     for line in in_handle:
-                        out_handle.write(line)
+                        # Replace header line with just sample ID
+                        if line.startswith(">"):
+                            out_handle.write(f">{sample_id}\n")
+                        else:
+                            out_handle.write(line)
         logger.info(f"Wrote filtered consensus FASTA to {output_path}")
 
     # Write selection summary
@@ -279,7 +284,7 @@ def main() -> int:
 
     min_depth = float(args.get("--min-depth", 50))
     max_n_pct = float(args.get("--max-n-pct", 5))
-    min_coverage_pct = float(args.get("--min-coverage-pct", 90))
+    min_coverage_pct = float(args.get("--min-coverage-pct", 80))
 
     return filter_consensus_sequences(
         selected_candidates_tsv,
