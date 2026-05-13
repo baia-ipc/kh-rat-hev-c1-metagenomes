@@ -16,6 +16,20 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Sample ID"
+  alignment_metrics_table:
+    file_format: "tsv"
+    section_name: "Alignment Metrics Reference"
+    description: "Definition of alignment statistics and metrics"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Metric"
+  alignment_stats_table:
+    file_format: "tsv"
+    section_name: "Alignment Statistics"
+    description: "Summary statistics from MAFFT multiple sequence alignment"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Alignment Run"
   alignment_table:
     file_format: "tsv"
     section_name: "Multiple Sequence Alignment"
@@ -80,6 +94,10 @@ sp:
     fn: "phylogenetic_analysis.pipeline_diagram.html"
   filtering_table:
     fn: "phylogenetic_analysis.filtering_stage.multiqc.tsv"
+  alignment_metrics_table:
+    fn: "phylogenetic_analysis.alignment_metrics.multiqc.tsv"
+  alignment_stats_table:
+    fn: "phylogenetic_analysis.alignment_stats.multiqc.tsv"
   alignment_table:
     fn: "phylogenetic_analysis.alignment_stage.multiqc.tsv"
   trimming_table:

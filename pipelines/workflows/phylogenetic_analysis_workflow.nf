@@ -89,6 +89,8 @@ workflow PHYLOGENETIC_ANALYSIS {
             multiqcInputs.locations_tsv,
             multiqcInputs.software_versions_tsv,
             multiqcInputs.filtering_table,
+            multiqcInputs.alignment_metrics_table,
+            multiqcInputs.alignment_stats_table,
             multiqcInputs.alignment_table,
             multiqcInputs.trimming_table,
             multiqcInputs.tree_table,
