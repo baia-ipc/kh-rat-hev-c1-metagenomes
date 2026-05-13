@@ -178,8 +178,6 @@ def filter_consensus_sequences(
             logger.warning(f"{sample_id}: Consensus file not found: {consensus_path}")
             summary_rows.append({
                 "sample_id": sample_id,
-                "assembler": candidate["assembler"],
-                "status": "consensus_not_found",
                 "depth": depth,
                 "coverage_pct": coverage,
                 "n_content_pct": None,
@@ -210,8 +208,6 @@ def filter_consensus_sequences(
 
         summary_rows.append({
             "sample_id": sample_id,
-            "assembler": candidate["assembler"],
-            "status": candidate["status"],
             "depth": depth,
             "coverage_pct": coverage,
             "n_content_pct": n_pct,
@@ -248,8 +244,6 @@ def filter_consensus_sequences(
                 handle,
                 fieldnames=[
                     "Sample ID",
-                    "Assembler",
-                    "Status",
                     "Depth (x)",
                     "Coverage (%)",
                     "N Content (%)",
@@ -263,8 +257,6 @@ def filter_consensus_sequences(
                 n_pct = row["n_content_pct"]
                 writer.writerow({
                     "Sample ID": row["sample_id"],
-                    "Assembler": row["assembler"],
-                    "Status": row["status"],
                     "Depth (x)": f"{row['depth']:.1f}",
                     "Coverage (%)": f"{row['coverage_pct']:.1f}",
                     "N Content (%)": f"{n_pct:.1f}" if n_pct is not None else "N/A",
