@@ -29,7 +29,7 @@ process RUN_IQTREE_INFERENCE {
 
     script:
     """
-    iqtree2 -s ${trimmed_fasta} \\
+    iqtree -s ${trimmed_fasta} \\
         -pre tree \\
         -m MFP \\
         -bb 1000 \\
