@@ -184,59 +184,61 @@ def count_fasta_stats(fasta_path: pathlib.Path) -> tuple[int, int]:
 
 
 def write_filtering_table(filtering_tsv: str, output_path: str) -> None:
-    """Generate filtering stage summary."""
-    rows: list[list[str]] = [["Metric", "Value"], ["Tool", "filter_consensus_sequences.py"]]
+    """Copy filtering results table as-is with tool information prepended."""
+    if not pathlib.Path(filtering_tsv).exists():
+        return
 
-    passed = 0
-    failed = 0
-    filter_data = []
+    with open(filtering_tsv) as f:
+        reader = csv.reader(f, delimiter="\t")
+        header = next(reader)
+        rows = list(reader)
 
-    if pathlib.Path(filtering_tsv).exists():
-        with open(filtering_tsv) as f:
-            reader = csv.DictReader(f, delimiter="\t")
-            for row in reader:
-                filter_data.append(row)
-                if row.get("Pass Filter", "").lower() == "yes":
-                    passed += 1
-                else:
-                    failed += 1
-
-    rows.append(["Total Samples", str(len(filter_data))])
-    rows.append(["Passed Filters", str(passed)])
-    rows.append(["Failed Filters", str(failed)])
-    rows.append(["Filter Thresholds", "depth >50x, N <5%, coverage >90%"])
+    # Prepend Tool column to header
+    header = ["Tool"] + header
+    # Add tool name to each row
+    rows = [["filter_consensus_sequences.py"] + row for row in rows]
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, delimiter="\t")
+        writer.writerow(header)
         writer.writerows(rows)
 
 
 def write_alignment_table(alignment_fasta: str, output_path: str) -> None:
-    """Generate alignment stage summary."""
+    """Generate alignment information table from FASTA file."""
     align_path = pathlib.Path(alignment_fasta)
-    seq_count, total_length = count_fasta_stats(align_path)
 
-    if seq_count > 0:
-        alignment_length = total_length // seq_count
+    sequences = []
+    if align_path.exists():
+        current_seq = {"Name": "", "Length": 0}
+        with align_path.open("r") as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith(">"):
+                    if current_seq["Name"]:
+                        sequences.append(current_seq)
+                    current_seq = {"Name": line[1:].split()[0], "Length": 0}
+                else:
+                    current_seq["Length"] += len(line)
+            if current_seq["Name"]:
+                sequences.append(current_seq)
+
+    if sequences:
+        alignment_length = sequences[0]["Length"]
+        header = ["Tool", "Sequence ID", "Alignment Length (bp)"]
+        rows = [["MAFFT v7.4+ (L-INS-i)", seq["Name"], str(alignment_length)] for seq in sequences]
     else:
-        alignment_length = 0
-
-    rows = [
-        ["Metric", "Value"],
-        ["Tool", "MAFFT v7.4+"],
-        ["Algorithm", "L-INS-i (local pair alignment + iterative refinement)"],
-        ["Number of Sequences Aligned", str(seq_count)],
-        ["Alignment Length (bp)", str(alignment_length)],
-        ["Total Nucleotides", str(total_length)],
-    ]
+        header = ["Tool", "Sequence ID", "Alignment Length (bp)"]
+        rows = []
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, delimiter="\t")
+        writer.writerow(header)
         writer.writerows(rows)
 
 
 def write_trimming_table(alignment_fasta: str, trimmed_fasta: str, output_path: str) -> None:
-    """Generate trimming stage summary."""
+    """Generate trimming comparison table."""
     align_path = pathlib.Path(alignment_fasta)
     trimmed_path = pathlib.Path(trimmed_fasta)
 
@@ -251,13 +253,8 @@ def write_trimming_table(alignment_fasta: str, trimmed_fasta: str, output_path: 
         removed = 0
 
     rows = [
-        ["Metric", "Value"],
-        ["Tool", "trimAl v1.4+"],
-        ["Mode", "automated1 (automated parameter selection)"],
-        ["Alignment Sites Before", str(align_length)],
-        ["Alignment Sites After", str(trimmed_length)],
-        ["Sites Removed", str(removed)],
-        ["Percent Sites Retained", f"{retained_pct:.2f}%"],
+        ["Tool", "Sites Before", "Sites After", "Sites Removed", "Percent Retained (%)"],
+        ["trimAl v1.4+ (automated1)", str(align_length), str(trimmed_length), str(removed), f"{retained_pct:.2f}"],
     ]
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
@@ -265,72 +262,46 @@ def write_trimming_table(alignment_fasta: str, trimmed_fasta: str, output_path: 
         writer.writerows(rows)
 
 
-def extract_iqtree_stats(iqtree_path: str) -> dict[str, str]:
-    """Extract key statistics from IQ-TREE output file."""
-    stats = {}
+def extract_iqtree_model_selection(iqtree_path: str) -> list[list[str]]:
+    """Extract model selection table from IQ-TREE output file."""
+    rows = []
     if not pathlib.Path(iqtree_path).exists():
-        return stats
+        return rows
 
     with open(iqtree_path) as f:
         content = f.read()
 
-    model_match = re.search(r"Best-fit model according to BIC: (\S+)", content)
-    if model_match:
-        stats["best_model"] = model_match.group(1)
+    # Extract the model selection table
+    table_start = content.find("List of models sorted by BIC scores:")
+    if table_start == -1:
+        return rows
 
-    seq_match = re.search(r"Input data: (\d+) sequences", content)
-    if seq_match:
-        stats["num_sequences"] = seq_match.group(1)
+    table_section = content[table_start:table_start+2000]
+    table_lines = table_section.split("\n")[2:15]  # Skip header lines and get table rows
 
-    sites_match = re.search(r"with (\d+) nucleotide sites", content)
-    if sites_match:
-        stats["num_sites"] = sites_match.group(1)
+    for line in table_lines:
+        if line.strip() and not line.startswith("---") and not line.startswith("Model"):
+            parts = line.split()
+            if len(parts) >= 3:
+                rows.append(parts[:3])  # Model, LogL, BIC
 
-    const_match = re.search(r"Number of constant sites: \d+ \(= ([\d.]+)%", content)
-    if const_match:
-        stats["constant_sites_pct"] = const_match.group(1)
-
-    pars_match = re.search(r"Number of parsimony informative sites: (\d+)", content)
-    if pars_match:
-        stats["parsimony_sites"] = pars_match.group(1)
-
-    ll_match = re.search(r"Log-likelihood of the tree: ([-\d.]+)", content)
-    if ll_match:
-        stats["log_likelihood"] = ll_match.group(1)
-
-    bic_match = re.search(r"Bayesian information criterion \(BIC\): ([-\d.]+)", content)
-    if bic_match:
-        stats["bic"] = bic_match.group(1)
-
-    aic_match = re.search(r"Akaike information criterion \(AIC\): ([-\d.]+)", content)
-    if aic_match:
-        stats["aic"] = aic_match.group(1)
-
-    return stats
+    return rows
 
 
 def write_tree_table(iqtree_path: str, output_path: str) -> None:
-    """Generate tree inference stage summary."""
-    stats = extract_iqtree_stats(iqtree_path)
+    """Generate tree inference model selection table."""
+    model_rows = extract_iqtree_model_selection(iqtree_path)
 
-    rows = [
-        ["Metric", "Value"],
-        ["Tool", "IQ-TREE v2.2+"],
-        ["Model Selection", "MFP (ModelFinder Plus)"],
-        ["Best-fit Model (BIC)", stats.get("best_model", "N/A")],
-        ["Number of Sequences", stats.get("num_sequences", "N/A")],
-        ["Alignment Length (bp)", stats.get("num_sites", "N/A")],
-        ["Constant Sites (%)", stats.get("constant_sites_pct", "N/A")],
-        ["Parsimony Informative Sites", stats.get("parsimony_sites", "N/A")],
-        ["Log-likelihood", stats.get("log_likelihood", "N/A")],
-        ["AIC Score", stats.get("aic", "N/A")],
-        ["BIC Score", stats.get("bic", "N/A")],
-        ["Bootstrap", "1000 ultrafast bootstrap (UFBoot2)"],
-        ["Alternative Topology Test", "1000 SH-aLRT replicates"],
-    ]
+    if model_rows:
+        header = ["Tool", "Model", "Log-Likelihood", "BIC"]
+        rows = [["IQ-TREE v2.2+ (MFP)"] + row for row in model_rows]
+    else:
+        header = ["Tool", "Model", "Log-Likelihood", "BIC"]
+        rows = [["IQ-TREE v2.2+ (MFP)", "N/A", "N/A", "N/A"]]
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, delimiter="\t")
+        writer.writerow(header)
         writer.writerows(rows)
 
 

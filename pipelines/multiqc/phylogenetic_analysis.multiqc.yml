@@ -8,35 +8,35 @@ custom_data:
   pipeline_diagram:
     plot_type: "html"
     section_name: "Pipeline diagram"
-    description: "Workflow diagram showing phylogenetic analysis stages"
-  filtering_stage_table:
+    description: "Workflow diagram showing phylogenetic analysis pipeline"
+  filtering_table:
     file_format: "tsv"
-    section_name: "Stage 1: Consensus Filtering"
-    description: "Quality filtering results showing sample counts and filter thresholds"
+    section_name: "Consensus Filtering"
+    description: "Consensus sequence quality filtering results with depth, coverage, and N content metrics"
     plot_type: "table"
     pconfig:
-      col1_header: "Metric"
-  alignment_stage_table:
+      col1_header: "Tool"
+  alignment_table:
     file_format: "tsv"
-    section_name: "Stage 2: Multiple Sequence Alignment"
-    description: "MAFFT alignment statistics and parameters"
+    section_name: "Multiple Sequence Alignment"
+    description: "MAFFT L-INS-i alignment results for all sequences"
     plot_type: "table"
     pconfig:
-      col1_header: "Metric"
-  trimming_stage_table:
+      col1_header: "Tool"
+  trimming_table:
     file_format: "tsv"
-    section_name: "Stage 3: Alignment Trimming"
-    description: "trimAl trimming results and statistics"
+    section_name: "Alignment Trimming"
+    description: "trimAl alignment trimming statistics and sites comparison"
     plot_type: "table"
     pconfig:
-      col1_header: "Metric"
-  tree_inference_stage_table:
+      col1_header: "Tool"
+  tree_table:
     file_format: "tsv"
-    section_name: "Stage 4: Phylogenetic Tree Inference"
-    description: "IQ-TREE model selection, tree statistics, and branch support parameters"
+    section_name: "Phylogenetic Tree Inference"
+    description: "IQ-TREE model selection results sorted by BIC score"
     plot_type: "table"
     pconfig:
-      col1_header: "Metric"
+      col1_header: "Tool"
   output_locations_table:
     file_format: "tsv"
     section_name: "Output locations"
@@ -57,13 +57,13 @@ sp:
     fn: "phylogenetic_analysis.methods_summary.html"
   pipeline_diagram:
     fn: "phylogenetic_analysis.pipeline_diagram.html"
-  filtering_stage_table:
+  filtering_table:
     fn: "phylogenetic_analysis.filtering_stage.multiqc.tsv"
-  alignment_stage_table:
+  alignment_table:
     fn: "phylogenetic_analysis.alignment_stage.multiqc.tsv"
-  trimming_stage_table:
+  trimming_table:
     fn: "phylogenetic_analysis.trimming_stage.multiqc.tsv"
-  tree_inference_stage_table:
+  tree_table:
     fn: "phylogenetic_analysis.tree_inference_stage.multiqc.tsv"
   output_locations_table:
     fn: "phylogenetic_analysis.output_locations.multiqc.tsv"
