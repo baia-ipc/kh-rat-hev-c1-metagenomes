@@ -77,7 +77,9 @@ workflow PHYLOGENETIC_ANALYSIS {
         filteredConsensus.selection_tsv,
         alignment.aligned_fasta,
         trimmed.trimmed_fasta,
-        tree.model_info
+        tree.model_info,
+        tree.tree_nexus,
+        tree.tree_newick
     )
 
     // 7. Stage MultiQC inputs
@@ -90,6 +92,9 @@ workflow PHYLOGENETIC_ANALYSIS {
             multiqcInputs.alignment_table,
             multiqcInputs.trimming_table,
             multiqcInputs.tree_table,
+            multiqcInputs.tree_taxa_table,
+            multiqcInputs.tree_quality_table,
+            multiqcInputs.tree_summary_table,
         )
         .collect()
 

@@ -37,6 +37,27 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Tool"
+  tree_taxa_table:
+    file_format: "tsv"
+    section_name: "Sequences in Phylogenetic Tree"
+    description: "All 56 taxa included in the phylogenetic tree analysis"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sequence #"
+  tree_quality_table:
+    file_format: "tsv"
+    section_name: "Tree Quality Metrics"
+    description: "Quality metrics and statistics from tree inference"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Metric"
+  tree_summary_table:
+    file_format: "tsv"
+    section_name: "Tree Summary"
+    description: "Comprehensive tree construction and topology information"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Property"
   output_locations_table:
     file_format: "tsv"
     section_name: "Output locations"
@@ -65,6 +86,12 @@ sp:
     fn: "phylogenetic_analysis.trimming_stage.multiqc.tsv"
   tree_table:
     fn: "phylogenetic_analysis.tree_inference_stage.multiqc.tsv"
+  tree_taxa_table:
+    fn: "phylogenetic_analysis.tree_taxa.multiqc.tsv"
+  tree_quality_table:
+    fn: "phylogenetic_analysis.tree_quality.multiqc.tsv"
+  tree_summary_table:
+    fn: "phylogenetic_analysis.tree_summary.multiqc.tsv"
   output_locations_table:
     fn: "phylogenetic_analysis.output_locations.multiqc.tsv"
   software_versions_table:
