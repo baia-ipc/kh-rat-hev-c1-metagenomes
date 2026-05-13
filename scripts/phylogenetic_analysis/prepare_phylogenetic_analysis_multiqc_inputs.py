@@ -28,7 +28,8 @@ Options:
     --alignment-metrics-table PATH     Write alignment metrics reference table to PATH.
     --alignment-stats-table PATH       Write alignment statistics summary table to PATH.
     --alignment-table PATH             Write alignment sequences table to PATH.
-    --trimming-table PATH              Write trimming statistics table to PATH.
+    --trimming-metrics-table PATH      Write trimming metrics reference table to PATH.
+    --trimming-stats-table PATH        Write trimming statistics summary table to PATH.
     --tree-table PATH                  Write tree inference statistics table to PATH.
     --tree-taxa-table PATH             Write tree taxa/sequences table to PATH.
     --tree-quality-table PATH          Write tree quality metrics table to PATH.
@@ -376,24 +377,54 @@ def write_alignment_table(alignment_fasta: str, output_path: str) -> None:
         writer.writerows(rows)
 
 
-def write_trimming_table(alignment_fasta: str, trimmed_fasta: str, output_path: str) -> None:
-    """Generate trimming comparison table."""
+def write_trimming_metrics_table(output_path: str) -> None:
+    """Write trimming metrics meaning table."""
+    metrics = [
+        ["Metric", "Meaning"],
+        ["Original alignment length", "Columns before trimming"],
+        ["Trimmed alignment length", "Columns after trimming"],
+        ["Columns removed", "Number of columns removed"],
+        ["Percent retained", "Remaining alignment percentage"],
+        ["Percent removed", "Trimming severity percentage"],
+        ["Number of sequences", "Sequences retained (unchanged)"],
+        ["Gap threshold used", "Trimming strictness parameter"],
+        ["Method used", "Trimming algorithm (automated1, gappyout, strict, etc.)"],
+    ]
+
+    with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter="\t")
+        writer.writerows(metrics)
+
+
+def write_trimming_stats_table(alignment_fasta: str, trimmed_fasta: str, output_path: str) -> None:
+    """Generate trimming statistics summary table."""
     align_path = pathlib.Path(alignment_fasta)
     trimmed_path = pathlib.Path(trimmed_fasta)
 
-    _, align_length = count_fasta_stats(align_path)
+    num_seqs, align_length = count_fasta_stats(align_path)
     _, trimmed_length = count_fasta_stats(trimmed_path)
 
     if align_length > 0:
         retained_pct = (trimmed_length / align_length) * 100
+        removed_pct = 100 - retained_pct
         removed = align_length - trimmed_length
     else:
         retained_pct = 0
+        removed_pct = 0
         removed = 0
 
     rows = [
-        ["Tool", "Sites Before", "Sites After", "Sites Removed", "Percent Retained (%)"],
-        ["trimAl v1.4+ (automated1)", str(align_length), str(trimmed_length), str(removed), f"{retained_pct:.2f}"],
+        ["Run Name", "Original Length", "Trimmed Length", "Removed", "Retained %", "Removed %", "Sequences", "Method"],
+        [
+            "HEV_Phylogenetic",
+            str(align_length),
+            str(trimmed_length),
+            str(removed),
+            f"{retained_pct:.1f}",
+            f"{removed_pct:.1f}",
+            str(num_seqs),
+            "automated1",
+        ],
     ]
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
@@ -601,7 +632,8 @@ def main(
     alignment_metrics_table: str,
     alignment_stats_table: str,
     alignment_table: str,
-    trimming_table: str,
+    trimming_metrics_table: str,
+    trimming_stats_table: str,
     tree_table: str,
     tree_taxa_table: str,
     tree_quality_table: str,
@@ -616,7 +648,8 @@ def main(
     write_alignment_metrics_table(alignment_metrics_table)
     write_alignment_stats_table(alignment_fasta, alignment_stats_table)
     write_alignment_table(alignment_fasta, alignment_table)
-    write_trimming_table(alignment_fasta, trimmed_fasta, trimming_table)
+    write_trimming_metrics_table(trimming_metrics_table)
+    write_trimming_stats_table(alignment_fasta, trimmed_fasta, trimming_stats_table)
     write_tree_table(tree_iqtree, tree_table)
     write_tree_taxa_table(tree_splits_nex, tree_taxa_table)
     write_tree_quality_table(tree_iqtree, tree_quality_table)
@@ -648,7 +681,8 @@ if __name__ == "__main__":
     alignment_metrics_table = require_option(arguments["--alignment-metrics-table"], "--alignment-metrics-table")
     alignment_stats_table = require_option(arguments["--alignment-stats-table"], "--alignment-stats-table")
     alignment_table = require_option(arguments["--alignment-table"], "--alignment-table")
-    trimming_table = require_option(arguments["--trimming-table"], "--trimming-table")
+    trimming_metrics_table = require_option(arguments["--trimming-metrics-table"], "--trimming-metrics-table")
+    trimming_stats_table = require_option(arguments["--trimming-stats-table"], "--trimming-stats-table")
     tree_table = require_option(arguments["--tree-table"], "--tree-table")
     tree_taxa_table = require_option(arguments["--tree-taxa-table"], "--tree-taxa-table")
     tree_quality_table = require_option(arguments["--tree-quality-table"], "--tree-quality-table")
@@ -674,7 +708,8 @@ if __name__ == "__main__":
             alignment_metrics_table=alignment_metrics_table,
             alignment_stats_table=alignment_stats_table,
             alignment_table=alignment_table,
-            trimming_table=trimming_table,
+            trimming_metrics_table=trimming_metrics_table,
+            trimming_stats_table=trimming_stats_table,
             tree_table=tree_table,
             tree_taxa_table=tree_taxa_table,
             tree_quality_table=tree_quality_table,

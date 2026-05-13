@@ -35,7 +35,8 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
     path('phylogenetic_analysis.alignment_metrics.multiqc.tsv'), emit: alignment_metrics_table
     path('phylogenetic_analysis.alignment_stats.multiqc.tsv'), emit: alignment_stats_table
     path('phylogenetic_analysis.alignment_stage.multiqc.tsv'), emit: alignment_table
-    path('phylogenetic_analysis.trimming_stage.multiqc.tsv'), emit: trimming_table
+    path('phylogenetic_analysis.trimming_metrics.multiqc.tsv'), emit: trimming_metrics_table
+    path('phylogenetic_analysis.trimming_stats.multiqc.tsv'), emit: trimming_stats_table
     path('phylogenetic_analysis.tree_inference_stage.multiqc.tsv'), emit: tree_table
     path('phylogenetic_analysis.tree_taxa.multiqc.tsv'), emit: tree_taxa_table
     path('phylogenetic_analysis.tree_quality.multiqc.tsv'), emit: tree_quality_table
@@ -62,7 +63,8 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
       --alignment-metrics-table "phylogenetic_analysis.alignment_metrics.multiqc.tsv" \
       --alignment-stats-table "phylogenetic_analysis.alignment_stats.multiqc.tsv" \
       --alignment-table "phylogenetic_analysis.alignment_stage.multiqc.tsv" \
-      --trimming-table "phylogenetic_analysis.trimming_stage.multiqc.tsv" \
+      --trimming-metrics-table "phylogenetic_analysis.trimming_metrics.multiqc.tsv" \
+      --trimming-stats-table "phylogenetic_analysis.trimming_stats.multiqc.tsv" \
       --tree-table "phylogenetic_analysis.tree_inference_stage.multiqc.tsv" \
       --tree-taxa-table "phylogenetic_analysis.tree_taxa.multiqc.tsv" \
       --tree-quality-table "phylogenetic_analysis.tree_quality.multiqc.tsv" \

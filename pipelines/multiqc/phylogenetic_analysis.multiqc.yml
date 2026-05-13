@@ -37,13 +37,20 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Tool"
-  trimming_table:
+  trimming_metrics_table:
     file_format: "tsv"
-    section_name: "Alignment Trimming"
-    description: "trimAl alignment trimming statistics and sites comparison"
+    section_name: "Trimming Metrics Reference"
+    description: "Definition of trimming statistics and metrics"
     plot_type: "table"
     pconfig:
-      col1_header: "Tool"
+      col1_header: "Metric"
+  trimming_stats_table:
+    file_format: "tsv"
+    section_name: "Alignment Trimming"
+    description: "Summary of trimAl alignment trimming and statistics"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Run Name"
   tree_table:
     file_format: "tsv"
     section_name: "Phylogenetic Tree Inference"
@@ -100,8 +107,10 @@ sp:
     fn: "phylogenetic_analysis.alignment_stats.multiqc.tsv"
   alignment_table:
     fn: "phylogenetic_analysis.alignment_stage.multiqc.tsv"
-  trimming_table:
-    fn: "phylogenetic_analysis.trimming_stage.multiqc.tsv"
+  trimming_metrics_table:
+    fn: "phylogenetic_analysis.trimming_metrics.multiqc.tsv"
+  trimming_stats_table:
+    fn: "phylogenetic_analysis.trimming_stats.multiqc.tsv"
   tree_table:
     fn: "phylogenetic_analysis.tree_inference_stage.multiqc.tsv"
   tree_taxa_table:
