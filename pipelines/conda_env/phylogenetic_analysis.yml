@@ -4,9 +4,9 @@ channels:
   - conda-forge
   - defaults
 dependencies:
-  - mafft=7.481
-  - trimal=1.4.1
-  - iqtree=2.2.0
+  - mafft>=7.4
+  - trimal>=1.4
+  - iqtree>=2.2
   - python=3.11
   - numpy
   - pandas
