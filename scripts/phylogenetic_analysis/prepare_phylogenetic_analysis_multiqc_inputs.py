@@ -25,11 +25,8 @@ Options:
     -l --locations-tsv PATH            Write the output-locations TSV to PATH.
     -w --software-versions-tsv PATH    Write the versions TSV to PATH.
     --filtering-table PATH             Write filtering summary table to PATH.
-    --alignment-metrics-table PATH     Write alignment metrics reference table to PATH.
-    --alignment-stats-table PATH       Write alignment statistics summary table to PATH.
-    --alignment-table PATH             Write alignment sequences table to PATH.
-    --trimming-metrics-table PATH      Write trimming metrics reference table to PATH.
-    --trimming-stats-table PATH        Write trimming statistics summary table to PATH.
+    --alignment-table PATH             Write alignment statistics summary table to PATH.
+    --trimming-table PATH              Write trimming statistics summary table to PATH.
     --tree-table PATH                  Write tree inference statistics table to PATH.
     --tree-taxa-table PATH             Write tree taxa/sequences table to PATH.
     --tree-quality-table PATH          Write tree quality metrics table to PATH.
@@ -302,32 +299,27 @@ def analyze_alignment_fasta(alignment_fasta: str) -> dict:
     return stats
 
 
-def write_alignment_metrics_table(output_path: str) -> None:
-    """Write alignment metrics meaning table."""
-    metrics = [
-        ["Metric", "Meaning"],
-        ["Number of sequences", "Total aligned sequences"],
-        ["Alignment length", "Total alignment columns (positions including gaps)"],
-        ["Gap percentage", "Fraction of gaps in alignment"],
-        ["Conserved sites", "Identical positions across all sequences"],
-        ["Variable sites", "Positions with differences"],
-        ["Parsimony informative sites", "Positions useful for phylogeny (2+ bases, each 2+ times)"],
-        ["Average identity", "Mean pairwise similarity between sequences (%)"],
-    ]
-
-    with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(metrics)
+def get_run_name() -> str:
+    """Extract run name from current working directory (e.g., hev_c1_run_001)."""
+    cwd = pathlib.Path.cwd()
+    # Look for run directory in path (format: *_run_*)
+    for part in cwd.parts:
+        if "_run_" in part:
+            return part
+    # Fallback to last directory component
+    return cwd.name
 
 
-def write_alignment_stats_table(alignment_fasta: str, output_path: str) -> None:
+def write_alignment_table(alignment_fasta: str, output_path: str) -> None:
     """Generate alignment statistics summary table."""
     stats = analyze_alignment_fasta(alignment_fasta)
+    run_name = get_run_name()
 
     rows = [
-        ["Alignment Run", "Sequences", "Align Length", "Gap %", "Conserved", "Variable", "Parsimony Sites", "Avg Identity %", "Algorithm"],
+        ["Run Name", "Tool", "Number of Seq", "Alignment Length", "Gap %", "Conserved", "Variable", "Parsimony Sites", "Avg Identity %", "Algorithm"],
         [
-            "HEV_Phylogenetic",
+            run_name,
+            "MAFFT",
             str(stats["num_sequences"]),
             str(stats["alignment_length"]),
             f"{stats['gap_percentage']:.1f}",
@@ -335,7 +327,7 @@ def write_alignment_stats_table(alignment_fasta: str, output_path: str) -> None:
             str(stats["variable_sites"]),
             str(stats["parsimony_sites"]),
             f"{stats['average_identity']:.1f}",
-            "MAFFT L-INS-i",
+            "L-INS-i",
         ],
     ]
 
@@ -344,62 +336,11 @@ def write_alignment_stats_table(alignment_fasta: str, output_path: str) -> None:
         writer.writerows(rows)
 
 
-def write_alignment_table(alignment_fasta: str, output_path: str) -> None:
-    """Generate alignment information table from FASTA file."""
-    align_path = pathlib.Path(alignment_fasta)
-
-    sequences = []
-    if align_path.exists():
-        current_seq = {"Name": "", "Length": 0}
-        with align_path.open("r") as f:
-            for line in f:
-                line = line.strip()
-                if line.startswith(">"):
-                    if current_seq["Name"]:
-                        sequences.append(current_seq)
-                    current_seq = {"Name": line[1:].split()[0], "Length": 0}
-                else:
-                    current_seq["Length"] += len(line)
-            if current_seq["Name"]:
-                sequences.append(current_seq)
-
-    if sequences:
-        alignment_length = sequences[0]["Length"]
-        header = ["Tool", "Sequence ID", "Alignment Length (bp)"]
-        rows = [["MAFFT v7.4+ (L-INS-i)", seq["Name"], str(alignment_length)] for seq in sequences]
-    else:
-        header = ["Tool", "Sequence ID", "Alignment Length (bp)"]
-        rows = []
-
-    with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerow(header)
-        writer.writerows(rows)
-
-
-def write_trimming_metrics_table(output_path: str) -> None:
-    """Write trimming metrics meaning table."""
-    metrics = [
-        ["Metric", "Meaning"],
-        ["Original alignment length", "Alignment columns before trimming (positions including gaps)"],
-        ["Trimmed alignment length", "Alignment columns after trimming (positions including gaps)"],
-        ["Columns removed", "Number of alignment columns removed"],
-        ["Percent retained", "Remaining alignment percentage (%)"],
-        ["Percent removed", "Trimming severity percentage (%)"],
-        ["Number of sequences", "Sequences retained (unchanged from alignment)"],
-        ["Gap threshold used", "Trimming strictness parameter"],
-        ["Method used", "Trimming algorithm (automated1, gappyout, strict, etc.)"],
-    ]
-
-    with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f, delimiter="\t")
-        writer.writerows(metrics)
-
-
-def write_trimming_stats_table(alignment_fasta: str, trimmed_fasta: str, output_path: str) -> None:
+def write_trimming_table(alignment_fasta: str, trimmed_fasta: str, output_path: str) -> None:
     """Generate trimming statistics summary table."""
     align_path = pathlib.Path(alignment_fasta)
     trimmed_path = pathlib.Path(trimmed_fasta)
+    run_name = get_run_name()
 
     num_seqs, align_length = count_fasta_stats(align_path)
     _, trimmed_length = count_fasta_stats(trimmed_path)
@@ -414,9 +355,10 @@ def write_trimming_stats_table(alignment_fasta: str, trimmed_fasta: str, output_
         removed = 0
 
     rows = [
-        ["Run Name", "Original Length", "Trimmed Length", "Removed", "Retained %", "Removed %", "Sequences", "Method"],
+        ["Run Name", "Tool", "Original Length", "Trimmed Length", "Removed", "Retained %", "Removed %", "Sequences", "Method"],
         [
-            "HEV_Phylogenetic",
+            run_name,
+            "trimAl",
             str(align_length),
             str(trimmed_length),
             str(removed),
@@ -629,11 +571,8 @@ def main(
     locations_tsv: str,
     software_versions_tsv: str,
     filtering_table: str,
-    alignment_metrics_table: str,
-    alignment_stats_table: str,
     alignment_table: str,
-    trimming_metrics_table: str,
-    trimming_stats_table: str,
+    trimming_table: str,
     tree_table: str,
     tree_taxa_table: str,
     tree_quality_table: str,
@@ -645,11 +584,8 @@ def main(
     write_locations_tsv(locations_tsv, report_path)
     write_software_versions_tsv(software_versions_tsv, env_yml)
     write_filtering_table(filtering_tsv, filtering_table)
-    write_alignment_metrics_table(alignment_metrics_table)
-    write_alignment_stats_table(alignment_fasta, alignment_stats_table)
     write_alignment_table(alignment_fasta, alignment_table)
-    write_trimming_metrics_table(trimming_metrics_table)
-    write_trimming_stats_table(alignment_fasta, trimmed_fasta, trimming_stats_table)
+    write_trimming_table(alignment_fasta, trimmed_fasta, trimming_table)
     write_tree_table(tree_iqtree, tree_table)
     write_tree_taxa_table(tree_splits_nex, tree_taxa_table)
     write_tree_quality_table(tree_iqtree, tree_quality_table)
@@ -678,11 +614,8 @@ if __name__ == "__main__":
     locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
     software_versions_tsv = require_option(arguments["--software-versions-tsv"], "--software-versions-tsv")
     filtering_table = require_option(arguments["--filtering-table"], "--filtering-table")
-    alignment_metrics_table = require_option(arguments["--alignment-metrics-table"], "--alignment-metrics-table")
-    alignment_stats_table = require_option(arguments["--alignment-stats-table"], "--alignment-stats-table")
     alignment_table = require_option(arguments["--alignment-table"], "--alignment-table")
-    trimming_metrics_table = require_option(arguments["--trimming-metrics-table"], "--trimming-metrics-table")
-    trimming_stats_table = require_option(arguments["--trimming-stats-table"], "--trimming-stats-table")
+    trimming_table = require_option(arguments["--trimming-table"], "--trimming-table")
     tree_table = require_option(arguments["--tree-table"], "--tree-table")
     tree_taxa_table = require_option(arguments["--tree-taxa-table"], "--tree-taxa-table")
     tree_quality_table = require_option(arguments["--tree-quality-table"], "--tree-quality-table")
@@ -705,11 +638,8 @@ if __name__ == "__main__":
             locations_tsv=locations_tsv,
             software_versions_tsv=software_versions_tsv,
             filtering_table=filtering_table,
-            alignment_metrics_table=alignment_metrics_table,
-            alignment_stats_table=alignment_stats_table,
             alignment_table=alignment_table,
-            trimming_metrics_table=trimming_metrics_table,
-            trimming_stats_table=trimming_stats_table,
+            trimming_table=trimming_table,
             tree_table=tree_table,
             tree_taxa_table=tree_taxa_table,
             tree_quality_table=tree_quality_table,
