@@ -21,7 +21,7 @@ process RUN_IQTREE_INFERENCE {
 
     output:
     path('tree.treefile'), emit: tree_newick
-    path('tree.nexus'), emit: tree_nexus
+    path('tree.splits.nex'), emit: tree_nexus
     path('tree.contree'), emit: contree
     path('tree.iqtree'), emit: model_info
     path('tree.log'), emit: log
