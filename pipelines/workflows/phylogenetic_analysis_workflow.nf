@@ -73,7 +73,11 @@ workflow PHYLOGENETIC_ANALYSIS {
     // 6. Prepare MultiQC inputs
     multiqcInputs = PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS(
         methodsFile,
-        diagramFile
+        diagramFile,
+        filteredConsensus.selection_tsv,
+        alignment.aligned_fasta,
+        trimmed.trimmed_fasta,
+        tree.model_info
     )
 
     // 7. Stage MultiQC inputs
@@ -82,9 +86,10 @@ workflow PHYLOGENETIC_ANALYSIS {
             multiqcInputs.diagram_html,
             multiqcInputs.locations_tsv,
             multiqcInputs.software_versions_tsv,
-            filteredConsensus.selection_tsv,
-            trimmed.trimming_stats,
-            tree.tree_stats,
+            multiqcInputs.filtering_table,
+            multiqcInputs.alignment_table,
+            multiqcInputs.trimming_table,
+            multiqcInputs.tree_table,
         )
         .collect()
 
