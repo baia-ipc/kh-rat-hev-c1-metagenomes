@@ -5,7 +5,7 @@ Prepare comprehensive MultiQC inputs for phylogenetic analysis workflow.
 Usage:
     prepare_phylogenetic_analysis_multiqc_inputs.py [options]
         <methods_md> <diagram_svg> <report_path> <env_yml>
-        <filtering_tsv> <alignment_fasta> <trimmed_fasta> <tree_iqtree>
+        <filtering_tsv> <alignment_fasta> <trimmed_fasta> <tree_iqtree> <tree_splits_nex> <tree_treefile>
 
 Arguments:
     <methods_md>         Methods paragraph file for the workflow.
@@ -16,6 +16,8 @@ Arguments:
     <alignment_fasta>    MAFFT alignment FASTA file.
     <trimmed_fasta>      trimAl trimmed FASTA file.
     <tree_iqtree>        IQ-TREE model selection output file.
+    <tree_splits_nex>    IQ-TREE tree file in Nexus format with taxa.
+    <tree_treefile>      IQ-TREE tree file in Newick format.
 
 Options:
     -m --methods-html PATH             Write the HTML methods section to PATH.
@@ -26,6 +28,9 @@ Options:
     --alignment-table PATH             Write alignment statistics table to PATH.
     --trimming-table PATH              Write trimming statistics table to PATH.
     --tree-table PATH                  Write tree inference statistics table to PATH.
+    --tree-taxa-table PATH             Write tree taxa/sequences table to PATH.
+    --tree-quality-table PATH          Write tree quality metrics table to PATH.
+    --tree-summary-table PATH          Write tree summary info table to PATH.
     -v --verbose                       Enable verbose logging.
     -q --quiet                         Suppress log output.
     -V --version                       Show the script version and exit.
@@ -140,23 +145,15 @@ def write_software_versions_tsv(software_versions_tsv: str, env_yml: str) -> Non
             continue
         package_name, package_version = dependency.split("=", 1)
         key = package_name.strip().lower()
-        if key in {"mafft", "trimal", "iqtree", "python"}:
+        if key in {"mafft", "trimal", "iqtree"}:
             versions[key] = package_version.strip()
 
     rows: list[list[str]] = []
     for package_name in sorted(versions):
-        rows.append(
-            [
-                f"software_{package_name}",
-                "software",
-                package_name,
-                versions[package_name],
-                "phylogenetic_analysis environment dependency",
-            ]
-        )
+        rows.append([package_name, versions[package_name]])
 
     with pathlib.Path(software_versions_tsv).open("w", encoding="utf-8", newline="") as handle:
-        handle.write("Entry ID\tCategory\tResource\tVersion\tNotes\n")
+        handle.write("Software\tVersion\n")
         for row in rows:
             handle.write("\t".join(row) + "\n")
 
@@ -184,7 +181,7 @@ def count_fasta_stats(fasta_path: pathlib.Path) -> tuple[int, int]:
 
 
 def write_filtering_table(filtering_tsv: str, output_path: str) -> None:
-    """Copy filtering results table as-is with tool information prepended."""
+    """Copy filtering results table as-is without modification."""
     if not pathlib.Path(filtering_tsv).exists():
         return
 
@@ -192,11 +189,6 @@ def write_filtering_table(filtering_tsv: str, output_path: str) -> None:
         reader = csv.reader(f, delimiter="\t")
         header = next(reader)
         rows = list(reader)
-
-    # Prepend Tool column to header
-    header = ["Tool"] + header
-    # Add tool name to each row
-    rows = [["filter_consensus_sequences.py"] + row for row in rows]
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, delimiter="\t")
@@ -305,6 +297,144 @@ def write_tree_table(iqtree_path: str, output_path: str) -> None:
         writer.writerows(rows)
 
 
+def extract_taxa_from_nex(nex_path: str) -> list[str]:
+    """Extract taxa labels from Nexus file."""
+    taxa = []
+    if not pathlib.Path(nex_path).exists():
+        return taxa
+
+    with open(nex_path) as f:
+        content = f.read()
+
+    # Find TAXLABELS section
+    start = content.find("TAXLABELS")
+    end = content.find(";", start)
+    if start != -1 and end != -1:
+        taxlabels_section = content[start:end]
+        lines = taxlabels_section.split("\n")[1:]
+        for line in lines:
+            line = line.strip()
+            if line and not line.startswith("["):
+                # Extract taxon name from [number] 'name' format
+                match = re.search(r"'([^']+)'", line)
+                if match:
+                    taxa.append(match.group(1))
+    return taxa
+
+
+def extract_tree_metrics(iqtree_path: str) -> dict[str, str]:
+    """Extract tree quality metrics and information from IQ-TREE."""
+    metrics = {}
+    if not pathlib.Path(iqtree_path).exists():
+        return metrics
+
+    with open(iqtree_path) as f:
+        content = f.read()
+
+    # Extract bootstrap replicates
+    bs_match = re.search(r"(\d+) bootstrap", content)
+    if bs_match:
+        metrics["bootstrap_replicates"] = bs_match.group(1)
+
+    # Extract tree type
+    if "UNROOTED" in content:
+        metrics["tree_type"] = "Unrooted"
+    else:
+        metrics["tree_type"] = "Rooted"
+
+    # Count warnings
+    near_zero = len(re.findall(r"near-zero internal branches", content))
+    long_branches = len(re.findall(r"too long branches", content))
+    metrics["near_zero_branches"] = str(near_zero)
+    metrics["long_branches"] = str(long_branches)
+
+    # Extract best model
+    model_match = re.search(r"Best-fit model according to BIC: (\S+)", content)
+    if model_match:
+        metrics["best_model"] = model_match.group(1)
+
+    # Extract sequence info
+    seq_match = re.search(r"Input data: (\d+) sequences", content)
+    if seq_match:
+        metrics["num_sequences"] = seq_match.group(1)
+
+    sites_match = re.search(r"with (\d+) columns", content)
+    if sites_match:
+        metrics["num_sites"] = sites_match.group(1)
+
+    return metrics
+
+
+def write_tree_taxa_table(nex_path: str, output_path: str) -> None:
+    """Generate table with all taxa included in tree."""
+    taxa = extract_taxa_from_nex(nex_path)
+
+    if taxa:
+        header = ["Sequence #", "Sequence ID", "Type"]
+        rows = []
+        for i, taxon in enumerate(taxa, 1):
+            seq_type = "Sample (Consensus)" if "megahit" in taxon or "draft" in taxon else "Reference"
+            rows.append([str(i), taxon, seq_type])
+    else:
+        header = ["Sequence #", "Sequence ID", "Type"]
+        rows = []
+
+    with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter="\t")
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def write_tree_quality_table(iqtree_path: str, output_path: str) -> None:
+    """Generate tree quality metrics table."""
+    metrics = extract_tree_metrics(iqtree_path)
+
+    rows = [
+        ["Metric", "Value"],
+        ["Tool", "IQ-TREE v2.2+"],
+        ["Best-fit Model", metrics.get("best_model", "N/A")],
+        ["Number of Sequences", metrics.get("num_sequences", "N/A")],
+        ["Alignment Length (columns)", metrics.get("num_sites", "N/A")],
+        ["Tree Type", metrics.get("tree_type", "N/A")],
+        ["Bootstrap Replicates", metrics.get("bootstrap_replicates", "N/A")],
+        ["Near-zero Internal Branches", metrics.get("near_zero_branches", "0")],
+        ["Long Branches (>9.8)", metrics.get("long_branches", "0")],
+    ]
+
+    with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter="\t")
+        writer.writerows(rows)
+
+
+def write_tree_summary_table(iqtree_path: str, treefile_path: str, output_path: str) -> None:
+    """Generate comprehensive tree summary table."""
+    metrics = extract_tree_metrics(iqtree_path)
+
+    # Count branches from Newick tree
+    tree_branches = 0
+    if pathlib.Path(treefile_path).exists():
+        tree_content = pathlib.Path(treefile_path).read_text()
+        tree_branches = tree_content.count(",")  # Each comma indicates a branch point
+
+    rows = [
+        ["Property", "Value"],
+        ["Tree Construction Method", "Maximum Likelihood (IQ-TREE)"],
+        ["Model Selection", "Modelfinder Plus (MFP)"],
+        ["Selected Substitution Model", metrics.get("best_model", "N/A")],
+        ["Bootstrap Support", f"{metrics.get('bootstrap_replicates', 'N/A')} replicates (ultrafast)"],
+        ["Alternative Test", "1000 SH-aLRT tests"],
+        ["Total Sequences", metrics.get("num_sequences", "N/A")],
+        ["Alignment Length", f"{metrics.get('num_sites', 'N/A')} bp"],
+        ["Tree Topology", f"{metrics.get('tree_type', 'N/A')} tree"],
+        ["Internal Branches", str(tree_branches) if tree_branches > 0 else "N/A"],
+        ["Quality Warnings", f"Near-zero branches: {metrics.get('near_zero_branches', '0')}, Long branches: {metrics.get('long_branches', '0')}"],
+    ]
+
+    with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, delimiter="\t")
+        writer.writerows(rows)
+
+
 def main(
     methods_md: str,
     diagram_svg: str,
@@ -314,6 +444,8 @@ def main(
     alignment_fasta: str,
     trimmed_fasta: str,
     tree_iqtree: str,
+    tree_splits_nex: str,
+    tree_treefile: str,
     methods_html: str,
     diagram_html: str,
     locations_tsv: str,
@@ -322,6 +454,9 @@ def main(
     alignment_table: str,
     trimming_table: str,
     tree_table: str,
+    tree_taxa_table: str,
+    tree_quality_table: str,
+    tree_summary_table: str,
 ) -> int:
     """Generate all MultiQC input files."""
     write_methods_html(methods_md, methods_html)
@@ -332,6 +467,9 @@ def main(
     write_alignment_table(alignment_fasta, alignment_table)
     write_trimming_table(alignment_fasta, trimmed_fasta, trimming_table)
     write_tree_table(tree_iqtree, tree_table)
+    write_tree_taxa_table(tree_splits_nex, tree_taxa_table)
+    write_tree_quality_table(tree_iqtree, tree_quality_table)
+    write_tree_summary_table(tree_iqtree, tree_treefile, tree_summary_table)
     return 0
 
 
@@ -349,6 +487,8 @@ if __name__ == "__main__":
     alignment_fasta = str(arguments["<alignment_fasta>"])
     trimmed_fasta = str(arguments["<trimmed_fasta>"])
     tree_iqtree = str(arguments["<tree_iqtree>"])
+    tree_splits_nex = str(arguments["<tree_splits_nex>"])
+    tree_treefile = str(arguments["<tree_treefile>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
     diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
     locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
@@ -357,6 +497,9 @@ if __name__ == "__main__":
     alignment_table = require_option(arguments["--alignment-table"], "--alignment-table")
     trimming_table = require_option(arguments["--trimming-table"], "--trimming-table")
     tree_table = require_option(arguments["--tree-table"], "--tree-table")
+    tree_taxa_table = require_option(arguments["--tree-taxa-table"], "--tree-taxa-table")
+    tree_quality_table = require_option(arguments["--tree-quality-table"], "--tree-quality-table")
+    tree_summary_table = require_option(arguments["--tree-summary-table"], "--tree-summary-table")
 
     sys.exit(
         main(
@@ -368,6 +511,8 @@ if __name__ == "__main__":
             alignment_fasta=alignment_fasta,
             trimmed_fasta=trimmed_fasta,
             tree_iqtree=tree_iqtree,
+            tree_splits_nex=tree_splits_nex,
+            tree_treefile=tree_treefile,
             methods_html=methods_html,
             diagram_html=diagram_html,
             locations_tsv=locations_tsv,
@@ -376,5 +521,8 @@ if __name__ == "__main__":
             alignment_table=alignment_table,
             trimming_table=trimming_table,
             tree_table=tree_table,
+            tree_taxa_table=tree_taxa_table,
+            tree_quality_table=tree_quality_table,
+            tree_summary_table=tree_summary_table,
         )
     )
