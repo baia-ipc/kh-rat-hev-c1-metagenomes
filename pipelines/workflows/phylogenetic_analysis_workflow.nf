@@ -87,9 +87,7 @@ workflow PHYLOGENETIC_ANALYSIS {
         trimmed.trimmed_fasta,
         tree.model_info,
         tree.tree_nexus,
-        tree.tree_newick,
-        treeViz.tree_svg,
-        treeViz.tree_png
+        tree.tree_newick
     )
 
     // 9. Stage MultiQC inputs
@@ -105,8 +103,6 @@ workflow PHYLOGENETIC_ANALYSIS {
             multiqcInputs.tree_taxa_table,
             multiqcInputs.tree_quality_table,
             multiqcInputs.tree_summary_table,
-            multiqcInputs.tree_svg_output,
-            multiqcInputs.tree_png_output,
         )
         .collect()
 
