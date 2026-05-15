@@ -16,10 +16,14 @@ Classifies sequences as:
 from __future__ import annotations
 
 import csv
+import os
 import pathlib
 import re
 import sys
 from typing import Dict, List, Tuple
+
+# Set display before importing any GUI libraries
+os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 
 try:
     from Bio import Phylo
