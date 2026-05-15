@@ -526,28 +526,152 @@ def write_tree_quality_table(iqtree_path: str, output_path: str) -> None:
         writer.writerows(rows)
 
 
-def write_tree_summary_table(iqtree_path: str, treefile_path: str, output_path: str) -> None:
-    """Generate comprehensive tree summary table."""
-    metrics = extract_tree_metrics(iqtree_path)
+def analyze_fasta_alignment(fasta_path: str) -> dict:
+    """Analyze alignment statistics (gap %, variable sites, etc.)."""
+    stats = {
+        "gap_fraction": 0.0,
+        "variable_sites": 0,
+        "parsimony_informative": 0,
+        "constant_sites": 0,
+    }
 
-    # Count branches from Newick tree
-    tree_branches = 0
-    if pathlib.Path(treefile_path).exists():
-        tree_content = pathlib.Path(treefile_path).read_text()
-        tree_branches = tree_content.count(",")  # Each comma indicates a branch point
+    try:
+        sequences = []
+        current_seq = []
+        with open(fasta_path) as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith(">"):
+                    if current_seq:
+                        sequences.append("".join(current_seq))
+                    current_seq = []
+                else:
+                    current_seq.append(line)
+            if current_seq:
+                sequences.append("".join(current_seq))
+
+        if not sequences:
+            return stats
+
+        length = len(sequences[0])
+        total_cells = len(sequences) * length
+        gap_count = sum(seq.count("-") for seq in sequences)
+        stats["gap_fraction"] = (gap_count / total_cells * 100) if total_cells else 0.0
+
+        for idx in range(length):
+            bases = []
+            for seq in sequences:
+                base = seq[idx].upper()
+                if base not in {"-", "N", "?"}:
+                    bases.append(base)
+
+            if not bases:
+                continue
+
+            unique_bases = len(set(bases))
+            if unique_bases == 1:
+                stats["constant_sites"] += 1
+            else:
+                stats["variable_sites"] += 1
+                base_counts = {}
+                for base in bases:
+                    base_counts[base] = base_counts.get(base, 0) + 1
+                if sum(1 for count in base_counts.values() if count >= 2) >= 2:
+                    stats["parsimony_informative"] += 1
+
+    except Exception:
+        pass
+
+    return stats
+
+
+def load_sample_ids_from_tsv(tsv_path: str) -> set:
+    """Load sample IDs from consensus selection file."""
+    samples = set()
+    try:
+        with open(tsv_path) as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for row in reader:
+                if row.get("Pass Filter") == "Yes":
+                    samples.add(row.get("Sample ID", "").strip())
+    except Exception:
+        pass
+    return samples
+
+
+def write_tree_summary_table(
+    iqtree_path: str,
+    filtering_tsv: str,
+    aligned_fasta: str,
+    trimmed_fasta: str,
+    treefile_path: str,
+    output_path: str
+) -> None:
+    """Generate tree summary table matching HPV format for HEV genotypes."""
+    metrics = extract_tree_metrics(iqtree_path)
+    sample_ids = load_sample_ids_from_tsv(filtering_tsv)
+    aligned_stats = analyze_fasta_alignment(aligned_fasta)
+    trimmed_stats = analyze_fasta_alignment(trimmed_fasta)
+
+    # HEV reference counts by genotype
+    ref_c1 = 37
+    ref_c2 = 4
+    ref_c3 = 3
+    ref_c4 = 2
+    total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
+
+    sample_count = len(sample_ids)
+    total_seqs = sample_count + total_refs
+
+    # Calculate trimmed retained percentage
+    aligned_len = int(metrics.get("alignment_length", 0)) if metrics.get("alignment_length") else 0
+    trimmed_len = aligned_len
+    retained_pct = ""
+    if aligned_len:
+        try:
+            trimmed_seqs = []
+            current_seq = []
+            with open(trimmed_fasta) as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    if line.startswith(">"):
+                        if current_seq:
+                            trimmed_seqs.append("".join(current_seq))
+                        current_seq = []
+                    else:
+                        current_seq.append(line)
+                if current_seq:
+                    trimmed_seqs.append("".join(current_seq))
+            if trimmed_seqs:
+                trimmed_len = len(trimmed_seqs[0])
+                retained_pct = f"{(trimmed_len / aligned_len * 100):.1f}"
+        except Exception:
+            pass
 
     rows = [
-        ["Property", "Value"],
-        ["Tree Construction Method", "Maximum Likelihood (IQ-TREE)"],
-        ["Model Selection", "Modelfinder Plus (MFP)"],
-        ["Selected Substitution Model", metrics.get("best_model", "N/A")],
-        ["Bootstrap Support", f"{metrics.get('bootstrap_replicates', 'N/A')} replicates (ultrafast)"],
-        ["Alternative Test", "1000 SH-aLRT tests"],
-        ["Total Sequences", metrics.get("num_sequences", "N/A")],
-        ["Alignment Length", f"{metrics.get('num_sites', 'N/A')} bp"],
-        ["Tree Topology", f"{metrics.get('tree_type', 'N/A')} tree"],
-        ["Internal Branches", str(tree_branches) if tree_branches > 0 else "N/A"],
-        ["Quality Warnings", f"Near-zero branches: {metrics.get('near_zero_branches', '0')}, Long branches: {metrics.get('long_branches', '0')}"],
+        ["Metric", "Value"],
+        ["Sample sequences", str(sample_count)],
+        ["Reference sequences (C1)", str(ref_c1)],
+        ["Reference sequences (C2)", str(ref_c2)],
+        ["Reference sequences (C3)", str(ref_c3)],
+        ["Reference sequences (C4 - Outlier)", str(ref_c4)],
+        ["Total sequences", str(total_seqs)],
+        ["Aligned length (bp)", str(aligned_len)],
+        ["Trimmed length (bp)", str(trimmed_len)],
+        ["Trimmed retained (%)", retained_pct],
+        ["Aligned gap fraction", f"{aligned_stats['gap_fraction']:.1f}"],
+        ["Trimmed gap fraction", f"{trimmed_stats['gap_fraction']:.1f}"],
+        ["Trimmed variable sites", str(trimmed_stats['variable_sites'])],
+        ["Trimmed parsimony-informative sites", str(trimmed_stats['parsimony_informative'])],
+        ["Trimmed constant sites", str(trimmed_stats['constant_sites'])],
+        ["Tree tips", metrics.get("num_sequences", "N/A")],
+        ["IQ-TREE best-fit model", metrics.get("best_model", "N/A")],
+        ["IQ-TREE log-likelihood", metrics.get("log_likelihood", "N/A")],
+        ["IQ-TREE tree length", metrics.get("tree_length", "N/A")],
     ]
 
     with pathlib.Path(output_path).open("w", encoding="utf-8", newline="") as f:
@@ -598,7 +722,7 @@ def main(
     if tree_quality_table:
         write_tree_quality_table(tree_iqtree, tree_quality_table)
     if tree_summary_table:
-        write_tree_summary_table(tree_iqtree, tree_treefile, tree_summary_table)
+        write_tree_summary_table(tree_iqtree, filtering_tsv, alignment_fasta, trimmed_fasta, tree_treefile, tree_summary_table)
     return 0
 
 
