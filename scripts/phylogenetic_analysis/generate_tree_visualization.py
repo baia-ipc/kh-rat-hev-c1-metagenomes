@@ -24,6 +24,8 @@ from typing import Dict, List, Tuple
 try:
     from Bio import Phylo
     from io import StringIO
+    import matplotlib
+    matplotlib.use('Agg')  # Use non-interactive backend for file generation
     import matplotlib.pyplot as plt
     import matplotlib.patches as mpatches
 except ImportError:
@@ -268,7 +270,7 @@ def generate_tree_visualization(
 ) -> None:
     """
     Generate SVG and PNG visualizations of the phylogenetic tree.
-    Currently creates placeholder outputs. Can be enhanced with ETE3.
+    Creates linear tree layout using Biopython (circular layout requires ETE3).
     """
     sample_ids = load_sample_ids(consensus_selection_tsv)
 
@@ -276,31 +278,45 @@ def generate_tree_visualization(
         newick_str = parse_newick_tree(treefile_path)
         tree = Phylo.read(StringIO(newick_str), "newick")
 
-        # Create figure
-        fig, ax = plt.subplots(figsize=(12, 12))
+        # Create figure for linear tree (better supported by Biopython)
+        fig, ax = plt.subplots(figsize=(16, 12))
 
-        # Draw tree in circular layout
-        Phylo.draw(tree, axes=ax, do_show=False, title="HEV Phylogenetic Tree")
+        # Draw tree in linear layout (rectangular/dendrogram style)
+        Phylo.draw(tree, axes=ax, do_show=False)
+        ax.set_title("HEV Phylogenetic Tree (IQ-TREE MFP)", fontsize=14, fontweight='bold')
 
         # Add legend
         sample_patch = mpatches.Patch(color='blue', label='Samples')
-        reference_patch = mpatches.Patch(color='green', label='References')
+        reference_patch = mpatches.Patch(color='green', label='References (C1-C3)')
         outlier_patch = mpatches.Patch(color='red', label='Outliers (C4)')
-        ax.legend(handles=[sample_patch, reference_patch, outlier_patch], loc='upper left')
+        ax.legend(handles=[sample_patch, reference_patch, outlier_patch],
+                 loc='upper left', frameon=True, shadow=True)
 
         # Save as SVG
-        plt.savefig(svg_output, format='svg', dpi=300, bbox_inches='tight')
+        plt.savefig(svg_output, format='svg', dpi=100, bbox_inches='tight')
 
         # Save as PNG
-        plt.savefig(png_output, format='png', dpi=300, bbox_inches='tight')
+        plt.savefig(png_output, format='png', dpi=100, bbox_inches='tight')
 
         plt.close()
+        print(f"Tree visualization generated: {svg_output}, {png_output}", file=sys.stderr)
 
     except Exception as e:
-        print(f"Warning: Could not generate tree visualization: {e}", file=sys.stderr)
-        # Create placeholder files
-        pathlib.Path(svg_output).write_text("<svg></svg>")
-        pathlib.Path(png_output).write_text("PNG placeholder")
+        import traceback
+        print(f"Error: Could not generate tree visualization: {e}", file=sys.stderr)
+        print(f"Traceback: {traceback.format_exc()}", file=sys.stderr)
+        # Create placeholder SVG with error info
+        error_svg = f"""<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="600" fill="#f0f0f0"/>
+  <text x="400" y="300" text-anchor="middle" font-size="16" fill="red">
+    Tree Visualization Error: {str(e)[:100]}
+  </text>
+  <text x="400" y="330" text-anchor="middle" font-size="12" fill="#666">
+    View raw tree file (Newick format) for phylogenetic structure
+  </text>
+</svg>"""
+        pathlib.Path(svg_output).write_text(error_svg)
+        pathlib.Path(png_output).write_text(f"PNG placeholder - Tree visualization failed: {e}")
 
 
 def main(
