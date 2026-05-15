@@ -568,28 +568,37 @@ def main(
     tree_treefile: str,
     methods_html: str,
     diagram_html: str,
-    locations_tsv: str,
-    software_versions_tsv: str,
-    filtering_table: str,
-    alignment_table: str,
-    trimming_table: str,
-    tree_table: str,
-    tree_taxa_table: str,
-    tree_quality_table: str,
-    tree_summary_table: str,
+    locations_tsv: str = None,
+    software_versions_tsv: str = None,
+    filtering_table: str = None,
+    alignment_table: str = None,
+    trimming_table: str = None,
+    tree_table: str = None,
+    tree_taxa_table: str = None,
+    tree_quality_table: str = None,
+    tree_summary_table: str = None,
 ) -> int:
     """Generate all MultiQC input files."""
     write_methods_html(methods_md, methods_html)
     write_pipeline_diagram_html(diagram_svg, diagram_html)
-    write_locations_tsv(locations_tsv, report_path)
-    write_software_versions_tsv(software_versions_tsv, env_yml)
-    write_filtering_table(filtering_tsv, filtering_table)
-    write_alignment_table(alignment_fasta, alignment_table)
-    write_trimming_table(alignment_fasta, trimmed_fasta, trimming_table)
-    write_tree_table(tree_iqtree, tree_table)
-    write_tree_taxa_table(tree_splits_nex, tree_taxa_table)
-    write_tree_quality_table(tree_iqtree, tree_quality_table)
-    write_tree_summary_table(tree_iqtree, tree_treefile, tree_summary_table)
+    if locations_tsv:
+        write_locations_tsv(locations_tsv, report_path)
+    if software_versions_tsv:
+        write_software_versions_tsv(software_versions_tsv, env_yml)
+    if filtering_table:
+        write_filtering_table(filtering_tsv, filtering_table)
+    if alignment_table:
+        write_alignment_table(alignment_fasta, alignment_table)
+    if trimming_table:
+        write_trimming_table(alignment_fasta, trimmed_fasta, trimming_table)
+    if tree_table:
+        write_tree_table(tree_iqtree, tree_table)
+    if tree_taxa_table:
+        write_tree_taxa_table(tree_splits_nex, tree_taxa_table)
+    if tree_quality_table:
+        write_tree_quality_table(tree_iqtree, tree_quality_table)
+    if tree_summary_table:
+        write_tree_summary_table(tree_iqtree, tree_treefile, tree_summary_table)
     return 0
 
 
@@ -611,14 +620,14 @@ if __name__ == "__main__":
     tree_treefile = str(arguments["<tree_treefile>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
     diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
-    locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
+    locations_tsv = arguments.get("--locations-tsv")
     software_versions_tsv = require_option(arguments["--software-versions-tsv"], "--software-versions-tsv")
     filtering_table = require_option(arguments["--filtering-table"], "--filtering-table")
     alignment_table = require_option(arguments["--alignment-table"], "--alignment-table")
     trimming_table = require_option(arguments["--trimming-table"], "--trimming-table")
-    tree_table = require_option(arguments["--tree-table"], "--tree-table")
-    tree_taxa_table = require_option(arguments["--tree-taxa-table"], "--tree-taxa-table")
-    tree_quality_table = require_option(arguments["--tree-quality-table"], "--tree-quality-table")
+    tree_table = arguments.get("--tree-table")
+    tree_taxa_table = arguments.get("--tree-taxa-table")
+    tree_quality_table = arguments.get("--tree-quality-table")
     tree_summary_table = require_option(arguments["--tree-summary-table"], "--tree-summary-table")
 
     sys.exit(

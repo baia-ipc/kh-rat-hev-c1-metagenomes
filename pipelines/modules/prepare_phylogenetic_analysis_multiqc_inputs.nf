@@ -59,7 +59,11 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
       --alignment-table "phylogenetic_analysis.alignment_stage.multiqc.tsv" \
       --trimming-table "phylogenetic_analysis.trimming_stage.multiqc.tsv" \
       --tree-summary-table "phylogenetic_analysis.tree_summary.multiqc.tsv"
-    cp ${tree_svg} phylogenetic_tree.svg
-    cp ${tree_png} phylogenetic_tree.png
+    if [ -f "${tree_svg}" ] && [ "${tree_svg}" != "phylogenetic_tree.svg" ]; then
+      cp "${tree_svg}" phylogenetic_tree.svg
+    fi
+    if [ -f "${tree_png}" ] && [ "${tree_png}" != "phylogenetic_tree.png" ]; then
+      cp "${tree_png}" phylogenetic_tree.png
+    fi
     """
 }
