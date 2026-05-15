@@ -29,14 +29,10 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
     output:
     path('phylogenetic_analysis.methods_summary.html'), emit: methods_html
     path('phylogenetic_analysis.pipeline_diagram.html'), emit: diagram_html
-    path('phylogenetic_analysis.output_locations.multiqc.tsv'), emit: locations_tsv
     path('phylogenetic_analysis.software_versions.multiqc.tsv'), emit: software_versions_tsv
     path('phylogenetic_analysis.filtering_stage.multiqc.tsv'), emit: filtering_table
     path('phylogenetic_analysis.alignment_stage.multiqc.tsv'), emit: alignment_table
     path('phylogenetic_analysis.trimming_stage.multiqc.tsv'), emit: trimming_table
-    path('phylogenetic_analysis.tree_inference_stage.multiqc.tsv'), emit: tree_table
-    path('phylogenetic_analysis.tree_taxa.multiqc.tsv'), emit: tree_taxa_table
-    path('phylogenetic_analysis.tree_quality.multiqc.tsv'), emit: tree_quality_table
     path('phylogenetic_analysis.tree_summary.multiqc.tsv'), emit: tree_summary_table
 
     script:
@@ -54,14 +50,10 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
       ${tree_treefile.inspect()} \
       --methods-html "phylogenetic_analysis.methods_summary.html" \
       --diagram-html "phylogenetic_analysis.pipeline_diagram.html" \
-      --locations-tsv "phylogenetic_analysis.output_locations.multiqc.tsv" \
       --software-versions-tsv "phylogenetic_analysis.software_versions.multiqc.tsv" \
       --filtering-table "phylogenetic_analysis.filtering_stage.multiqc.tsv" \
       --alignment-table "phylogenetic_analysis.alignment_stage.multiqc.tsv" \
       --trimming-table "phylogenetic_analysis.trimming_stage.multiqc.tsv" \
-      --tree-table "phylogenetic_analysis.tree_inference_stage.multiqc.tsv" \
-      --tree-taxa-table "phylogenetic_analysis.tree_taxa.multiqc.tsv" \
-      --tree-quality-table "phylogenetic_analysis.tree_quality.multiqc.tsv" \
       --tree-summary-table "phylogenetic_analysis.tree_summary.multiqc.tsv"
     """
 }

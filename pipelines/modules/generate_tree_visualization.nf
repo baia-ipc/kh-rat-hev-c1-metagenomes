@@ -20,6 +20,8 @@ process GENERATE_TREE_VISUALIZATION {
     path(tree_newick)
     path(tree_iqtree)
     path(consensus_selection_tsv)
+    path(aligned_fasta)
+    path(trimmed_fasta)
 
     output:
     path('phylogenetic_tree.svg'), emit: tree_svg
@@ -32,6 +34,8 @@ process GENERATE_TREE_VISUALIZATION {
       ${tree_newick.inspect()} \
       ${tree_iqtree.inspect()} \
       ${consensus_selection_tsv.inspect()} \
+      ${aligned_fasta.inspect()} \
+      ${trimmed_fasta.inspect()} \
       tree_statistics.tsv \
       phylogenetic_tree.svg \
       phylogenetic_tree.png

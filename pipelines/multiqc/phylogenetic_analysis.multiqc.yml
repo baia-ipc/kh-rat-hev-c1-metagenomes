@@ -4,11 +4,39 @@ custom_data:
   methods_summary:
     plot_type: "html"
     section_name: "Methods summary"
-    description: "Phylogenetic analysis workflow: consensus filtering, alignment, trimming, and tree inference"
-  pipeline_diagram:
+    description: "Summary of phylogenetic tree construction"
+    data: |
+      <ul>
+        <li><strong>Filter consensus sequences:</strong> filter HEV consensus sequences by quality metrics (depth >50x, N% <5%, coverage >80%).</li>
+        <li><strong>Combine sequences:</strong> merge filtered consensus with HEV reference sequences (C1, C2, C3, C4 genotypes).</li>
+        <li><strong>Alignment:</strong> MAFFT L-INS-i alignment of combined sequences.</li>
+        <li><strong>Trimming:</strong> trim alignment using trimAl with automated mode.</li>
+        <li><strong>Tree inference:</strong> IQ-TREE with model selection (MFP) and bootstrap support (1000 replicates, SH-aLRT tests).</li>
+      </ul>
+      <p><strong>References:</strong></p>
+      <ul>
+        <li>Katoh et al., 2002. MAFFT: a novel method for rapid multiple sequence alignment. <em>Nucleic Acids Research</em>. DOI: 10.1093/nar/gkf436.</li>
+        <li>Capella-Gutiérrez et al., 2009. trimAl: a tool for automated alignment trimming. <em>Bioinformatics</em>. DOI: 10.1093/bioinformatics/btp348.</li>
+        <li>Minh et al., 2020. IQ-TREE 2: New models and efficient methods for phylogenetic inference. <em>Molecular Biology and Evolution</em>. DOI: 10.1093/molbev/msaa015.</li>
+      </ul>
+  output_locations:
     plot_type: "html"
-    section_name: "Pipeline diagram"
-    description: "Workflow diagram showing phylogenetic analysis pipeline"
+    section_name: "Output locations"
+    description: "Default output paths"
+    data: |
+      <ul>
+        <li><code>&lt;outdir&gt;/6_phylogenetic_analysis/</code> for alignment, trimming, and tree outputs</li>
+        <li><code>&lt;outdir&gt;/6_phylogenetic_analysis/4_tree_inference/</code> contains phylogenetic tree files including <code>phylogenetic_tree.svg</code> and <code>phylogenetic_tree.png</code></li>
+      </ul>
+  tree_preview:
+    plot_type: "html"
+    section_name: "Tree preview"
+    description: "Offline preview of the inferred phylogeny"
+    data: |
+      <figure>
+        <img src="../4_tree_inference/phylogenetic_tree.svg" alt="Phylogenetic tree" style="max-width: 100%; height: auto;">
+        <figcaption>Circular topology rendered from the IQ-TREE Newick output. The SVG is embedded in this report for offline viewing.</figcaption>
+      </figure>
   filtering_table:
     file_format: "tsv"
     section_name: "Consensus Filtering"
@@ -16,17 +44,6 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Sample ID"
-  tree_preview:
-    plot_type: "image"
-    section_name: "Tree Preview"
-    description: "Circular phylogenetic tree visualization (circular topology rendered from IQ-TREE Newick output)"
-  tree_summary_stats:
-    file_format: "tsv"
-    section_name: "Tree Summary"
-    description: "Alignment and IQ-TREE summary statistics"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Metric"
   alignment_table:
     file_format: "tsv"
     section_name: "Multiple Sequence Alignment"
@@ -41,41 +58,13 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Run Name"
-  tree_table:
-    file_format: "tsv"
-    section_name: "Phylogenetic Tree Inference"
-    description: "IQ-TREE model selection results sorted by BIC score"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Tool"
-  tree_taxa_table:
-    file_format: "tsv"
-    section_name: "Sequences in Phylogenetic Tree"
-    description: "All 56 taxa included in the phylogenetic tree analysis"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Sequence #"
-  tree_quality_table:
-    file_format: "tsv"
-    section_name: "Tree Quality Metrics"
-    description: "Quality metrics and statistics from tree inference"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Metric"
   tree_summary_table:
     file_format: "tsv"
     section_name: "Tree Summary"
-    description: "Comprehensive tree construction and topology information"
+    description: "Alignment and IQ-TREE summary statistics"
     plot_type: "table"
     pconfig:
-      col1_header: "Property"
-  output_locations_table:
-    file_format: "tsv"
-    section_name: "Output locations"
-    description: "Repository-relative locations of phylogenetic analysis outputs"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Artifact"
+      col1_header: "Metric"
   software_versions_table:
     file_format: "tsv"
     section_name: "Software versions"
@@ -87,27 +76,17 @@ custom_data:
 sp:
   methods_summary:
     fn: "phylogenetic_analysis.methods_summary.html"
-  pipeline_diagram:
-    fn: "phylogenetic_analysis.pipeline_diagram.html"
+  output_locations:
+    fn: "phylogenetic_analysis.output_locations.html"
   tree_preview:
-    fn: "phylogenetic_tree.png"
-  tree_summary_stats:
-    fn: "*tree_statistics.tsv"
+    fn: "phylogenetic_analysis.tree_preview.html"
   filtering_table:
     fn: "phylogenetic_analysis.filtering_stage.multiqc.tsv"
   alignment_table:
     fn: "phylogenetic_analysis.alignment_stage.multiqc.tsv"
   trimming_table:
     fn: "phylogenetic_analysis.trimming_stage.multiqc.tsv"
-  tree_table:
-    fn: "phylogenetic_analysis.tree_inference_stage.multiqc.tsv"
-  tree_taxa_table:
-    fn: "phylogenetic_analysis.tree_taxa.multiqc.tsv"
-  tree_quality_table:
-    fn: "phylogenetic_analysis.tree_quality.multiqc.tsv"
   tree_summary_table:
     fn: "phylogenetic_analysis.tree_summary.multiqc.tsv"
-  output_locations_table:
-    fn: "phylogenetic_analysis.output_locations.multiqc.tsv"
   software_versions_table:
     fn: "phylogenetic_analysis.software_versions.multiqc.tsv"

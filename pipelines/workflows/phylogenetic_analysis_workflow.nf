@@ -75,7 +75,9 @@ workflow PHYLOGENETIC_ANALYSIS {
     treeViz = GENERATE_TREE_VISUALIZATION(
         tree.tree_newick,
         tree.model_info,
-        filteredConsensus.selection_tsv
+        filteredConsensus.selection_tsv,
+        alignment.aligned_fasta,
+        trimmed.trimmed_fasta
     )
 
     // 8. Prepare MultiQC inputs
@@ -94,14 +96,10 @@ workflow PHYLOGENETIC_ANALYSIS {
     stagedMultiqcInputs = multiqcInputs.methods_html
         .mix(
             multiqcInputs.diagram_html,
-            multiqcInputs.locations_tsv,
             multiqcInputs.software_versions_tsv,
             multiqcInputs.filtering_table,
             multiqcInputs.alignment_table,
             multiqcInputs.trimming_table,
-            multiqcInputs.tree_table,
-            multiqcInputs.tree_taxa_table,
-            multiqcInputs.tree_quality_table,
             multiqcInputs.tree_summary_table,
         )
         .collect()
