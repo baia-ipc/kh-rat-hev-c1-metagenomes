@@ -482,6 +482,16 @@ def extract_tree_metrics(iqtree_path: str) -> dict[str, str]:
     if sites_match:
         metrics["num_sites"] = sites_match.group(1)
 
+    # Extract tree length
+    tree_length_match = re.search(r"Total tree length \(sum of branch lengths\): ([\d.]+)", content)
+    if tree_length_match:
+        metrics["tree_length"] = tree_length_match.group(1)
+
+    # Extract log-likelihood
+    loglik_match = re.search(r"Log-likelihood of the tree: ([-\d.]+)", content)
+    if loglik_match:
+        metrics["log_likelihood"] = loglik_match.group(1)
+
     return metrics
 
 
@@ -625,32 +635,31 @@ def write_tree_summary_table(
     sample_count = len(sample_ids)
     total_seqs = sample_count + total_refs
 
+    # Extract alignment lengths directly from FASTA files (not from metrics)
+    aligned_len = 0
+    try:
+        with open(aligned_fasta) as f:
+            for line in f:
+                if not line.startswith(">"):
+                    aligned_len = len(line.strip())
+                    break
+    except Exception:
+        pass
+
+    trimmed_len = 0
+    try:
+        with open(trimmed_fasta) as f:
+            for line in f:
+                if not line.startswith(">"):
+                    trimmed_len = len(line.strip())
+                    break
+    except Exception:
+        pass
+
     # Calculate trimmed retained percentage
-    aligned_len = int(metrics.get("alignment_length", 0)) if metrics.get("alignment_length") else 0
-    trimmed_len = aligned_len
     retained_pct = ""
-    if aligned_len:
-        try:
-            trimmed_seqs = []
-            current_seq = []
-            with open(trimmed_fasta) as f:
-                for line in f:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    if line.startswith(">"):
-                        if current_seq:
-                            trimmed_seqs.append("".join(current_seq))
-                        current_seq = []
-                    else:
-                        current_seq.append(line)
-                if current_seq:
-                    trimmed_seqs.append("".join(current_seq))
-            if trimmed_seqs:
-                trimmed_len = len(trimmed_seqs[0])
-                retained_pct = f"{(trimmed_len / aligned_len * 100):.1f}"
-        except Exception:
-            pass
+    if aligned_len and trimmed_len:
+        retained_pct = f"{(trimmed_len / aligned_len * 100):.1f}"
 
     rows = [
         ["Metric", "Value"],
