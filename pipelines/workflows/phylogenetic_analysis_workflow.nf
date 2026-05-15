@@ -20,6 +20,7 @@ include { COMBINE_SEQUENCES_FOR_ALIGNMENT } from '../modules/combine_sequences_f
 include { RUN_MAFFT_ALIGNMENT } from '../modules/run_mafft_alignment'
 include { RUN_TRIMAL_TRIMMING } from '../modules/run_trimal_trimming'
 include { RUN_IQTREE_INFERENCE } from '../modules/run_iqtree_inference'
+include { GENERATE_TREE_VISUALIZATION } from '../modules/generate_tree_visualization'
 include { PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS } from '../modules/prepare_phylogenetic_analysis_multiqc_inputs'
 include { RUN_PHYLOGENETIC_ANALYSIS_MULTIQC_REPORT } from '../modules/run_phylogenetic_analysis_multiqc_report'
 
@@ -70,7 +71,14 @@ workflow PHYLOGENETIC_ANALYSIS {
     // 5. Build tree
     tree = RUN_IQTREE_INFERENCE(trimmed.trimmed_fasta)
 
-    // 6. Prepare MultiQC inputs
+    // 6. Generate tree visualizations and statistics
+    treeViz = GENERATE_TREE_VISUALIZATION(
+        tree.tree_newick,
+        tree.model_info,
+        filteredConsensus.selection_tsv
+    )
+
+    // 8. Prepare MultiQC inputs
     multiqcInputs = PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS(
         methodsFile,
         diagramFile,
@@ -79,10 +87,12 @@ workflow PHYLOGENETIC_ANALYSIS {
         trimmed.trimmed_fasta,
         tree.model_info,
         tree.tree_nexus,
-        tree.tree_newick
+        tree.tree_newick,
+        treeViz.tree_svg,
+        treeViz.tree_png
     )
 
-    // 7. Stage MultiQC inputs
+    // 9. Stage MultiQC inputs
     stagedMultiqcInputs = multiqcInputs.methods_html
         .mix(
             multiqcInputs.diagram_html,
@@ -95,10 +105,12 @@ workflow PHYLOGENETIC_ANALYSIS {
             multiqcInputs.tree_taxa_table,
             multiqcInputs.tree_quality_table,
             multiqcInputs.tree_summary_table,
+            multiqcInputs.tree_svg_output,
+            multiqcInputs.tree_png_output,
         )
         .collect()
 
-    // 8. Generate MultiQC report
+    // 10. Generate MultiQC report
     multiqcReport = RUN_PHYLOGENETIC_ANALYSIS_MULTIQC_REPORT(
         multiqcConfig,
         stagedMultiqcInputs,

@@ -16,6 +16,17 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Sample ID"
+  tree_preview:
+    plot_type: "image"
+    section_name: "Tree Preview"
+    description: "Circular phylogenetic tree visualization (circular topology rendered from IQ-TREE Newick output)"
+  tree_summary_stats:
+    file_format: "tsv"
+    section_name: "Tree Summary"
+    description: "Alignment and IQ-TREE summary statistics"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Metric"
   alignment_table:
     file_format: "tsv"
     section_name: "Multiple Sequence Alignment"
@@ -78,6 +89,10 @@ sp:
     fn: "phylogenetic_analysis.methods_summary.html"
   pipeline_diagram:
     fn: "phylogenetic_analysis.pipeline_diagram.html"
+  tree_preview:
+    fn: "phylogenetic_tree.png"
+  tree_summary_stats:
+    fn: "*tree_statistics.tsv"
   filtering_table:
     fn: "phylogenetic_analysis.filtering_stage.multiqc.tsv"
   alignment_table:

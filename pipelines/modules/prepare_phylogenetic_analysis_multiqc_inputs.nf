@@ -25,6 +25,8 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
     path(tree_iqtree)
     path(tree_splits_nex)
     path(tree_treefile)
+    path(tree_svg)
+    path(tree_png)
 
     output:
     path('phylogenetic_analysis.methods_summary.html'), emit: methods_html
@@ -38,6 +40,8 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
     path('phylogenetic_analysis.tree_taxa.multiqc.tsv'), emit: tree_taxa_table
     path('phylogenetic_analysis.tree_quality.multiqc.tsv'), emit: tree_quality_table
     path('phylogenetic_analysis.tree_summary.multiqc.tsv'), emit: tree_summary_table
+    path('phylogenetic_tree.svg'), emit: tree_svg_output
+    path('phylogenetic_tree.png'), emit: tree_png_output
 
     script:
     """
@@ -63,5 +67,9 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
       --tree-taxa-table "phylogenetic_analysis.tree_taxa.multiqc.tsv" \
       --tree-quality-table "phylogenetic_analysis.tree_quality.multiqc.tsv" \
       --tree-summary-table "phylogenetic_analysis.tree_summary.multiqc.tsv"
+
+    # Copy tree visualization files
+    cp ${tree_svg.inspect()} phylogenetic_tree.svg
+    cp ${tree_png.inspect()} phylogenetic_tree.png
     """
 }
