@@ -179,7 +179,7 @@ def generate_tree_visualization(
         print(f"Warning: Could not generate tree visualization: {e}", file=sys.stderr)
         # Create placeholder files
         pathlib.Path(svg_output).write_text("<svg></svg>")
-        pathlib.Path(png_output).write_text(b"PNG placeholder")
+        pathlib.Path(png_output).write_text("PNG placeholder")
 
 
 def main(

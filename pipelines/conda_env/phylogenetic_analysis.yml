@@ -12,3 +12,5 @@ dependencies:
   - pandas
   - docopt
   - loguru
+  - biopython
+  - matplotlib
