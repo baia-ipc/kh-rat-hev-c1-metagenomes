@@ -97,7 +97,7 @@ def extract_tree_metrics(iqtree_file: str) -> Dict[str, str]:
         metrics["num_sequences"] = seq_match.group(1)
 
     # Extract alignment length
-    align_match = re.search(r"with (\d+) columns", content)
+    align_match = re.search(r"with (\d+) (?:nucleotide|amino acid|columns)", content)
     if align_match:
         metrics["alignment_length"] = align_match.group(1)
 
