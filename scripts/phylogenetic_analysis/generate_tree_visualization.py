@@ -28,8 +28,10 @@ try:
     matplotlib.use('Agg')  # Use non-interactive backend for file generation
     import matplotlib.pyplot as plt
     import matplotlib.patches as mpatches
-except ImportError:
-    print("Warning: Missing required packages. Install with: pip install biopython matplotlib", file=sys.stderr)
+    from ete3 import Tree, TreeStyle, NodeStyle, faces
+except ImportError as e:
+    print(f"Warning: Missing required packages. Install with: pip install biopython matplotlib ete3", file=sys.stderr)
+    print(f"ImportError: {e}", file=sys.stderr)
 
 
 def parse_newick_tree(treefile_path: str) -> str:
@@ -269,54 +271,102 @@ def generate_tree_visualization(
     png_output: str
 ) -> None:
     """
-    Generate SVG and PNG visualizations of the phylogenetic tree.
-    Creates linear tree layout using Biopython (circular layout requires ETE3).
+    Generate circular SVG and PNG visualizations of the phylogenetic tree using ETE3.
+    Creates publication-quality circular phylogram matching HPV format.
     """
     sample_ids = load_sample_ids(consensus_selection_tsv)
 
     try:
+        # Read tree using ETE3
         newick_str = parse_newick_tree(treefile_path)
-        tree = Phylo.read(StringIO(newick_str), "newick")
+        tree = Tree(newick_str, format=1)
 
-        # Create figure for linear tree (better supported by Biopython)
-        fig, ax = plt.subplots(figsize=(16, 12))
+        # Configure tree style for circular layout
+        ts = TreeStyle()
+        ts.mode = "c"  # circular mode
+        ts.root_opening_factor = 0.3  # create opening at root
+        ts.arc_start = -90  # start angle
+        ts.arc_span = 360  # full circle
+        ts.show_leaf_name = True
+        ts.show_branch_support = False  # bootstrap values
+        ts.title.add_face(faces.TextFace("HEV Phylogenetic Tree (IQ-TREE MFP)", fsize=16, bold=True), column=0)
 
-        # Draw tree in linear layout (rectangular/dendrogram style)
-        Phylo.draw(tree, axes=ax, do_show=False)
-        ax.set_title("HEV Phylogenetic Tree (IQ-TREE MFP)", fontsize=14, fontweight='bold')
+        # Style nodes and leaves
+        for node in tree.traverse():
+            nstyle = NodeStyle()
+            nstyle.size = 0
 
-        # Add legend
-        sample_patch = mpatches.Patch(color='blue', label='Samples')
-        reference_patch = mpatches.Patch(color='green', label='References (C1-C3)')
-        outlier_patch = mpatches.Patch(color='red', label='Outliers (C4)')
-        ax.legend(handles=[sample_patch, reference_patch, outlier_patch],
-                 loc='upper left', frameon=True, shadow=True)
+            if node.is_leaf:
+                # Color leaves based on sample/reference classification
+                leaf_name = node.name
+                if leaf_name in sample_ids:
+                    nstyle.fgcolor = "blue"  # Samples
+                elif "c4" in leaf_name.lower() or "C4" in leaf_name:
+                    nstyle.fgcolor = "red"   # C4 outliers
+                else:
+                    nstyle.fgcolor = "green"  # References (C1-C3)
+                nstyle.size = 8
+                nstyle.vt_line_width = 2
+            else:
+                # Internal nodes
+                nstyle.size = 6
+                nstyle.fgcolor = "gray"
+
+            node.set_style(nstyle)
 
         # Save as SVG
-        plt.savefig(svg_output, format='svg', dpi=100, bbox_inches='tight')
+        tree.render(svg_output, tree_style=ts, w=1200, h=1200, units='px', dpi=100)
+        print(f"Circular tree SVG generated: {svg_output}", file=sys.stderr)
 
         # Save as PNG
-        plt.savefig(png_output, format='png', dpi=100, bbox_inches='tight')
-
-        plt.close()
-        print(f"Tree visualization generated: {svg_output}, {png_output}", file=sys.stderr)
+        tree.render(png_output, tree_style=ts, w=1200, h=1200, units='px', dpi=100)
+        print(f"Circular tree PNG generated: {png_output}", file=sys.stderr)
 
     except Exception as e:
         import traceback
-        print(f"Error: Could not generate tree visualization: {e}", file=sys.stderr)
+        print(f"Error: Could not generate tree visualization with ETE3: {e}", file=sys.stderr)
         print(f"Traceback: {traceback.format_exc()}", file=sys.stderr)
-        # Create placeholder SVG with error info
-        error_svg = f"""<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+
+        # Fallback: try Biopython linear tree
+        try:
+            print("Attempting fallback with Biopython linear tree...", file=sys.stderr)
+            newick_str = parse_newick_tree(treefile_path)
+            bio_tree = Phylo.read(StringIO(newick_str), "newick")
+
+            fig, ax = plt.subplots(figsize=(16, 12))
+            Phylo.draw(bio_tree, axes=ax, do_show=False)
+            ax.set_title("HEV Phylogenetic Tree (IQ-TREE MFP) - Linear Layout", fontsize=14, fontweight='bold')
+
+            sample_patch = mpatches.Patch(color='blue', label='Samples')
+            reference_patch = mpatches.Patch(color='green', label='References (C1-C3)')
+            outlier_patch = mpatches.Patch(color='red', label='Outliers (C4)')
+            ax.legend(handles=[sample_patch, reference_patch, outlier_patch],
+                     loc='upper left', frameon=True, shadow=True)
+
+            plt.savefig(svg_output, format='svg', dpi=100, bbox_inches='tight')
+            plt.savefig(png_output, format='png', dpi=100, bbox_inches='tight')
+            plt.close()
+            print(f"Fallback linear tree visualization generated", file=sys.stderr)
+        except Exception as e2:
+            print(f"Fallback also failed: {e2}", file=sys.stderr)
+            # Create error SVG
+            error_svg = f"""<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
   <rect width="800" height="600" fill="#f0f0f0"/>
-  <text x="400" y="300" text-anchor="middle" font-size="16" fill="red">
-    Tree Visualization Error: {str(e)[:100]}
+  <text x="400" y="250" text-anchor="middle" font-size="14" font-weight="bold" fill="red">
+    Tree Visualization Error
   </text>
-  <text x="400" y="330" text-anchor="middle" font-size="12" fill="#666">
+  <text x="400" y="280" text-anchor="middle" font-size="12" fill="#666">
+    ETE3 Error: {str(e)[:80]}
+  </text>
+  <text x="400" y="310" text-anchor="middle" font-size="12" fill="#666">
+    Biopython Fallback Error: {str(e2)[:80]}
+  </text>
+  <text x="400" y="350" text-anchor="middle" font-size="11" fill="#999">
     View raw tree file (Newick format) for phylogenetic structure
   </text>
 </svg>"""
-        pathlib.Path(svg_output).write_text(error_svg)
-        pathlib.Path(png_output).write_text(f"PNG placeholder - Tree visualization failed: {e}")
+            pathlib.Path(svg_output).write_text(error_svg)
+            pathlib.Path(png_output).write_text(f"PNG error - {str(e)[:50]}")
 
 
 def main(
