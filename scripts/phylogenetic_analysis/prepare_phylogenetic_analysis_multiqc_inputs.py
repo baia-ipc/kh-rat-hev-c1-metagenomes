@@ -315,6 +315,9 @@ def write_alignment_table(alignment_fasta: str, output_path: str) -> None:
     stats = analyze_alignment_fasta(alignment_fasta)
     run_name = get_run_name()
 
+    # Format gap percentage consistently
+    gap_pct = f"{stats['gap_percentage']:.2f}" if isinstance(stats['gap_percentage'], float) else stats['gap_percentage']
+
     rows = [
         ["Run Name", "Tool", "Number of Seq", "Alignment Length", "Gap %", "Conserved", "Variable", "Parsimony Sites", "Avg Identity %", "Algorithm"],
         [
@@ -322,7 +325,7 @@ def write_alignment_table(alignment_fasta: str, output_path: str) -> None:
             "MAFFT",
             str(stats["num_sequences"]),
             str(stats["alignment_length"]),
-            f"{stats['gap_percentage']:.1f}",
+            gap_pct,
             str(stats["conserved_sites"]),
             str(stats["variable_sites"]),
             str(stats["parsimony_sites"]),
@@ -337,13 +340,55 @@ def write_alignment_table(alignment_fasta: str, output_path: str) -> None:
 
 
 def write_trimming_table(alignment_fasta: str, trimmed_fasta: str, output_path: str) -> None:
-    """Generate trimming statistics summary table."""
+    """Generate trimming statistics summary table using alignment length (width)."""
     align_path = pathlib.Path(alignment_fasta)
     trimmed_path = pathlib.Path(trimmed_fasta)
     run_name = get_run_name()
 
-    num_seqs, align_length = count_fasta_stats(align_path)
-    _, trimmed_length = count_fasta_stats(trimmed_path)
+    # Read sequences from aligned FASTA (handles wrapped lines)
+    aligned_seqs = []
+    try:
+        with align_path.open("r") as f:
+            current_seq = []
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith(">"):
+                    if current_seq:
+                        aligned_seqs.append("".join(current_seq))
+                    current_seq = []
+                else:
+                    current_seq.append(line)
+            if current_seq:
+                aligned_seqs.append("".join(current_seq))
+    except Exception:
+        pass
+
+    # Read sequences from trimmed FASTA (handles wrapped lines)
+    trimmed_seqs = []
+    try:
+        with trimmed_path.open("r") as f:
+            current_seq = []
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith(">"):
+                    if current_seq:
+                        trimmed_seqs.append("".join(current_seq))
+                    current_seq = []
+                else:
+                    current_seq.append(line)
+            if current_seq:
+                trimmed_seqs.append("".join(current_seq))
+    except Exception:
+        pass
+
+    # Get alignment lengths (width, not total bases)
+    align_length = len(aligned_seqs[0]) if aligned_seqs else 0
+    trimmed_length = len(trimmed_seqs[0]) if trimmed_seqs else 0
+    num_seqs = len(aligned_seqs)
 
     if align_length > 0:
         retained_pct = (trimmed_length / align_length) * 100
