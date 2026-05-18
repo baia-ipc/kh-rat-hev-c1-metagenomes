@@ -342,8 +342,30 @@ def write_trimming_table(alignment_fasta: str, trimmed_fasta: str, output_path: 
     trimmed_path = pathlib.Path(trimmed_fasta)
     run_name = get_run_name()
 
-    num_seqs, align_length = count_fasta_stats(align_path)
-    _, trimmed_length = count_fasta_stats(trimmed_path)
+    # Get alignment length (width of alignment, not total bases)
+    align_length = 0
+    try:
+        with align_path.open("r") as f:
+            for line in f:
+                if not line.startswith(">"):
+                    align_length = len(line.strip())
+                    break
+    except Exception:
+        pass
+
+    # Get trimmed length
+    trimmed_length = 0
+    try:
+        with trimmed_path.open("r") as f:
+            for line in f:
+                if not line.startswith(">"):
+                    trimmed_length = len(line.strip())
+                    break
+    except Exception:
+        pass
+
+    # Count sequences
+    num_seqs, _ = count_fasta_stats(align_path)
 
     if align_length > 0:
         retained_pct = (trimmed_length / align_length) * 100
