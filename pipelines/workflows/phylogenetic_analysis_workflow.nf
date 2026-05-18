@@ -38,9 +38,9 @@ workflow PHYLOGENETIC_ANALYSIS {
     tree_refdata_dir
 
     main:
-    methodsFile = file("${projectDir}/${params.phylogenetic_analysis_methods_file}")
-    diagramFile = file("${projectDir}/${params.phylogenetic_analysis_diagram_svg}")
-    multiqcConfig = file("${projectDir}/${params.phylogenetic_analysis_multiqc_config}")
+    methodsFile = file(codeRelativePath(params.phylogenetic_analysis_methods_file.toString()))
+    diagramFile = file(codeRelativePath(params.phylogenetic_analysis_diagram_svg.toString()))
+    multiqcConfig = file(codeRelativePath(params.phylogenetic_analysis_multiqc_config.toString()))
 
     if (!methodsFile.exists()) {
         error("Phylogenetic analysis methods file `${params.phylogenetic_analysis_methods_file}` was not found.")
