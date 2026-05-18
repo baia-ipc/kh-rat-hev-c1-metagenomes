@@ -99,6 +99,8 @@ def generate_pipeline_diagram_svg(
     metadata_tsv: str
 ) -> str:
     """Generate pipeline diagram SVG with actual sequence counts."""
+    logger.info(f"generate_pipeline_diagram_svg called with metadata_tsv: {metadata_tsv}")
+
     # Count passing samples
     sample_count = 0
     try:
@@ -111,7 +113,9 @@ def generate_pipeline_diagram_svg(
         pass
 
     # Count references by genotype
+    logger.info(f"About to call count_references_by_genotype with: {metadata_tsv}")
     genotype_counts = count_references_by_genotype(metadata_tsv)
+    logger.info(f"count_references_by_genotype returned: {genotype_counts}")
     ref_c1 = genotype_counts.get("HEV-C1", 0)
     ref_c2 = genotype_counts.get("HEV-C2", 0)
     ref_c3 = genotype_counts.get("HEV-C3", 0)
@@ -882,12 +886,15 @@ def write_tree_summary_table(
     sample_count = len(sample_ids)
 
     # Count reference sequences by genotype from metadata file (not hardcoded)
+    logger.info(f"write_tree_summary_table: calling count_references_by_genotype with metadata_tsv={metadata_tsv}")
     genotype_counts = count_references_by_genotype(metadata_tsv)
+    logger.info(f"write_tree_summary_table: genotype_counts returned={genotype_counts}")
     ref_c1 = genotype_counts.get("HEV-C1", 0)
     ref_c2 = genotype_counts.get("HEV-C2", 0)
     ref_c3 = genotype_counts.get("HEV-C3", 0)
     ref_c4 = genotype_counts.get("HEV-C4", 0)  # C4 is outgroup
     total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
+    logger.info(f"write_tree_summary_table: refs c1={ref_c1}, c2={ref_c2}, c3={ref_c3}, c4={ref_c4}, total={total_refs}")
     # Use actual sequence count from alignment file for consistency
     total_seqs = actual_num_seqs if actual_num_seqs > 0 else (sample_count + total_refs)
 
