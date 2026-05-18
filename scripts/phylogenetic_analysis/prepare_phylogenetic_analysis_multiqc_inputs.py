@@ -5,7 +5,7 @@ Prepare comprehensive MultiQC inputs for phylogenetic analysis workflow.
 Usage:
     prepare_phylogenetic_analysis_multiqc_inputs.py [options]
         <methods_md> <diagram_svg> <report_path> <env_yml>
-        <filtering_tsv> <alignment_fasta> <trimmed_fasta> <tree_iqtree> <tree_splits_nex> <tree_treefile>
+        <filtering_tsv> <alignment_fasta> <trimmed_fasta> <tree_iqtree> <tree_splits_nex> <tree_treefile> <tree_ref_metadata>
 
 Arguments:
     <methods_md>         Methods paragraph file for the workflow.
@@ -18,6 +18,7 @@ Arguments:
     <tree_iqtree>        IQ-TREE model selection output file.
     <tree_splits_nex>    IQ-TREE tree file in Nexus format with taxa.
     <tree_treefile>      IQ-TREE tree file in Newick format.
+    <tree_ref_metadata>  Tree reference metadata TSV (genotype assignments).
 
 Options:
     -m --methods-html PATH             Write the HTML methods section to PATH.
@@ -670,6 +671,21 @@ def load_sample_ids_from_tsv(tsv_path: str) -> set:
     return samples
 
 
+def count_references_by_genotype(metadata_path: str) -> dict:
+    """Count reference sequences by genotype from metadata file."""
+    genotype_counts = {}
+    try:
+        with open(metadata_path) as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for row in reader:
+                genotype = row.get("genotype", "").strip()
+                if genotype:
+                    genotype_counts[genotype] = genotype_counts.get(genotype, 0) + 1
+    except Exception as e:
+        logger.warning(f"Could not read metadata file {metadata_path}: {e}")
+    return genotype_counts
+
+
 def count_tree_tips(treefile_path: str) -> int:
     """Count number of terminal nodes (tips) in phylogenetic tree."""
     if not treefile_path or not pathlib.Path(treefile_path).exists():
@@ -688,6 +704,7 @@ def write_tree_summary_table(
     aligned_fasta: str,
     trimmed_fasta: str,
     treefile_path: str,
+    metadata_tsv: str,
     output_path: str
 ) -> None:
     """Generate tree summary table matching HPV format for HEV genotypes."""
@@ -738,15 +755,16 @@ def write_tree_summary_table(
     aligned_stats = analyze_fasta_alignment(aligned_fasta)
     trimmed_stats = analyze_fasta_alignment(trimmed_fasta)
 
-    # Get sequence counts
+    # Get sequence counts - dynamically from metadata
     sample_ids = load_sample_ids_from_tsv(filtering_tsv)
     sample_count = len(sample_ids)
 
-    # HEV reference counts by genotype (from metadata: tree_ref_accessions.tsv)
-    ref_c1 = 36
-    ref_c2 = 4
-    ref_c3 = 3
-    ref_c4 = 2  # C4 is outgroup
+    # Count reference sequences by genotype from metadata file (not hardcoded)
+    genotype_counts = count_references_by_genotype(metadata_tsv)
+    ref_c1 = genotype_counts.get("HEV-C1", 0)
+    ref_c2 = genotype_counts.get("HEV-C2", 0)
+    ref_c3 = genotype_counts.get("HEV-C3", 0)
+    ref_c4 = genotype_counts.get("HEV-C4", 0)  # C4 is outgroup
     total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
     total_seqs = sample_count + total_refs
 
@@ -797,6 +815,7 @@ def main(
     tree_iqtree: str,
     tree_splits_nex: str,
     tree_treefile: str,
+    tree_ref_metadata: str,
     methods_html: str,
     diagram_html: str,
     locations_tsv: str = None,
@@ -829,7 +848,7 @@ def main(
     if tree_quality_table:
         write_tree_quality_table(tree_iqtree, tree_quality_table)
     if tree_summary_table:
-        write_tree_summary_table(tree_iqtree, filtering_tsv, alignment_fasta, trimmed_fasta, tree_treefile, tree_summary_table)
+        write_tree_summary_table(tree_iqtree, filtering_tsv, alignment_fasta, trimmed_fasta, tree_treefile, tree_ref_metadata, tree_summary_table)
     return 0
 
 
@@ -849,6 +868,7 @@ if __name__ == "__main__":
     tree_iqtree = str(arguments["<tree_iqtree>"])
     tree_splits_nex = str(arguments["<tree_splits_nex>"])
     tree_treefile = str(arguments["<tree_treefile>"])
+    tree_ref_metadata = str(arguments["<tree_ref_metadata>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
     diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
     locations_tsv = arguments.get("--locations-tsv")
@@ -873,6 +893,7 @@ if __name__ == "__main__":
             tree_iqtree=tree_iqtree,
             tree_splits_nex=tree_splits_nex,
             tree_treefile=tree_treefile,
+            tree_ref_metadata=tree_ref_metadata,
             methods_html=methods_html,
             diagram_html=diagram_html,
             locations_tsv=locations_tsv,

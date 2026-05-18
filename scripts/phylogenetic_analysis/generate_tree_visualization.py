@@ -77,6 +77,21 @@ def load_sample_ids(consensus_selection_tsv: str) -> set:
     return samples
 
 
+def count_references_by_genotype(metadata_path: str) -> dict:
+    """Count reference sequences by genotype from metadata file."""
+    genotype_counts = {}
+    try:
+        with open(metadata_path) as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for row in reader:
+                genotype = row.get("genotype", "").strip()
+                if genotype:
+                    genotype_counts[genotype] = genotype_counts.get(genotype, 0) + 1
+    except Exception as e:
+        print(f"Warning: Could not read metadata file {metadata_path}: {e}", file=sys.stderr)
+    return genotype_counts
+
+
 def extract_tree_metrics(iqtree_file: str) -> Dict[str, str]:
     """Extract comprehensive tree metrics from IQ-TREE output."""
     metrics = {}
@@ -196,6 +211,7 @@ def write_tree_stats_table(
     consensus_selection_tsv: str,
     aligned_fasta: str,
     trimmed_fasta: str,
+    metadata_tsv: str,
     output_path: str
 ) -> None:
     """Generate comprehensive tree statistics table matching HPV format."""
@@ -204,11 +220,12 @@ def write_tree_stats_table(
     aligned_stats = analyze_fasta_alignment(aligned_fasta)
     trimmed_stats = analyze_fasta_alignment(trimmed_fasta)
 
-    # Count reference genotypes
-    ref_c1 = 37
-    ref_c2 = 4
-    ref_c3 = 3
-    ref_c4 = 2
+    # Count reference genotypes dynamically from metadata
+    genotype_counts = count_references_by_genotype(metadata_tsv)
+    ref_c1 = genotype_counts.get("HEV-C1", 0)
+    ref_c2 = genotype_counts.get("HEV-C2", 0)
+    ref_c3 = genotype_counts.get("HEV-C3", 0)
+    ref_c4 = genotype_counts.get("HEV-C4", 0)
     total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
 
     sample_count = len(sample_ids)
@@ -379,6 +396,7 @@ def main(
     consensus_selection_tsv: str,
     aligned_fasta: str,
     trimmed_fasta: str,
+    tree_ref_metadata: str,
     stats_output: str,
     svg_output: str,
     png_output: str,
@@ -386,7 +404,7 @@ def main(
     """Generate tree visualizations and statistics."""
 
     # Extract and output statistics
-    write_tree_stats_table(iqtree_file, consensus_selection_tsv, aligned_fasta, trimmed_fasta, stats_output)
+    write_tree_stats_table(iqtree_file, consensus_selection_tsv, aligned_fasta, trimmed_fasta, tree_ref_metadata, stats_output)
 
     # Generate visualizations
     generate_tree_visualization(treefile_path, consensus_selection_tsv, svg_output, png_output)
@@ -395,8 +413,8 @@ def main(
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 9:
-        print("Usage: generate_tree_visualization.py <treefile> <iqtree> <consensus_tsv> <aligned_fasta> <trimmed_fasta> <stats_out> <svg_out> <png_out>")
+    if len(sys.argv) < 10:
+        print("Usage: generate_tree_visualization.py <treefile> <iqtree> <consensus_tsv> <aligned_fasta> <trimmed_fasta> <tree_ref_metadata> <stats_out> <svg_out> <png_out>")
         sys.exit(1)
 
     sys.exit(main(
@@ -408,4 +426,5 @@ if __name__ == "__main__":
         sys.argv[6],
         sys.argv[7],
         sys.argv[8],
+        sys.argv[9],
     ))

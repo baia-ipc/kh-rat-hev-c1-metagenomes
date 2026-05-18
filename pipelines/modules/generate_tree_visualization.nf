@@ -22,6 +22,7 @@ process GENERATE_TREE_VISUALIZATION {
     path(consensus_selection_tsv)
     path(aligned_fasta)
     path(trimmed_fasta)
+    path(tree_ref_metadata)
 
     output:
     path('phylogenetic_tree.svg'), emit: tree_svg
@@ -36,6 +37,7 @@ process GENERATE_TREE_VISUALIZATION {
       ${consensus_selection_tsv.inspect()} \
       ${aligned_fasta.inspect()} \
       ${trimmed_fasta.inspect()} \
+      ${tree_ref_metadata.inspect()} \
       tree_statistics.tsv \
       phylogenetic_tree.svg \
       phylogenetic_tree.png

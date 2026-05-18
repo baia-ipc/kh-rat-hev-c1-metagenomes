@@ -78,7 +78,8 @@ workflow PHYLOGENETIC_ANALYSIS {
         tree.model_info,
         filteredConsensus.selection_tsv,
         alignment.aligned_fasta,
-        trimmed.trimmed_fasta
+        trimmed.trimmed_fasta,
+        treeRefMetadata
     )
 
     // 8. Prepare MultiQC inputs
