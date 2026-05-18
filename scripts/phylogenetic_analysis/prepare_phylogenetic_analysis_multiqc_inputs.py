@@ -94,22 +94,110 @@ def write_methods_html(methods_md: str, methods_html: str) -> None:
     pathlib.Path(methods_html).write_text(html, encoding="utf-8")
 
 
-def write_pipeline_diagram_html(diagram_svg: str, diagram_html: str) -> None:
-    """Generate HTML wrapper for pipeline diagram SVG."""
-    svg_path = pathlib.Path(diagram_svg)
-    if not svg_path.exists():
-        logger.warning(f"Diagram SVG file not found: {diagram_svg}")
-        # Create a minimal placeholder if file doesn't exist
-        html = """<!--
-id: pipeline_diagram
-section_name: "Pipeline diagram"
-description: "Workflow diagram showing phylogenetic analysis stages: filtering, alignment, trimming, and tree inference"
--->
-<div style="max-width: 1200px; margin: 0 auto; padding: 20px; text-align: center; color: #999;">
-  <p>Pipeline diagram SVG file not found at: {}</p>
-</div>""".format(diagram_svg)
-    else:
-        svg_markup = read_svg_markup(diagram_svg)
+def generate_pipeline_diagram_svg(
+    filtering_tsv: str,
+    metadata_tsv: str
+) -> str:
+    """Generate pipeline diagram SVG with actual sequence counts."""
+    # Count passing samples
+    sample_count = 0
+    try:
+        with open(filtering_tsv) as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for row in reader:
+                if row.get("Pass Filter") == "Yes":
+                    sample_count += 1
+    except Exception:
+        pass
+
+    # Count references by genotype
+    genotype_counts = count_references_by_genotype(metadata_tsv)
+    ref_c1 = genotype_counts.get("HEV-C1", 0)
+    ref_c2 = genotype_counts.get("HEV-C2", 0)
+    ref_c3 = genotype_counts.get("HEV-C3", 0)
+    ref_c4 = genotype_counts.get("HEV-C4", 0)
+    total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
+    combined_count = sample_count + total_refs
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 320" role="img" aria-labelledby="title desc">
+  <title id="title">Phylogenetic analysis workflow</title>
+  <desc id="desc">Metro-style diagram showing consensus input, quality filtering, sequence combination, alignment, trimming, tree inference, and MultiQC reporting.</desc>
+  <defs>
+    <style>
+            .bg {{ fill: #fbfaf5; }}
+            .track {{
+              fill: none;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+              stroke-width: 18;
+            }}
+            .track-main {{ stroke: #165c7d; }}
+            .track-side {{ stroke: #c7483c; }}
+            .track-ref {{ stroke: #2c8a5a; }}
+            .station {{ fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }}
+            .junction {{ fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }}
+            .label {{
+              fill: #1f2933;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 18px;
+              font-weight: 700;
+            }}
+            .sub {{
+              fill: #465362;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 13px;
+            }}
+            .tag {{
+              fill: #165c7d;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }}
+    </style>
+  </defs>
+  <rect class="bg" width="1400" height="320" rx="24"/>
+  <path class="track track-main" d="M130 190 L1080 190"/>
+  <path class="track track-side" d="M620 190 L620 86 L1280 86"/>
+  <circle class="station" cx="180" cy="190" r="18"/>
+  <circle class="station" cx="420" cy="190" r="18"/>
+  <circle class="junction" cx="620" cy="190" r="20"/>
+  <circle class="station" cx="850" cy="190" r="18"/>
+  <circle class="station" cx="1060" cy="190" r="18"/>
+  <circle class="station" cx="1260" cy="86" r="18"/>
+  <text class="tag" x="120" y="48">phylogenetic_analysis</text>
+  <text class="label" text-anchor="start" x="128.0" y="248.0">Consensus input</text>
+  <text class="sub" text-anchor="start" x="128.0" y="266.0">selected_candidates.tsv</text>
+  <text class="sub" text-anchor="start" x="128.0" y="284.0">megahit, 14 samples</text>
+  <text class="label" text-anchor="start" x="300.0" y="248.0">Filter consensus</text>
+  <text class="sub" text-anchor="start" x="300.0" y="266.0">depth >50x, N <5%, cov >80%</text>
+  <text class="sub" text-anchor="start" x="300.0" y="284.0">{sample_count} high-quality sequences</text>
+  <text class="label" text-anchor="start" x="480.0" y="248.0">Combine</text>
+  <text class="sub" text-anchor="start" x="480.0" y="266.0">consensus + tree references</text>
+  <text class="sub" text-anchor="start" x="480.0" y="284.0">C1({ref_c1}), C2({ref_c2}), C3({ref_c3}), C4({ref_c4}), {combined_count} total</text>
+  <text class="label" text-anchor="start" x="700.0" y="80.0">MAFFT alignment</text>
+  <text class="sub" text-anchor="start" x="700.0" y="98.0">L-INS-i algorithm</text>
+  <text class="sub" text-anchor="start" x="700.0" y="116.0">divergent sequences</text>
+  <text class="label" text-anchor="start" x="850.0" y="248.0">trimAl trimming</text>
+  <text class="sub" text-anchor="start" x="850.0" y="266.0">automated1 mode</text>
+  <text class="label" text-anchor="start" x="988.0" y="248.0">IQ-TREE inference</text>
+  <text class="sub" text-anchor="start" x="988.0" y="266.0">MFP, bootstraps, aLRT</text>
+  <text class="label" text-anchor="start" x="1180.0" y="144.0">MultiQC report</text>
+  <text class="sub" text-anchor="start" x="1180.0" y="162.0">runs/<run_id>/reports/</text>
+  <text class="sub" text-anchor="start" x="1180.0" y="180.0">6_phylogenetic_analysis.multiqc.html</text>
+</svg>"""
+    return svg
+
+
+def write_pipeline_diagram_html(
+    filtering_tsv: str,
+    metadata_tsv: str,
+    diagram_html: str
+) -> None:
+    """Generate HTML wrapper for pipeline diagram with dynamic sequence counts."""
+    try:
+        svg_markup = generate_pipeline_diagram_svg(filtering_tsv, metadata_tsv)
         html = "\n".join(
             [
                 "<!--",
@@ -126,6 +214,17 @@ description: "Workflow diagram showing phylogenetic analysis stages: filtering, 
                 "",
             ]
         )
+    except Exception as e:
+        logger.warning(f"Could not generate dynamic diagram: {e}")
+        html = """<!--
+id: pipeline_diagram
+section_name: "Pipeline diagram"
+description: "Workflow diagram showing phylogenetic analysis stages"
+-->
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px; text-align: center; color: #999;">
+  <p>Could not generate pipeline diagram</p>
+</div>"""
+
     pathlib.Path(diagram_html).write_text(html, encoding="utf-8")
 
 
@@ -747,9 +846,10 @@ def write_tree_summary_table(
     except Exception:
         pass
 
-    # Get alignment lengths (width)
+    # Get alignment lengths (width) and sequence counts
     aligned_len = len(aligned_seqs[0]) if aligned_seqs else 0
     trimmed_len = len(trimmed_seqs[0]) if trimmed_seqs else 0
+    actual_num_seqs = len(aligned_seqs)  # Count actual sequences in alignment
 
     # Calculate alignment statistics
     aligned_stats = analyze_fasta_alignment(aligned_fasta)
@@ -766,7 +866,8 @@ def write_tree_summary_table(
     ref_c3 = genotype_counts.get("HEV-C3", 0)
     ref_c4 = genotype_counts.get("HEV-C4", 0)  # C4 is outgroup
     total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
-    total_seqs = sample_count + total_refs
+    # Use actual sequence count from alignment file for consistency
+    total_seqs = actual_num_seqs if actual_num_seqs > 0 else (sample_count + total_refs)
 
     # Calculate trimmed retained percentage
     retained_pct = ""
@@ -830,7 +931,7 @@ def main(
 ) -> int:
     """Generate all MultiQC input files."""
     write_methods_html(methods_md, methods_html)
-    write_pipeline_diagram_html(diagram_svg, diagram_html)
+    write_pipeline_diagram_html(filtering_tsv, tree_ref_metadata, diagram_html)
     if locations_tsv:
         write_locations_tsv(locations_tsv, report_path)
     if software_versions_tsv:
