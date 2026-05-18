@@ -18,6 +18,7 @@ process RUN_IQTREE_INFERENCE {
 
     input:
     path(trimmed_fasta)
+    path(tree_ref_metadata)
 
     output:
     path('tree.treefile'), emit: tree_newick
@@ -29,12 +30,38 @@ process RUN_IQTREE_INFERENCE {
 
     script:
     """
+    # Extract HEV-C4 accessions from metadata for outgroup specification
+    python3 << 'EXTRACT_C4'
+import pathlib
+import csv
+
+metadata_path = pathlib.Path('${tree_ref_metadata}')
+c4_seqs = []
+
+with metadata_path.open('r') as f:
+    reader = csv.DictReader(f, delimiter='\\t')
+    for row in reader:
+        if row.get('genotype') == 'HEV-C4':
+            c4_seqs.append(row.get('reference_accession'))
+
+# Write C4 sequence IDs
+pathlib.Path('c4_outgroups.txt').write_text(','.join(c4_seqs))
+EXTRACT_C4
+
+    # Build iqtree command with outgroup if C4 sequences found
+    C4_OUTGROUPS=\$(cat c4_outgroups.txt)
+    if [ -z "\$C4_OUTGROUPS" ]; then
+        OUTGROUP_ARG=""
+    else
+        OUTGROUP_ARG="-o \$C4_OUTGROUPS"
+    fi
+
     iqtree -s ${trimmed_fasta} \\
         -pre tree \\
         -m MFP \\
         -bb 1000 \\
         -alrt 1000 \\
-        -o C4 \\
+        \$OUTGROUP_ARG \\
         -T AUTO \\
         -nt AUTO
 
