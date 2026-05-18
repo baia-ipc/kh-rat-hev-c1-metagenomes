@@ -34,7 +34,7 @@ custom_data:
     description: "Offline preview of the inferred phylogeny"
     data: |
       <figure>
-        <img src="phylogenetic_tree.svg" alt="Phylogenetic tree" style="max-width: 100%; height: auto;">
+        <img src=".inputs/phylogenetic_tree.svg" alt="Phylogenetic tree" style="max-width: 100%; height: auto;">
         <figcaption>Circular topology rendered from the IQ-TREE Newick output. The SVG is embedded in this report for offline viewing.</figcaption>
       </figure>
   filtering_table:
