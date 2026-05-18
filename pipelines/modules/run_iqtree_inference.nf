@@ -34,6 +34,7 @@ process RUN_IQTREE_INFERENCE {
         -m MFP \\
         -bb 1000 \\
         -alrt 1000 \\
+        -o C4 \\
         -T AUTO \\
         -nt AUTO
 
