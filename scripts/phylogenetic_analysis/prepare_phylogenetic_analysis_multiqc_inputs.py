@@ -728,8 +728,8 @@ def write_tree_summary_table(
     sample_ids = load_sample_ids_from_tsv(filtering_tsv)
     sample_count = len(sample_ids)
 
-    # HEV reference counts by genotype
-    ref_c1 = 37
+    # HEV reference counts by genotype (from metadata: tree_ref_accessions.tsv)
+    ref_c1 = 36
     ref_c2 = 4
     ref_c3 = 3
     ref_c4 = 2  # C4 is outgroup
