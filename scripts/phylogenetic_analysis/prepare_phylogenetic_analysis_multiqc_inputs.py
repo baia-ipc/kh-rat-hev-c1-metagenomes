@@ -780,6 +780,9 @@ def count_references_by_genotype(metadata_path: str) -> dict:
     genotype_counts = {}
 
     print(f"DEBUG: count_references_by_genotype called with: {metadata_path}", file=sys.stderr)
+    print(f"DEBUG: CWD: {pathlib.Path.cwd()}", file=sys.stderr)
+    print(f"DEBUG: Files in CWD: {list(pathlib.Path.cwd().glob('*'))}", file=sys.stderr)
+    print(f"DEBUG: Files in parent: {list(pathlib.Path.cwd().parent.glob('*'))}", file=sys.stderr)
     logger.info(f"count_references_by_genotype called with: {metadata_path}")
 
     # Try multiple possible paths
@@ -793,25 +796,27 @@ def count_references_by_genotype(metadata_path: str) -> dict:
     if not pathlib.Path(metadata_path).exists():
         # Try searching for tree_ref_accessions.tsv in parent directories
         search_name = "tree_ref_accessions.tsv"
-        for parent in [pathlib.Path.cwd()] + list(pathlib.Path.cwd().parents):
+        for parent in [pathlib.Path.cwd()] + list(pathlib.Path.cwd().parents)[:5]:
             candidate = parent / search_name
             if candidate.exists():
                 possible_paths.append(str(candidate))
                 logger.info(f"Found candidate at: {candidate}")
+                print(f"DEBUG: Found candidate at: {candidate}", file=sys.stderr)
 
     try:
         metadata_file = None
         for path in possible_paths:
+            print(f"DEBUG: Trying path: {path}", file=sys.stderr)
             logger.info(f"Trying path: {path}")
             if pathlib.Path(path).exists():
                 metadata_file = path
+                print(f"DEBUG: Found metadata file at: {metadata_file}", file=sys.stderr)
                 logger.info(f"Found metadata file at: {metadata_file}")
                 break
 
         if not metadata_file:
+            print(f"DEBUG: Metadata file not found. Tried: {possible_paths}", file=sys.stderr)
             logger.warning(f"Metadata file not found. Tried: {possible_paths}")
-            logger.warning(f"Current directory: {pathlib.Path.cwd()}")
-            logger.warning(f"Files in current directory: {list(pathlib.Path.cwd().glob('*'))}")
             return genotype_counts
 
         with open(metadata_file) as f:
@@ -820,8 +825,10 @@ def count_references_by_genotype(metadata_path: str) -> dict:
                 genotype = row.get("genotype", "").strip()
                 if genotype:
                     genotype_counts[genotype] = genotype_counts.get(genotype, 0) + 1
+        print(f"DEBUG: Successfully counted references: {genotype_counts}", file=sys.stderr)
         logger.info(f"Successfully counted references from {metadata_file}: {genotype_counts}")
     except Exception as e:
+        print(f"DEBUG: Exception: {e}", file=sys.stderr)
         logger.warning(f"Could not read metadata file {metadata_path}: {e}", exc_info=True)
     return genotype_counts
 
