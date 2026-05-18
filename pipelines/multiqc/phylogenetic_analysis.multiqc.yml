@@ -23,10 +23,6 @@ custom_data:
     plot_type: "html"
     section_name: "Pipeline diagram"
     description: "Workflow diagram showing phylogenetic analysis steps"
-    data: |
-      <figure>
-        <!-- Pipeline diagram will be inserted here -->
-      </figure>
   output_locations:
     plot_type: "html"
     section_name: "Output locations"
