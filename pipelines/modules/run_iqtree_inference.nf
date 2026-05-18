@@ -35,14 +35,23 @@ process RUN_IQTREE_INFERENCE {
 import pathlib
 import csv
 
+# Use the staged metadata file from Nextflow
 metadata_path = pathlib.Path('${tree_ref_metadata}')
+if not metadata_path.exists():
+    # Fallback if the file wasn't staged with expected name
+    import glob
+    metadata_files = glob.glob('*accessions*.tsv') + glob.glob('*metadata*.tsv')
+    if metadata_files:
+        metadata_path = pathlib.Path(metadata_files[0])
+
 c4_seqs = []
 
-with metadata_path.open('r') as f:
-    reader = csv.DictReader(f, delimiter='\\t')
-    for row in reader:
-        if row.get('genotype') == 'HEV-C4':
-            c4_seqs.append(row.get('reference_accession'))
+if metadata_path.exists():
+    with metadata_path.open('r') as f:
+        reader = csv.DictReader(f, delimiter='\\t')
+        for row in reader:
+            if row.get('genotype') == 'HEV-C4':
+                c4_seqs.append(row.get('reference_accession'))
 
 # Write C4 sequence IDs
 pathlib.Path('c4_outgroups.txt').write_text(','.join(c4_seqs))

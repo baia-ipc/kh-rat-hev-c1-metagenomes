@@ -69,7 +69,7 @@ workflow PHYLOGENETIC_ANALYSIS {
     trimmed = RUN_TRIMAL_TRIMMING(alignment.aligned_fasta)
 
     // 5. Build tree
-    treeRefMetadata = file(codeRelativePath(params.phylogenetic_analysis_tree_ref_metadata.toString()))
+    treeRefMetadata = file(params.phylogenetic_analysis_tree_ref_metadata.toString())
     tree = RUN_IQTREE_INFERENCE(trimmed.trimmed_fasta, treeRefMetadata)
 
     // 6. Generate tree visualizations and statistics
