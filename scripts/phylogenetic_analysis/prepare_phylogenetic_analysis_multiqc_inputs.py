@@ -778,6 +778,7 @@ def count_references_by_genotype(metadata_path: str) -> dict:
     possible_paths = [
         metadata_path,
         pathlib.Path(metadata_path).name,  # Just filename if full path was given
+        str(pathlib.Path.cwd() / pathlib.Path(metadata_path).name),  # In current directory
     ]
 
     try:
@@ -785,10 +786,13 @@ def count_references_by_genotype(metadata_path: str) -> dict:
         for path in possible_paths:
             if pathlib.Path(path).exists():
                 metadata_file = path
+                logger.info(f"Found metadata file at: {metadata_file}")
                 break
 
         if not metadata_file:
-            logger.warning(f"Metadata file not found at any of: {possible_paths}")
+            logger.warning(f"Metadata file not found. Tried: {possible_paths}")
+            logger.warning(f"Current directory: {pathlib.Path.cwd()}")
+            logger.warning(f"Files in current directory: {list(pathlib.Path.cwd().glob('*'))}")
             return genotype_counts
 
         with open(metadata_file) as f:
@@ -797,6 +801,7 @@ def count_references_by_genotype(metadata_path: str) -> dict:
                 genotype = row.get("genotype", "").strip()
                 if genotype:
                     genotype_counts[genotype] = genotype_counts.get(genotype, 0) + 1
+        logger.info(f"Successfully counted references: {genotype_counts}")
     except Exception as e:
         logger.warning(f"Could not read metadata file {metadata_path}: {e}")
     return genotype_counts
