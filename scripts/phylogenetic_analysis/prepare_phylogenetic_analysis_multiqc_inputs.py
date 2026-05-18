@@ -773,8 +773,25 @@ def load_sample_ids_from_tsv(tsv_path: str) -> set:
 def count_references_by_genotype(metadata_path: str) -> dict:
     """Count reference sequences by genotype from metadata file."""
     genotype_counts = {}
+
+    # Try multiple possible paths
+    possible_paths = [
+        metadata_path,
+        pathlib.Path(metadata_path).name,  # Just filename if full path was given
+    ]
+
     try:
-        with open(metadata_path) as f:
+        metadata_file = None
+        for path in possible_paths:
+            if pathlib.Path(path).exists():
+                metadata_file = path
+                break
+
+        if not metadata_file:
+            logger.warning(f"Metadata file not found at any of: {possible_paths}")
+            return genotype_counts
+
+        with open(metadata_file) as f:
             reader = csv.DictReader(f, delimiter="\t")
             for row in reader:
                 genotype = row.get("genotype", "").strip()
