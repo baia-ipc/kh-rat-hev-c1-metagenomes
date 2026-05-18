@@ -1,4 +1,4 @@
-title: "Phylogenetic Analysis - Report"
+title: "Phylogenetic Tree - Report"
 
 custom_data:
   methods_summary:
@@ -19,6 +19,14 @@ custom_data:
         <li>Capella-Gutiérrez et al., 2009. trimAl: a tool for automated alignment trimming. <em>Bioinformatics</em>. DOI: 10.1093/bioinformatics/btp348.</li>
         <li>Minh et al., 2020. IQ-TREE 2: New models and efficient methods for phylogenetic inference. <em>Molecular Biology and Evolution</em>. DOI: 10.1093/molbev/msaa015.</li>
       </ul>
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing phylogenetic analysis steps"
+    data: |
+      <figure>
+        <!-- Pipeline diagram will be inserted here -->
+      </figure>
   output_locations:
     plot_type: "html"
     section_name: "Output locations"
@@ -76,6 +84,8 @@ custom_data:
 sp:
   methods_summary:
     fn: "phylogenetic_analysis.methods_summary.html"
+  pipeline_diagram:
+    fn: "phylogenetic_analysis.pipeline_diagram.html"
   output_locations:
     fn: "phylogenetic_analysis.output_locations.html"
   tree_preview:
