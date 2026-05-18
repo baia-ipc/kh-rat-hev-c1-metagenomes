@@ -99,6 +99,7 @@ def generate_pipeline_diagram_svg(
     metadata_tsv: str
 ) -> str:
     """Generate pipeline diagram SVG with actual sequence counts."""
+    print(f"DEBUG: generate_pipeline_diagram_svg called with metadata_tsv: {metadata_tsv}", file=sys.stderr)
     logger.info(f"generate_pipeline_diagram_svg called with metadata_tsv: {metadata_tsv}")
 
     # Count passing samples
@@ -778,6 +779,7 @@ def count_references_by_genotype(metadata_path: str) -> dict:
     """Count reference sequences by genotype from metadata file."""
     genotype_counts = {}
 
+    print(f"DEBUG: count_references_by_genotype called with: {metadata_path}", file=sys.stderr)
     logger.info(f"count_references_by_genotype called with: {metadata_path}")
 
     # Try multiple possible paths
@@ -972,6 +974,7 @@ def main(
     tree_summary_table: str = None,
 ) -> int:
     """Generate all MultiQC input files."""
+    print(f"DEBUG: main() called with tree_ref_metadata={tree_ref_metadata}", file=sys.stderr)
     write_methods_html(methods_md, methods_html)
     write_pipeline_diagram_html(filtering_tsv, tree_ref_metadata, diagram_html)
     if locations_tsv:
