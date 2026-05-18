@@ -94,23 +94,37 @@ def write_methods_html(methods_md: str, methods_html: str) -> None:
 
 
 def write_pipeline_diagram_html(diagram_svg: str, diagram_html: str) -> None:
-    svg_markup = read_svg_markup(diagram_svg)
-    html = "\n".join(
-        [
-            "<!--",
-            "id: pipeline_diagram",
-            'section_name: "Pipeline diagram"',
-            (
-                'description: "Workflow diagram showing phylogenetic analysis stages: '
-                'filtering, alignment, trimming, and tree inference"'
-            ),
-            "-->",
-            '<div style="max-width: 1200px; margin: 0 auto;">',
-            svg_markup,
-            "</div>",
-            "",
-        ]
-    )
+    """Generate HTML wrapper for pipeline diagram SVG."""
+    svg_path = pathlib.Path(diagram_svg)
+    if not svg_path.exists():
+        logger.warning(f"Diagram SVG file not found: {diagram_svg}")
+        # Create a minimal placeholder if file doesn't exist
+        html = """<!--
+id: pipeline_diagram
+section_name: "Pipeline diagram"
+description: "Workflow diagram showing phylogenetic analysis stages: filtering, alignment, trimming, and tree inference"
+-->
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px; text-align: center; color: #999;">
+  <p>Pipeline diagram SVG file not found at: {}</p>
+</div>""".format(diagram_svg)
+    else:
+        svg_markup = read_svg_markup(diagram_svg)
+        html = "\n".join(
+            [
+                "<!--",
+                "id: pipeline_diagram",
+                'section_name: "Pipeline diagram"',
+                (
+                    'description: "Workflow diagram showing phylogenetic analysis stages: '
+                    'filtering, alignment, trimming, and tree inference"'
+                ),
+                "-->",
+                '<div style="max-width: 1200px; margin: 0 auto;">',
+                svg_markup,
+                "</div>",
+                "",
+            ]
+        )
     pathlib.Path(diagram_html).write_text(html, encoding="utf-8")
 
 
