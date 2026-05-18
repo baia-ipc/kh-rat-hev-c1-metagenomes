@@ -611,6 +611,18 @@ def load_sample_ids_from_tsv(tsv_path: str) -> set:
     return samples
 
 
+def count_tree_tips(treefile_path: str) -> int:
+    """Count number of terminal nodes (tips) in phylogenetic tree."""
+    if not treefile_path or not pathlib.Path(treefile_path).exists():
+        return 0
+    try:
+        from Bio import Phylo
+        tree = Phylo.read(treefile_path, "newick")
+        return len(tree.get_terminals())
+    except Exception:
+        return 0
+
+
 def write_tree_summary_table(
     iqtree_path: str,
     filtering_tsv: str,
@@ -620,46 +632,73 @@ def write_tree_summary_table(
     output_path: str
 ) -> None:
     """Generate tree summary table matching HPV format for HEV genotypes."""
-    metrics = extract_tree_metrics(iqtree_path)
-    sample_ids = load_sample_ids_from_tsv(filtering_tsv)
+    # Get alignment statistics by reading complete sequences (handles wrapped lines)
+    aligned_seqs = []
+    try:
+        with open(aligned_fasta) as f:
+            current_seq = []
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith(">"):
+                    if current_seq:
+                        aligned_seqs.append("".join(current_seq))
+                    current_seq = []
+                else:
+                    current_seq.append(line)
+            if current_seq:
+                aligned_seqs.append("".join(current_seq))
+    except Exception:
+        pass
+
+    trimmed_seqs = []
+    try:
+        with open(trimmed_fasta) as f:
+            current_seq = []
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith(">"):
+                    if current_seq:
+                        trimmed_seqs.append("".join(current_seq))
+                    current_seq = []
+                else:
+                    current_seq.append(line)
+            if current_seq:
+                trimmed_seqs.append("".join(current_seq))
+    except Exception:
+        pass
+
+    # Get alignment lengths (width)
+    aligned_len = len(aligned_seqs[0]) if aligned_seqs else 0
+    trimmed_len = len(trimmed_seqs[0]) if trimmed_seqs else 0
+
+    # Calculate alignment statistics
     aligned_stats = analyze_fasta_alignment(aligned_fasta)
     trimmed_stats = analyze_fasta_alignment(trimmed_fasta)
+
+    # Get sequence counts
+    sample_ids = load_sample_ids_from_tsv(filtering_tsv)
+    sample_count = len(sample_ids)
 
     # HEV reference counts by genotype
     ref_c1 = 37
     ref_c2 = 4
     ref_c3 = 3
-    ref_c4 = 2
+    ref_c4 = 2  # C4 is outgroup
     total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
-
-    sample_count = len(sample_ids)
     total_seqs = sample_count + total_refs
-
-    # Extract alignment lengths directly from FASTA files (not from metrics)
-    aligned_len = 0
-    try:
-        with open(aligned_fasta) as f:
-            for line in f:
-                if not line.startswith(">"):
-                    aligned_len = len(line.strip())
-                    break
-    except Exception:
-        pass
-
-    trimmed_len = 0
-    try:
-        with open(trimmed_fasta) as f:
-            for line in f:
-                if not line.startswith(">"):
-                    trimmed_len = len(line.strip())
-                    break
-    except Exception:
-        pass
 
     # Calculate trimmed retained percentage
     retained_pct = ""
-    if aligned_len and trimmed_len:
+    if aligned_len > 0:
         retained_pct = f"{(trimmed_len / aligned_len * 100):.1f}"
+
+    # Extract IQ-TREE metrics
+    metrics = extract_tree_metrics(iqtree_path)
+    tree_tips = count_tree_tips(treefile_path) if treefile_path else ""
 
     rows = [
         ["Metric", "Value"],
@@ -667,17 +706,17 @@ def write_tree_summary_table(
         ["Reference sequences (C1)", str(ref_c1)],
         ["Reference sequences (C2)", str(ref_c2)],
         ["Reference sequences (C3)", str(ref_c3)],
-        ["Reference sequences (C4 - Outlier)", str(ref_c4)],
+        ["Reference sequences (C4 - Outgroup)", str(ref_c4)],
         ["Total sequences", str(total_seqs)],
         ["Aligned length (bp)", str(aligned_len)],
         ["Trimmed length (bp)", str(trimmed_len)],
         ["Trimmed retained (%)", retained_pct],
-        ["Aligned gap fraction", f"{aligned_stats['gap_fraction']:.1f}"],
-        ["Trimmed gap fraction", f"{trimmed_stats['gap_fraction']:.1f}"],
+        ["Aligned gap fraction", f"{aligned_stats['gap_fraction']:.2f}"],
+        ["Trimmed gap fraction", f"{trimmed_stats['gap_fraction']:.2f}"],
         ["Trimmed variable sites", str(trimmed_stats['variable_sites'])],
         ["Trimmed parsimony-informative sites", str(trimmed_stats['parsimony_informative'])],
         ["Trimmed constant sites", str(trimmed_stats['constant_sites'])],
-        ["Tree tips", metrics.get("num_sequences", "N/A")],
+        ["Tree tips", str(tree_tips)],
         ["IQ-TREE best-fit model", metrics.get("best_model", "N/A")],
         ["IQ-TREE log-likelihood", metrics.get("log_likelihood", "N/A")],
         ["IQ-TREE tree length", metrics.get("tree_length", "N/A")],
