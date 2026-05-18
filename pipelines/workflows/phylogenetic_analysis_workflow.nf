@@ -91,6 +91,7 @@ workflow PHYLOGENETIC_ANALYSIS {
         tree.model_info,
         tree.tree_nexus,
         tree.tree_newick,
+        treeRefMetadata,
         treeViz.tree_svg,
         treeViz.tree_png
     )

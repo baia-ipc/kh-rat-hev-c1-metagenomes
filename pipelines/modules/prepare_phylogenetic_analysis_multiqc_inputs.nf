@@ -25,6 +25,7 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
     path(tree_iqtree)
     path(tree_splits_nex)
     path(tree_treefile)
+    path(tree_ref_metadata)
     path(tree_svg)
     path(tree_png)
 
@@ -52,6 +53,7 @@ process PREPARE_PHYLOGENETIC_ANALYSIS_MULTIQC_INPUTS {
       ${tree_iqtree.inspect()} \
       ${tree_splits_nex.inspect()} \
       ${tree_treefile.inspect()} \
+      ${tree_ref_metadata.inspect()} \
       --methods-html "phylogenetic_analysis.methods_summary.html" \
       --diagram-html "phylogenetic_analysis.pipeline_diagram.html" \
       --software-versions-tsv "phylogenetic_analysis.software_versions.multiqc.tsv" \
