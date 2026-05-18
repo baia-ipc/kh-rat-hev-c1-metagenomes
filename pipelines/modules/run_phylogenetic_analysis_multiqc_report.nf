@@ -35,5 +35,21 @@ process RUN_PHYLOGENETIC_ANALYSIS_MULTIQC_REPORT {
       --config "${multiqc_config}" \\
       --outdir . \\
       .
+
+    python3 - "${report_name}" "phylogenetic_tree.svg" <<'PY'
+    import base64
+    from pathlib import Path
+    import sys
+
+    report_path = Path(sys.argv[1])
+    svg_path = Path(sys.argv[2])
+
+    if report_path.exists() and svg_path.exists():
+        html = report_path.read_text(encoding="utf-8")
+        svg_b64 = base64.b64encode(svg_path.read_bytes()).decode("ascii")
+        html = html.replace('src="phylogenetic_tree.svg"',
+                           f'src="data:image/svg+xml;base64,{svg_b64}"', 1)
+        report_path.write_text(html, encoding="utf-8")
+    PY
     """
 }
