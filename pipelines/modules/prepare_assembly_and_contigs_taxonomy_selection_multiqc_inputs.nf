@@ -32,8 +32,10 @@ process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
     path("assembly_and_contigs_taxonomy_selection.pipeline_diagram.html"), emit: diagram_html
     path("assembly_and_contigs_taxonomy_selection.output_locations.multiqc.tsv"), emit: locations_tsv
     path("assembly_and_contigs_taxonomy_selection.contig_taxonomy.multiqc.tsv"), emit: taxonomy_summary_tsv
+    path("assembly_and_contigs_taxonomy_selection.megahit_contig_taxonomy.multiqc.tsv"), emit: megahit_taxonomy_summary_tsv
     path("assembly_and_contigs_taxonomy_selection.metaspades_contig_taxonomy.multiqc.tsv"), emit: metaspades_taxonomy_summary_tsv
     path("assembly_and_contigs_taxonomy_selection.contig_selection.multiqc.tsv"), emit: contig_summary_tsv
+    path("assembly_and_contigs_taxonomy_selection.megahit_contig_selection.multiqc.tsv"), emit: megahit_contig_summary_tsv
     path("assembly_and_contigs_taxonomy_selection.metaspades_contig_selection.multiqc.tsv"), emit: metaspades_contig_summary_tsv
     path("assembly_and_contigs_taxonomy_selection.assembly_comparison.multiqc.tsv"), emit: assembly_comparison_tsv
     path("assembly_and_contigs_taxonomy_selection.metaspades_assembly_comparison.multiqc.tsv"), emit: metaspades_assembly_comparison_tsv
@@ -107,8 +109,10 @@ process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
       --diagram-html "assembly_and_contigs_taxonomy_selection.pipeline_diagram.html" \
       --locations-tsv "assembly_and_contigs_taxonomy_selection.output_locations.multiqc.tsv" \
       --taxonomy-summary-tsv "assembly_and_contigs_taxonomy_selection.contig_taxonomy.multiqc.tsv" \
+      --megahit-taxonomy-summary-tsv "assembly_and_contigs_taxonomy_selection.megahit_contig_taxonomy.multiqc.tsv" \
       --metaspades-taxonomy-summary-tsv "assembly_and_contigs_taxonomy_selection.metaspades_contig_taxonomy.multiqc.tsv" \
       --contig-summary-tsv "assembly_and_contigs_taxonomy_selection.contig_selection.multiqc.tsv" \
+      --megahit-contig-summary-tsv "assembly_and_contigs_taxonomy_selection.megahit_contig_selection.multiqc.tsv" \
       --metaspades-contig-summary-tsv "assembly_and_contigs_taxonomy_selection.metaspades_contig_selection.multiqc.tsv" \
       --assembly-comparison-tsv "assembly_and_contigs_taxonomy_selection.assembly_comparison.multiqc.tsv" \
       --metaspades-assembly-comparison-tsv "assembly_and_contigs_taxonomy_selection.metaspades_assembly_comparison.multiqc.tsv" \
