@@ -23,7 +23,8 @@ process FILTER_CONSENSUS_SEQUENCES {
     path('consensus_selection.tsv'), emit: selection_tsv
 
     script:
-    def runRoot = new File(launchDir.toString()).getParent() + "/runs/" + workflow.runName
+    def publishDir = new File("${launchDir}/${params.phylogenetic_analysis_filtering_dir}").getAbsolutePath()
+    def runRoot = publishDir.replaceAll("/outs/.*", "")
     """
     python3 ${projectDir}/../scripts/phylogenetic_analysis/filter_consensus_sequences.py \\
       ${selected_candidates_tsv.inspect()} \\
