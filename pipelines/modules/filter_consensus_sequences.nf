@@ -23,10 +23,11 @@ process FILTER_CONSENSUS_SEQUENCES {
     path('consensus_selection.tsv'), emit: selection_tsv
 
     script:
+    def runRoot = new File(launchDir.toString()).getParent() + "/runs/" + workflow.runName
     """
     python3 ${projectDir}/../scripts/phylogenetic_analysis/filter_consensus_sequences.py \\
       ${selected_candidates_tsv.inspect()} \\
-      ${launchDir.inspect()} \\
+      ${runRoot.inspect()} \\
       --output-fasta filtered_consensus.fasta \\
       --selection-summary consensus_selection.tsv \\
       --min-depth ${params.phylogenetic_analysis_min_depth} \\
