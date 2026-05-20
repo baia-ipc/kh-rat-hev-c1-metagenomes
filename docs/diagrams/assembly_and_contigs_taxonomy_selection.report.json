@@ -29,18 +29,6 @@
       }
     },
     {
-      "station_id": "megahit_node",
-      "position": "above",
-      "shift": 0,
-      "score": 0.0,
-      "rect": {
-        "x0": 540.0,
-        "y0": 36.0,
-        "x1": 672.02,
-        "y1": 84.0
-      }
-    },
-    {
       "station_id": "metaspades_node",
       "position": "above",
       "shift": 0,
@@ -48,7 +36,7 @@
       "rect": {
         "x0": 546.0,
         "y0": 296.0,
-        "x1": 678.02,
+        "x1": 664.24,
         "y1": 344.0
       }
     },

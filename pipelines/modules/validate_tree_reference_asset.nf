@@ -21,13 +21,13 @@ process VALIDATE_TREE_REFERENCE_ASSET {
     tuple val(meta), path(download_meta_json)
 
     output:
-    path("${meta.reference_id}__${meta.accession}.validation.json")
+    path("${meta.accession}.validation.json")
 
     script:
     """
     python3 ${projectDir}/../scripts/refdata_preparation/validate_tree_reference.py \\
       ${download_meta_json.inspect()} \\
       ${launchDir.inspect()} \\
-      --record-json ${"${meta.reference_id}__${meta.accession}.validation.json".inspect()}
+      --record-json ${"${meta.accession}.validation.json".inspect()}
     """
 }

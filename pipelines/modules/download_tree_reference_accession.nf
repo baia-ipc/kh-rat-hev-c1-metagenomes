@@ -30,6 +30,7 @@ process DOWNLOAD_TREE_REFERENCE_ACCESSION {
       ${meta.accession.inspect()} \\
       ${"${launchDir}/${params.tree_refdata_dir}".inspect()} \\
       ${params.tree_refdata_dir.inspect()} \\
+      --reference-id ${meta.reference_id.inspect()} \\
       --meta-json ${"${meta.accession}.download.json".inspect()} \\
       ${forceFlag}
     """

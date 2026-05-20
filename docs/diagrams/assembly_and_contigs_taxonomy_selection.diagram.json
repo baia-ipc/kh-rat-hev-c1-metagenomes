@@ -1,6 +1,6 @@
 {
   "title": "Assembly and contigs taxonomy selection workflow",
-  "desc": "Metro-style diagram showing host-depleted inputs, full-read dual assembly, contig-level HEV selection, draft construction, remap and consensus, and MultiQC reporting.",
+  "desc": "Metro-style diagram showing host-depleted inputs, full-read metaSPAdes assembly, contig-level HEV selection, draft construction, remap and consensus, and MultiQC reporting.",
   "canvas": {
     "width": 2060,
     "height": 420,
@@ -23,29 +23,6 @@
         ],
         [
           1670,
-          260
-        ]
-      ]
-    },
-    {
-      "id": "megahit",
-      "class": "track-side",
-      "stroke_width": 18,
-      "points": [
-        [
-          460,
-          260
-        ],
-        [
-          460,
-          120
-        ],
-        [
-          780,
-          120
-        ],
-        [
-          780,
           260
         ]
       ]
@@ -132,21 +109,6 @@
       ]
     },
     {
-      "id": "megahit_node",
-      "class": "station",
-      "cx": 620,
-      "cy": 120,
-      "radius": 18,
-      "label": "MEGAHIT",
-      "subtitles": [
-        "assembly candidate"
-      ],
-      "preferred_position": "above",
-      "anchor_x": 540,
-      "align": "start",
-      "priority": 30
-    },
-    {
       "id": "metaspades_node",
       "class": "station",
       "cx": 660,
@@ -154,7 +116,7 @@
       "radius": 18,
       "label": "metaSPAdes",
       "subtitles": [
-        "assembly candidate"
+        "active assembler"
       ],
       "preferred_position": "below",
       "anchor_x": 546,

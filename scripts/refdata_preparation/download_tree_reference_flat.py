@@ -12,12 +12,13 @@ Arguments:
     <relative_root>   Repository-relative refdata root.
 
 Options:
-    -o --meta-json PATH  Write download metadata JSON to PATH.
-    -f --force           Redownload even if the target file exists.
-    -v --verbose         Enable verbose logging.
-    -q --quiet           Suppress log output.
-    -V --version         Show the script version and exit.
-    -h --help            Show this help message and exit.
+    -r --reference-id ID  Compound reference ID (e.g., accession/country/host/year/genotype).
+    -o --meta-json PATH   Write download metadata JSON to PATH.
+    -f --force            Redownload even if the target file exists.
+    -v --verbose          Enable verbose logging.
+    -q --quiet            Suppress log output.
+    -V --version          Show the script version and exit.
+    -h --help             Show this help message and exit.
 """
 
 from __future__ import annotations
@@ -96,7 +97,15 @@ def main() -> None:
     meta_json = require_option(args["--meta-json"], "--meta-json")
     force = args["--force"]
 
+    # Parse --reference-id from sys.argv if present
+    reference_id = accession
+    for i, arg in enumerate(sys.argv):
+        if arg == "--reference-id" and i + 1 < len(sys.argv):
+            reference_id = sys.argv[i + 1]
+            break
+
     logger.info(f"Downloading nucleotide accession `{accession}`")
+    logger.info(f"Using reference_id: `{reference_id}`")
 
     url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nucleotide&id={accession}&rettype=fasta&retmode=text"
     output_path = output_root / f"{accession}.fasta"
@@ -108,7 +117,7 @@ def main() -> None:
 
     local_relative_path = f"{relative_root}/{accession}.fasta"
     metadata = {
-        "reference_id": accession,
+        "reference_id": reference_id,
         "organism": "",
         "accession": accession,
         "accession_kind": "nucleotide",

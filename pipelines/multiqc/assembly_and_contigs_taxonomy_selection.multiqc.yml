@@ -23,13 +23,6 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Artifact"
-  megahit_contig_taxonomy_table:
-    file_format: "tsv"
-    section_name: "megahit Broad contig taxonomy"
-    description: "Broad contig taxonomy for megahit assemblies"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Sample"
   metaspades_contig_taxonomy_table:
     file_format: "tsv"
     section_name: "metaSPAdes Broad contig taxonomy"
@@ -37,24 +30,10 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Sample"
-  megahit_contig_selection_table:
-    file_format: "tsv"
-    section_name: "megahit Contig taxonomy-selection summary"
-    description: "HEV-support summaries used to build megahit sample-specific drafts"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Entry ID"
   metaspades_contig_selection_table:
     file_format: "tsv"
     section_name: "metaSPAdes Contig taxonomy-selection summary"
     description: "HEV-support summaries used to build metaSPAdes sample-specific drafts"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Entry ID"
-  megahit_assembly_comparison_table:
-    file_format: "tsv"
-    section_name: "megahit Assembler comparison"
-    description: "Assembly-first candidate summaries for megahit assemblies"
     plot_type: "table"
     pconfig:
       col1_header: "Entry ID"
@@ -65,13 +44,6 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Entry ID"
-  megahit_results_table:
-    file_format: "tsv"
-    section_name: "megahit Final Results"
-    description: "Final assembly-first recovery results for megahit assemblies"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Sample"
   metaspades_results_table:
     file_format: "tsv"
     section_name: "metaSPAdes Final Results"
@@ -79,13 +51,6 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Sample"
-  megahit_coverage_summary_table:
-    file_format: "tsv"
-    section_name: "megahit Coverage and depth summary"
-    description: "Coverage and depth summary for megahit assemblies"
-    plot_type: "table"
-    pconfig:
-      col1_header: "Entry ID"
   metaspades_coverage_summary_table:
     file_format: "tsv"
     section_name: "metaSPAdes Coverage and depth summary"
@@ -103,23 +68,13 @@ sp:
     fn: "assembly_and_contigs_taxonomy_selection.software_versions.multiqc.tsv"
   output_locations_table:
     fn: "assembly_and_contigs_taxonomy_selection.output_locations.multiqc.tsv"
-  megahit_contig_taxonomy_table:
-    fn: "assembly_and_contigs_taxonomy_selection.megahit_contig_taxonomy.multiqc.tsv"
   metaspades_contig_taxonomy_table:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_contig_taxonomy.multiqc.tsv"
-  megahit_contig_selection_table:
-    fn: "assembly_and_contigs_taxonomy_selection.megahit_contig_selection.multiqc.tsv"
   metaspades_contig_selection_table:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_contig_selection.multiqc.tsv"
-  megahit_assembly_comparison_table:
-    fn: "assembly_and_contigs_taxonomy_selection.megahit_assembly_comparison.multiqc.tsv"
   metaspades_assembly_comparison_table:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_assembly_comparison.multiqc.tsv"
-  megahit_results_table:
-    fn: "assembly_and_contigs_taxonomy_selection.megahit_results.multiqc.tsv"
   metaspades_results_table:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_results.multiqc.tsv"
-  megahit_coverage_summary_table:
-    fn: "assembly_and_contigs_taxonomy_selection.megahit_coverage_summary.multiqc.tsv"
   metaspades_coverage_summary_table:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_coverage_summary.multiqc.tsv"

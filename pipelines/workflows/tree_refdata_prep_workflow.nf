@@ -28,18 +28,53 @@ def runtimeRelativePath(relativePath) {
     new File(launchDir.toString(), relativePath.toString()).canonicalPath
 }
 
+def formatHostSpecies(String hostSpecies) {
+    def trimmed = hostSpecies?.trim()
+    if (trimmed?.toLowerCase() == 'human') {
+        return 'human'
+    }
+    def lower = trimmed?.toLowerCase()
+    if (lower?.contains('homo sapiens') || lower?.contains('homo.sapiens') || lower?.contains('human')) {
+        return 'human'
+    }
+    if (trimmed && trimmed.contains(' ')) {
+        def parts = trimmed.split(' ')
+        def genus = parts[0]
+        def species = parts[1]
+        return "${genus[0]}.${species}"
+    }
+    return trimmed
+}
+
+def removeAccessionVersion(String accession) {
+    accession?.trim()?.split('\\.')?.first()
+}
+
+def buildCompoundId(String accession, String country, String hostSpecies, String year, String genotype) {
+    def cleanAccession = removeAccessionVersion(accession)
+    def formattedHost = formatHostSpecies(hostSpecies)
+    "${cleanAccession}/${country?.trim()}/${formattedHost}/${year?.trim()}/${genotype?.trim()}"
+}
+
 def treeRefAccessionsChannel() {
     Channel
         .fromPath(runtimeRelativePath(params.tree_ref_accessions.toString()), checkIfExists: true)
         .splitCsv(header: true, sep: '\t')
         .map { row ->
+            def accession = row.accession?.trim()
+            def country = row.country?.trim()
+            def hostSpecies = row.host_species?.trim()
+            def year = row.year?.trim()
+            def genotype = row.genotype?.trim()
+            def compoundId = buildCompoundId(accession, country, hostSpecies, year, genotype)
+
             [
-                reference_id : row.reference_accession?.trim(),
-                organism     : row.genotype?.trim(),
-                accession    : row.reference_accession?.trim(),
+                reference_id : compoundId,
+                organism     : genotype,
+                accession    : removeAccessionVersion(accession),
                 accession_kind: 'nucleotide',
                 intended_use : 'tree_reference',
-                notes        : row.genotype?.trim()
+                notes        : "${country} | ${formatHostSpecies(hostSpecies)} | ${year} | ${genotype}"
             ]
         }
 }

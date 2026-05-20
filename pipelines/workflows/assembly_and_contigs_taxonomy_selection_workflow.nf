@@ -4,7 +4,7 @@
  *
  * Method:
  * - validates host-depleted and trimmed input pairs
- * - assembles the full host-depleted read sets with both enabled assemblers
+ * - assembles the full host-depleted read sets with metaSPAdes
  * - identifies HEV-supported contigs with BLASTn plus host minimap2 screens,
  *   builds sample-specific drafts, remaps trimmed reads, and renders one
  *   contig-selection MultiQC report
@@ -19,7 +19,7 @@
 nextflow.enable.dsl = 2
 
 include { VALIDATE_TAXONOMY_ASSEMBLY_INPUTS } from '../modules/validate_taxonomy_assembly_inputs'
-include { RUN_MEGAHIT } from '../modules/run_megahit'
+include { RUN_METASPADES } from '../modules/run_metaspades'
 include { BUILD_MINIMAP2_INDEX as BUILD_RAT_MINIMAP2_INDEX } from '../modules/build_minimap2_index'
 include { SCREEN_ASSEMBLY_CONTIGS_WITH_MINIMAP2 } from '../modules/screen_assembly_contigs_with_minimap2'
 include { REMAP_CONSENSUS_COVERAGE } from '../modules/remap_consensus_coverage'
@@ -48,8 +48,8 @@ def mixChannels(List channels) {
 }
 
 def validateAssemblyAndContigsParams() {
-    if (!params.taxonomy_assembly_run_megahit) {
-        error('MEGAHIT assembler must be enabled for assembly and contigs taxonomy selection.')
+    if (!params.taxonomy_assembly_run_metaspades) {
+        error('metaSPAdes assembler must be enabled for assembly and contigs taxonomy selection.')
     }
 
     def classifier = params.taxonomy_assembly_classifier.toString().trim()
@@ -178,8 +178,8 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
         error("HEV panel `${params.taxonomy_assembly_hev_reference_panel}` was not found.")
     }
 
-    megahitAssembly = RUN_MEGAHIT(human_depleted_reads).assembly
-    combinedAssemblies = megahitAssembly
+    metaspadesAssembly = RUN_METASPADES(human_depleted_reads).assembly
+    combinedAssemblies = metaspadesAssembly
     ratReferenceId = params.host_depletion_rat_reference_id.toString()
     ratReferenceRow = referenceRow(ratReferenceId)
     ratPublishedIndex = resolvePublishedMinimap2Index(ratReferenceId)
@@ -267,15 +267,15 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
             multiqcInputs.diagram_html,
             multiqcInputs.locations_tsv,
             multiqcInputs.taxonomy_summary_tsv,
-            multiqcInputs.megahit_taxonomy_summary_tsv,
+            multiqcInputs.metaspades_taxonomy_summary_tsv,
             multiqcInputs.contig_summary_tsv,
-            multiqcInputs.megahit_contig_summary_tsv,
+            multiqcInputs.metaspades_contig_summary_tsv,
             multiqcInputs.assembly_comparison_tsv,
-            multiqcInputs.megahit_assembly_comparison_tsv,
+            multiqcInputs.metaspades_assembly_comparison_tsv,
             multiqcInputs.coverage_summary_tsv,
-            multiqcInputs.megahit_coverage_summary_tsv,
+            multiqcInputs.metaspades_coverage_summary_tsv,
             multiqcInputs.selection_summary_tsv,
-            multiqcInputs.megahit_results_tsv,
+            multiqcInputs.metaspades_results_tsv,
             multiqcInputs.software_versions_tsv,
         )
         .collect()
