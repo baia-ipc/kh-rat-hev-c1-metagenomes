@@ -36,6 +36,49 @@ def runtimeRelativePath(relativePath) {
     new File(launchDir.toString(), relativePath.toString()).canonicalPath
 }
 
+def readSelectedConsensiTuples(selectedCandidatesTsv) {
+    def manifestFile = selectedCandidatesTsv instanceof File ? selectedCandidatesTsv : new File(selectedCandidatesTsv.toString())
+    def lines = manifestFile.readLines().findAll { it.trim() }
+    if (lines.size() < 2) {
+        return []
+    }
+    def header = lines.first().split('\t', -1) as List
+    def statusIdx = header.indexOf('Status')
+    def sampleIdx = header.indexOf('Sample')
+    def assemblerIdx = header.indexOf('Selected assembler')
+    def consensusIdx = header.indexOf('Consensus FASTA')
+    if ([statusIdx, sampleIdx, assemblerIdx, consensusIdx].any { it < 0 }) {
+        error("`${manifestFile}` is missing one of the required columns: Sample, Selected assembler, Status, Consensus FASTA.")
+    }
+    def tuples = []
+    lines.tail().each { line ->
+        def fields = line.split('\t', -1)
+        if (fields.size() <= consensusIdx) {
+            return
+        }
+        def status = fields[statusIdx].trim()
+        def consensusRel = fields[consensusIdx].trim()
+        if (status != 'ok' || !consensusRel) {
+            return
+        }
+        def primary = file(runtimeRelativePath(consensusRel))
+        def consensusPath = primary
+        if (!consensusPath.exists() || consensusPath.size() == 0) {
+            def filename = new File(consensusRel).name
+            def fallback = file(runtimeRelativePath("results/consensus/${filename}"))
+            if (fallback.exists() && fallback.size() > 0) {
+                consensusPath = fallback
+            } else {
+                log.warn "Skipping sample `${fields[sampleIdx]}` because consensus FASTA `${primary}` (and `${fallback}`) is missing or empty."
+                return
+            }
+        }
+        tuples << [fields[sampleIdx].trim(), fields[assemblerIdx].trim(), consensusPath]
+    }
+    return tuples
+}
+
+
 def resolveSelectedCandidatesTsv() {
     if (params.containsKey('annotation_selected_candidates_tsv') && params.annotation_selected_candidates_tsv) {
         def explicit = file(runtimeRelativePath(params.annotation_selected_candidates_tsv.toString()))
@@ -87,16 +130,8 @@ workflow ANNOTATION_CORE {
     referenceProteins = EXTRACT_REFERENCE_PROTEINS(referenceGenBank.genbank)
 
     // 2. Flatten selected candidates into per-sample (sample_id, assembler, consensus_fasta)
-    consensiPerSample = selected_candidates_tsv
-        .splitCsv(header: true, sep: '\t')
-        .filter { row -> (row['Status'] ?: '').trim() == 'ok' && (row['Consensus FASTA'] ?: '').trim() != '' }
-        .map { row ->
-            def consensusPath = file(runtimeRelativePath(row['Consensus FASTA'].toString()))
-            tuple(row['Sample'].toString(), row['Selected assembler'].toString(), consensusPath)
-        }
-        .filter { sample_id, assembler, consensusPath ->
-            consensusPath.exists() && consensusPath.size() > 0
-        }
+    consensiTuples = selected_candidates_tsv.flatMap { tsv -> readSelectedConsensiTuples(tsv) }
+    consensiPerSample = consensiTuples
 
     // 3. Annotate each consensus with Prokka
     prokkaResults = RUN_PROKKA(consensiPerSample, referenceProteins.proteins_faa)
