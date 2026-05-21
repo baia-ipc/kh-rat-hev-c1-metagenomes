@@ -117,10 +117,10 @@ def generate_pipeline_diagram_svg(
     logger.info(f"About to call count_references_by_genotype with: {metadata_tsv}")
     genotype_counts = count_references_by_genotype(metadata_tsv)
     logger.info(f"count_references_by_genotype returned: {genotype_counts}")
-    ref_c1 = genotype_counts.get("HEV-C1", 0)
-    ref_c2 = genotype_counts.get("HEV-C2", 0)
-    ref_c3 = genotype_counts.get("HEV-C3", 0)
-    ref_c4 = genotype_counts.get("HEV-C4", 0)
+    ref_c1 = genotype_counts.get("hev-c1", 0)
+    ref_c2 = genotype_counts.get("hev-c2", 0)
+    ref_c3 = genotype_counts.get("hev-c3", 0)
+    ref_c4 = genotype_counts.get("hev-c4", 0)
     total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
     combined_count = sample_count + total_refs
 
