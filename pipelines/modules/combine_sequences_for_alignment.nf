@@ -24,52 +24,52 @@ process COMBINE_SEQUENCES_FOR_ALIGNMENT {
 
     script:
     """
-    # Start with consensus sequences
-    cat ${consensus_fasta} > combined_sequences.fasta
-
-    # Append all tree reference sequences with reformatted headers
     python3 - <<'PYTHON'
 import csv
 from pathlib import Path
 
-ref_dir = Path("${reference_dir}")
-metadata_file = Path("${metadata_tsv}")
+# Start with consensus sequences
+with open("combined_sequences.fasta", "w") as out:
+    with open("${consensus_fasta}") as f:
+        out.write(f.read())
 
-# Load metadata from TSV file
-metadata = {}
-if metadata_file.exists():
-    with open(metadata_file) as f:
-        reader = csv.DictReader(f, delimiter='\t')
-        for row in reader:
-            accession = row['accession']
-            country = row['country']
-            host_species = row['host_species']
-            year = row['year']
-            genotype = row['genotype']
+    # Load metadata from TSV file
+    ref_dir = Path("${reference_dir}")
+    metadata_file = Path("${metadata_tsv}")
 
-            # Abbreviate host species (e.g., Rattus rattus -> R.rattus)
-            host_abbr = '.'.join(word[0].lower() for word in host_species.split())
+    metadata = {}
+    if metadata_file.exists():
+        with open(metadata_file) as f:
+            reader = csv.DictReader(f, delimiter='\t')
+            for row in reader:
+                accession = row['accession']
+                country = row['country']
+                host_species = row['host_species']
+                year = row['year']
+                genotype = row['genotype']
 
-            # Create reference_id in format: accession/country/host_abbr/year/genotype
-            ref_id = f"{accession}/{country}/{host_abbr}/{year}/{genotype}"
-            metadata[accession] = ref_id
-else:
-    print(f"Warning: Metadata file not found at {metadata_file}", file=__import__('sys').stderr)
+                # Abbreviate host species (e.g., Rattus rattus -> R.rattus)
+                host_abbr = '.'.join(word[0].lower() for word in host_species.split())
 
-# Process each reference FASTA and reformat headers
-for ref_file in sorted(ref_dir.glob("*.fasta")):
-    with open(ref_file) as f:
-        for line in f:
-            if line.startswith(">"):
-                # Extract accession from header (before first space or .1)
-                header = line.strip()[1:]  # Remove '>'
-                accession = header.split()[0].split('.')[0]
-                # Use formatted reference_id if available, otherwise use accession
-                new_id = metadata.get(accession, accession)
-                print(f">{new_id}")
-            else:
-                print(line.rstrip())
+                # Create reference_id in format: accession/country/host_abbr/year/genotype
+                ref_id = f"{accession}/{country}/{host_abbr}/{year}/{genotype}"
+                metadata[accession] = ref_id
+    else:
+        print(f"Warning: Metadata file not found at {metadata_file}", file=__import__('sys').stderr)
+
+    # Append all tree reference sequences with reformatted headers
+    for ref_file in sorted(ref_dir.glob("*.fasta")):
+        with open(ref_file) as f:
+            for line in f:
+                if line.startswith(">"):
+                    # Extract accession from header (before first space or .1)
+                    header = line.strip()[1:]  # Remove '>'
+                    accession = header.split()[0].split('.')[0]
+                    # Use formatted reference_id if available, otherwise use accession
+                    new_id = metadata.get(accession, accession)
+                    out.write(f">{new_id}\n")
+                else:
+                    out.write(line)
 PYTHON
->> combined_sequences.fasta
     """
 }
