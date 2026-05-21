@@ -48,17 +48,16 @@ with open("combined_sequences.fasta", "w") as out:
                 year = row['year']
                 genotype = row['genotype']
 
-                # Map scientific names to common names
-                host_map = {
-                    "Homo sapiens": "Human",
-                    "Rattus rattus": "R.rattus",
-                    "Rattus norvegicus": "R.norvegicus",
-                    "Rattus exulans": "R.exulans"
-                }
-                host_name = host_map.get(host_species, host_species)
+                # Format host species: take first letter of genus and full species name
+                # e.g., Rattus rattus -> R.rattus, Homo sapiens -> H.sapiens
+                host_parts = host_species.split()
+                if len(host_parts) >= 2:
+                    host_abbr = host_parts[0][0].upper() + '.' + host_parts[1]
+                else:
+                    host_abbr = host_species
 
-                # Create reference_id in format: accession/country/host_name/year/genotype
-                ref_id = f"{accession}/{country}/{host_name}/{year}/{genotype}"
+                # Create reference_id in format: accession/country/host_abbr/year/genotype
+                ref_id = f"{accession}/{country}/{host_abbr}/{year}/{genotype}"
                 metadata[accession] = ref_id
     else:
         print(f"Warning: Metadata file not found at {metadata_file}", file=__import__('sys').stderr)
