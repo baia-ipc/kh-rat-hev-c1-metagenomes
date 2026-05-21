@@ -70,6 +70,6 @@ for ref_file in sorted(ref_dir.glob("*.fasta")):
             else:
                 print(line.rstrip())
 PYTHON
-    >> combined_sequences.fasta
+>> combined_sequences.fasta
     """
 }
