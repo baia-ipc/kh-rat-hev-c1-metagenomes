@@ -57,9 +57,11 @@ workflow PHYLOGENETIC_ANALYSIS {
 
     // 2. Combine with references
     treeRefDir = file(runtimeRelativePath(tree_refdata_dir.toString()))
+    treeRefMetadataFile = file(params.phylogenetic_analysis_tree_ref_metadata)
     combinedSequences = COMBINE_SEQUENCES_FOR_ALIGNMENT(
         filteredConsensus.consensus_fasta,
-        treeRefDir
+        treeRefDir,
+        treeRefMetadataFile
     )
 
     // 3. Align

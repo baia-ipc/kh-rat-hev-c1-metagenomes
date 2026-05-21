@@ -89,7 +89,7 @@ workflow MAIN_PIPELINE {
     log.info 'Launching the shared host-depletion workflow from the main pipeline.'
     hostDepletion = HOST_DEPLETION_CORE(inputQc.trimmed_reads, inputQc.fastp_json)
     log.info 'Launching the assembly-and-contigs-taxonomy-selection workflow from the main pipeline.'
-    assemblyTaxonomy = ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE(hostDepletion.rat_depleted_reads, inputQc.trimmed_reads)
+    assemblyTaxonomy = ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE(hostDepletion.human_depleted_reads, inputQc.trimmed_reads)
     log.info 'Launching the phylogenetic-analysis workflow from the main pipeline.'
     PHYLOGENETIC_ANALYSIS(assemblyTaxonomy.selected_candidates, params.tree_refdata_dir)
 }

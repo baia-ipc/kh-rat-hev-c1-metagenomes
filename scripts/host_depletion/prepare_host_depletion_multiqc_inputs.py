@@ -3,7 +3,7 @@
 Prepare MultiQC helper inputs for the host-depletion workflow.
 
 Usage:
-    prepare_host_depletion_multiqc_inputs.py [options] <methods_md> <diagram_svg> <reference_manifest> <runtime_root> <report_path> <bam_dir> <clean_reads_dir> <metrics_dir> <host_depletion_env_yml> <rat_reference_id>
+    prepare_host_depletion_multiqc_inputs.py [options] <methods_md> <diagram_svg> <reference_manifest> <runtime_root> <report_path> <bam_dir> <clean_reads_dir> <metrics_dir> <host_depletion_env_yml> <rat_reference_id> <human_reference_id>
 
 Arguments:
     <methods_md>              Methods paragraph file for the workflow.
@@ -16,6 +16,7 @@ Arguments:
     <metrics_dir>             Run-relative metrics directory.
     <host_depletion_env_yml>  Conda environment file used for the workflow.
     <rat_reference_id>        Reference ID used for rat removal.
+    <human_reference_id>      Reference ID used for human removal.
 
 Options:
     -m --methods-html PATH            Write the HTML methods section to PATH.
@@ -106,8 +107,8 @@ def write_locations_tsv(
     metrics_dir: str,
 ) -> None:
     rows = [
-        ["audit_bams", bam_dir, "Sorted audit BAMs and indexes for rat filtering"],
-        ["clean_reads", clean_reads_dir, "Rat-depleted paired FASTQ files"],
+        ["audit_bams", bam_dir, "Sorted audit BAMs and indexes for rat and human filtering"],
+        ["clean_reads", clean_reads_dir, "Rat- and human-depleted paired FASTQ files"],
         ["metrics", metrics_dir, "Validated manifests, stage summaries, and read-accounting tables"],
         ["multiqc_report", report_path, "Rendered MultiQC report for the host-depletion workflow"],
     ]
@@ -182,9 +183,11 @@ def write_accounting_tsv(
     accounting_tsv: str,
     fastp_jsons: list[str],
     rat_counts_jsons: list[str],
+    human_counts_jsons: list[str],
 ) -> None:
     trimmed_summary = trimmed_summary_by_sample(fastp_jsons)
     rat_counts = stage_counts_by_sample(rat_counts_jsons)
+    human_counts = stage_counts_by_sample(human_counts_jsons)
 
     sample_ids = sorted(trimmed_summary)
     with pathlib.Path(accounting_tsv).open("w", encoding="utf-8", newline="") as handle:
@@ -195,12 +198,16 @@ def write_accounting_tsv(
                 "Trimmed pairs",
                 "Removed pairs: rat",
                 "Removed pairs: rat (% of all)",
+                "Rat-depleted pairs",
+                "Removed pairs: human",
+                "Removed pairs: human (% of rat-depleted)",
                 "Final retained pairs",
                 "Final retained pairs (% of all)",
             ]
         )
         for sample_id in sample_ids:
             rat = rat_counts[sample_id]
+            human = human_counts[sample_id]
             trimmed = trimmed_summary[sample_id]["pairs"]
             writer.writerow(
                 [
@@ -209,7 +216,10 @@ def write_accounting_tsv(
                     rat["removed_pairs"],
                     f"{float(rat['removed_pct']):.2f}",
                     rat["retained_pairs"],
-                    f"{(100.0 * int(rat['retained_pairs']) / trimmed) if trimmed else 0.0:.2f}",
+                    human["removed_pairs"],
+                    f"{float(human['removed_pct']):.2f}",
+                    human["retained_pairs"],
+                    f"{(100.0 * int(human['retained_pairs']) / trimmed) if trimmed else 0.0:.2f}",
                 ]
             )
 
@@ -222,6 +232,9 @@ def write_nucleotide_accounting_tsv(
 ) -> None:
     trimmed_summary = trimmed_summary_by_sample(fastp_jsons)
     rat_retained_bases = retained_bases_by_sample(runtime_root, clean_reads_dir, "rat")
+    human_retained_bases = retained_bases_by_sample(
+        runtime_root, clean_reads_dir, "human"
+    )
 
     sample_ids = sorted(trimmed_summary)
     with pathlib.Path(nucleotide_accounting_tsv).open(
@@ -234,6 +247,9 @@ def write_nucleotide_accounting_tsv(
                 "Trimmed nucleotides",
                 "Removed nucleotides: rat",
                 "Removed nucleotides: rat (% of all)",
+                "Rat-depleted nucleotides",
+                "Removed nucleotides: human",
+                "Removed nucleotides: human (% of rat-depleted)",
                 "Final retained nucleotides",
                 "Final retained nucleotides (% of all)",
             ]
@@ -241,7 +257,9 @@ def write_nucleotide_accounting_tsv(
         for sample_id in sample_ids:
             trimmed_bases = trimmed_summary[sample_id]["bases"]
             rat_bases = rat_retained_bases[sample_id]
+            human_bases = human_retained_bases[sample_id]
             rat_removed_bases = trimmed_bases - rat_bases
+            human_removed_bases = rat_bases - human_bases
             writer.writerow(
                 [
                     sample_id,
@@ -249,7 +267,10 @@ def write_nucleotide_accounting_tsv(
                     rat_removed_bases,
                     f"{(100.0 * rat_removed_bases / trimmed_bases) if trimmed_bases else 0.0:.2f}",
                     rat_bases,
-                    f"{(100.0 * rat_bases / trimmed_bases) if trimmed_bases else 0.0:.2f}",
+                    human_removed_bases,
+                    f"{(100.0 * human_removed_bases / rat_bases) if rat_bases else 0.0:.2f}",
+                    human_bases,
+                    f"{(100.0 * human_bases / trimmed_bases) if trimmed_bases else 0.0:.2f}",
                 ]
             )
 
@@ -291,6 +312,7 @@ def write_software_versions_tsv(
     host_depletion_env_yml: str,
     reference_manifest: str,
     rat_reference_id: str,
+    human_reference_id: str,
 ) -> None:
     package_versions = parse_conda_versions(
         host_depletion_env_yml,
@@ -312,7 +334,7 @@ def write_software_versions_tsv(
     selected_rows = {
         row["reference_id"]: row
         for row in manifest_rows(reference_manifest)
-        if row["reference_id"] == rat_reference_id
+        if row["reference_id"] in {rat_reference_id, human_reference_id}
     }
 
     rows: list[list[str]] = [
@@ -340,7 +362,7 @@ def write_software_versions_tsv(
         row = selected_rows[reference_id]
         rows.append(
             [
-                "ref_seq_rat",
+                "ref_seq_human" if reference_id == human_reference_id else "ref_seq_rat",
                 "reference_sequence",
                 row["organism"],
                 row["accession"],
@@ -369,6 +391,7 @@ def prepare_host_depletion_multiqc_inputs(
     metrics_dir: str,
     host_depletion_env_yml: str,
     rat_reference_id: str,
+    human_reference_id: str,
     methods_html: str,
     diagram_html: str,
     locations_tsv: str,
@@ -378,6 +401,7 @@ def prepare_host_depletion_multiqc_inputs(
 ) -> int:
     fastp_jsons = staged_paths("*.fastp.json")
     rat_counts_jsons = staged_paths("*.rat.counts.json")
+    human_counts_jsons = staged_paths("*.human.counts.json")
 
     write_methods_html(methods_md, methods_html)
     write_pipeline_diagram_html(diagram_svg, diagram_html)
@@ -392,6 +416,7 @@ def prepare_host_depletion_multiqc_inputs(
         accounting_tsv=accounting_tsv,
         fastp_jsons=fastp_jsons,
         rat_counts_jsons=rat_counts_jsons,
+        human_counts_jsons=human_counts_jsons,
     )
     write_nucleotide_accounting_tsv(
         nucleotide_accounting_tsv=nucleotide_accounting_tsv,
@@ -404,6 +429,7 @@ def prepare_host_depletion_multiqc_inputs(
         host_depletion_env_yml=host_depletion_env_yml,
         reference_manifest=reference_manifest,
         rat_reference_id=rat_reference_id,
+        human_reference_id=human_reference_id,
     )
     logger.info(f"Wrote methods HTML to `{methods_html}`.")
     logger.info(f"Wrote pipeline diagram HTML to `{diagram_html}`.")
@@ -432,6 +458,7 @@ if __name__ == "__main__":
     metrics_dir = str(arguments["<metrics_dir>"])
     host_depletion_env_yml = str(arguments["<host_depletion_env_yml>"])
     rat_reference_id = str(arguments["<rat_reference_id>"])
+    human_reference_id = str(arguments["<human_reference_id>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
     diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
     locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
@@ -457,6 +484,7 @@ if __name__ == "__main__":
             metrics_dir=metrics_dir,
             host_depletion_env_yml=host_depletion_env_yml,
             rat_reference_id=rat_reference_id,
+            human_reference_id=human_reference_id,
             methods_html=methods_html,
             diagram_html=diagram_html,
             locations_tsv=locations_tsv,

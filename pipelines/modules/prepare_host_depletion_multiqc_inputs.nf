@@ -5,7 +5,7 @@
  * - creates a compact HTML methods section
  * - embeds the committed workflow diagram as a custom HTML section
  * - creates a table describing report and output locations
- * - creates a per-sample read-accounting table for rat removal
+ * - creates a per-sample read-accounting table across rat and human removal
  * - creates a versions table for software, databases, and reference sequences
  *
  * Usage:
@@ -25,6 +25,7 @@ process PREPARE_HOST_DEPLETION_MULTIQC_INPUTS {
     path(reference_manifest)
     path(fastp_json)
     path(rat_counts_json)
+    path(human_counts_json)
 
     output:
     path("host_depletion.methods_summary.html"), emit: methods_html
@@ -47,6 +48,7 @@ process PREPARE_HOST_DEPLETION_MULTIQC_INPUTS {
       ${params.host_depletion_metrics_dir.inspect()} \\
       ${"${projectDir}/../${params.host_depletion_env}".inspect()} \\
       ${params.host_depletion_rat_reference_id.inspect()} \\
+      ${params.host_depletion_human_reference_id.inspect()} \\
       --methods-html "host_depletion.methods_summary.html" \\
       --diagram-html "host_depletion.pipeline_diagram.html" \\
       --locations-tsv "host_depletion.output_locations.multiqc.tsv" \\

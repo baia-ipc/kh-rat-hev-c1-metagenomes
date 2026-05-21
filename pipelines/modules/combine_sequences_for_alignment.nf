@@ -17,6 +17,7 @@ process COMBINE_SEQUENCES_FOR_ALIGNMENT {
     input:
     path(consensus_fasta)
     path(reference_dir)
+    path(metadata_tsv, stageAs: 'tree_metadata.tsv')
 
     output:
     path('combined_sequences.fasta'), emit: combined_fasta
@@ -26,9 +27,49 @@ process COMBINE_SEQUENCES_FOR_ALIGNMENT {
     # Start with consensus sequences
     cat ${consensus_fasta} > combined_sequences.fasta
 
-    # Append all tree reference sequences
-    for ref_file in ${reference_dir}/*.fasta; do
-        cat "\$ref_file" >> combined_sequences.fasta
-    done
+    # Append all tree reference sequences with reformatted headers
+    python3 - <<'PYTHON'
+import csv
+from pathlib import Path
+
+ref_dir = Path("${reference_dir}")
+metadata_file = Path("${metadata_tsv}")
+
+# Load metadata from TSV file
+metadata = {}
+if metadata_file.exists():
+    with open(metadata_file) as f:
+        reader = csv.DictReader(f, delimiter='\t')
+        for row in reader:
+            accession = row['accession']
+            country = row['country']
+            host_species = row['host_species']
+            year = row['year']
+            genotype = row['genotype']
+
+            # Abbreviate host species (e.g., Rattus rattus -> R.rattus)
+            host_abbr = '.'.join(word[0].lower() for word in host_species.split())
+
+            # Create reference_id in format: accession/country/host_abbr/year/genotype
+            ref_id = f"{accession}/{country}/{host_abbr}/{year}/{genotype}"
+            metadata[accession] = ref_id
+else:
+    print(f"Warning: Metadata file not found at {metadata_file}", file=__import__('sys').stderr)
+
+# Process each reference FASTA and reformat headers
+for ref_file in sorted(ref_dir.glob("*.fasta")):
+    with open(ref_file) as f:
+        for line in f:
+            if line.startswith(">"):
+                # Extract accession from header (before first space or .1)
+                header = line.strip()[1:]  # Remove '>'
+                accession = header.split()[0].split('.')[0]
+                # Use formatted reference_id if available, otherwise use accession
+                new_id = metadata.get(accession, accession)
+                print(f">{new_id}")
+            else:
+                print(line.rstrip())
+PYTHON
+    >> combined_sequences.fasta
     """
 }
