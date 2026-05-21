@@ -911,10 +911,10 @@ def write_tree_summary_table(
     logger.info(f"write_tree_summary_table: calling count_references_by_genotype with metadata_tsv={metadata_tsv}")
     genotype_counts = count_references_by_genotype(metadata_tsv)
     logger.info(f"write_tree_summary_table: genotype_counts returned={genotype_counts}")
-    ref_c1 = genotype_counts.get("HEV-C1", 0)
-    ref_c2 = genotype_counts.get("HEV-C2", 0)
-    ref_c3 = genotype_counts.get("HEV-C3", 0)
-    ref_c4 = genotype_counts.get("HEV-C4", 0)  # C4 is outgroup
+    ref_c1 = genotype_counts.get("hev-c1", 0)
+    ref_c2 = genotype_counts.get("hev-c2", 0)
+    ref_c3 = genotype_counts.get("hev-c3", 0)
+    ref_c4 = genotype_counts.get("hev-c4", 0)  # C4 is outgroup
     total_refs = ref_c1 + ref_c2 + ref_c3 + ref_c4
     logger.info(f"write_tree_summary_table: refs c1={ref_c1}, c2={ref_c2}, c3={ref_c3}, c4={ref_c4}, total={total_refs}")
     # Use actual sequence count from alignment file for consistency
