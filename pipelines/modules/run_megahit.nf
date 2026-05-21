@@ -13,7 +13,7 @@
 process RUN_MEGAHIT {
     label 'taxonomy_assembly_heavy'
     conda "${projectDir}/../${params.taxonomy_assembly_env}"
-    publishDir "${launchDir}/${params.taxonomy_assembly_assembly_dir}", mode: 'copy', overwrite: true, pattern: "assembly/*"
+    publishDir "${launchDir}/${params.taxonomy_assembly_assembly_dir}", mode: 'copy', overwrite: true, pattern: "assembly/**", saveAs: { file -> file.replace('assembly/', '') }
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true, pattern: "metrics/*.megahit.assembly_summary.*"
 
     input:

@@ -14,7 +14,7 @@
 process CLASSIFY_ASSEMBLY_CONTIGS {
     label 'taxonomy_assembly_tool'
     conda "${projectDir}/../${params.taxonomy_assembly_env}"
-    publishDir "${launchDir}/${params.taxonomy_assembly_contig_id_dir}", mode: 'copy', overwrite: true, pattern: "contig_taxonomy/*"
+    publishDir "${launchDir}/${params.taxonomy_assembly_contig_id_dir}", mode: 'copy', overwrite: true, pattern: "contig_taxonomy/**", saveAs: { file -> file.replace('contig_taxonomy/', '') }
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true, pattern: "metrics/*.contig_taxonomy.*"
 
     input:

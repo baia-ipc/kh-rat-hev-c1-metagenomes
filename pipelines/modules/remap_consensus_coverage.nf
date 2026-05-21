@@ -14,8 +14,8 @@
 process REMAP_CONSENSUS_COVERAGE {
     label 'taxonomy_assembly_tool'
     conda "${projectDir}/../${params.taxonomy_assembly_env}"
-    publishDir "${launchDir}/${params.taxonomy_assembly_remap_dir}", mode: 'copy', overwrite: true, pattern: "remap/*"
-    publishDir "${launchDir}/${params.taxonomy_assembly_coverage_dir}", mode: 'copy', overwrite: true, pattern: "coverage/*"
+    publishDir "${launchDir}/${params.taxonomy_assembly_remap_dir}", mode: 'copy', overwrite: true, pattern: "remap/**", saveAs: { file -> file.replace('remap/', '') }
+    publishDir "${launchDir}/${params.taxonomy_assembly_coverage_dir}", mode: 'copy', overwrite: true, pattern: "coverage/**", saveAs: { file -> file.replace('coverage/', '') }
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true, pattern: "metrics/*.remap_summary.*"
 
     input:

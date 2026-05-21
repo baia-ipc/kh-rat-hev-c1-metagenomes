@@ -14,8 +14,8 @@
 process IDENTIFY_HEV_DRAFT_REFERENCE {
     label 'taxonomy_assembly_tool'
     conda "${projectDir}/../${params.taxonomy_assembly_env}"
-    publishDir "${launchDir}/${params.taxonomy_assembly_contig_id_dir}", mode: 'copy', overwrite: true, pattern: "contig_id/*"
-    publishDir "${launchDir}/${params.taxonomy_assembly_draft_dir}", mode: 'copy', overwrite: true, pattern: "draft_reference/*"
+    publishDir "${launchDir}/${params.taxonomy_assembly_contig_id_dir}", mode: 'copy', overwrite: true, pattern: "contig_id/**", saveAs: { file -> file.replace('contig_id/', '') }
+    publishDir "${launchDir}/${params.taxonomy_assembly_draft_dir}", mode: 'copy', overwrite: true, pattern: "draft_reference/**", saveAs: { file -> file.replace('draft_reference/', '') }
     publishDir "${launchDir}/${params.taxonomy_assembly_metrics_dir}", mode: 'copy', overwrite: true, pattern: "metrics/*.draft_summary.*"
 
     input:
