@@ -67,7 +67,7 @@ with open("combined_sequences.fasta", "w") as out:
                     accession = header.split()[0].split('.')[0]
                     # Use formatted reference_id if available, otherwise use accession
                     new_id = metadata.get(accession, accession)
-                    out.write(f">{new_id}\n")
+                    out.write(">" + new_id + chr(10))
                 else:
                     out.write(line)
 PYTHON
