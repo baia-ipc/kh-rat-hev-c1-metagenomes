@@ -50,8 +50,8 @@ if metadata_path.exists():
     with metadata_path.open('r') as f:
         reader = csv.DictReader(f, delimiter='\\t')
         for row in reader:
-            if row.get('genotype') == 'HEV-C4':
-                c4_accessions.append(row.get('reference_accession'))
+            if row.get('genotype') == 'hev-c4':
+                c4_accessions.append(row.get('accession'))
 
 # Match C4 accessions to actual sequence names in alignment
 c4_seqs = []
@@ -62,8 +62,9 @@ if alignment_path.exists():
             if line.startswith('>'):
                 seq_name = line[1:].split()[0]  # Get sequence name (first part of header)
                 # Check if this sequence matches any C4 accession
+                # Sequence name format: accession/country/host/year/genotype
                 for accession in c4_accessions:
-                    if seq_name.startswith(accession):
+                    if seq_name.startswith(accession + '/'):
                         c4_seqs.append(seq_name)
                         break
 
