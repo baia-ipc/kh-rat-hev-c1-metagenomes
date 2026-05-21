@@ -1,0 +1,11 @@
+name: annotation
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - prokka=1.14.6
+  - biopython=1.83
+  - docopt=0.6.2
+  - loguru=0.7.2
+  - multiqc=1.22

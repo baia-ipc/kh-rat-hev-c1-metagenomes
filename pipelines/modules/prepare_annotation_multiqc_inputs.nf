@@ -1,0 +1,49 @@
+/*
+ * Prepare MultiQC inputs for the annotation workflow.
+ *
+ * Method:
+ * - wraps the methods Markdown and SVG diagram with MultiQC custom_data HTML headers
+ * - emits a software-versions TSV with reference accession and feature count
+ * - stages the feature-presence and per-sample summary TSVs under MultiQC-discoverable names
+ *
+ * Usage:
+ *   Import `PREPARE_ANNOTATION_MULTIQC_INPUTS` after the feature presence table has
+ *   been built.
+ *
+ */
+process PREPARE_ANNOTATION_MULTIQC_INPUTS {
+    label 'annotation_light'
+    conda "${projectDir}/../${params.annotation_env}"
+    publishDir "${launchDir}/${params.annotation_multiqc_inputs_dir}", mode: 'copy', overwrite: true
+
+    input:
+    path(methods_md)
+    path(diagram_svg)
+    path(reference_features_tsv)
+    path(feature_presence_tsv)
+    path(per_sample_summary_tsv)
+
+    output:
+    path('annotation.methods_summary.html'),             emit: methods_html
+    path('annotation.pipeline_diagram.html'),            emit: diagram_html
+    path('annotation.software_versions.multiqc.tsv'),    emit: software_versions_tsv
+    path('annotation.feature_presence.multiqc.tsv'),     emit: feature_presence_mqc_tsv
+    path('annotation.per_sample_summary.multiqc.tsv'),   emit: per_sample_summary_mqc_tsv
+
+    script:
+    """
+    python3 ${projectDir}/../scripts/annotation/prepare_annotation_multiqc_inputs.py \\
+      ${methods_md.inspect()} \\
+      ${diagram_svg.inspect()} \\
+      ${"${projectDir}/../${params.annotation_env}".inspect()} \\
+      ${params.annotation_reference_accession.inspect()} \\
+      ${reference_features_tsv.inspect()} \\
+      ${feature_presence_tsv.inspect()} \\
+      ${per_sample_summary_tsv.inspect()} \\
+      --methods-html annotation.methods_summary.html \\
+      --diagram-html annotation.pipeline_diagram.html \\
+      --software-versions-tsv annotation.software_versions.multiqc.tsv \\
+      --feature-presence-out annotation.feature_presence.multiqc.tsv \\
+      --per-sample-summary-out annotation.per_sample_summary.multiqc.tsv
+    """
+}

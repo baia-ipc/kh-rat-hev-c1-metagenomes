@@ -1,0 +1,44 @@
+title: "Annotation - Report"
+
+custom_data:
+  methods_summary:
+    plot_type: "html"
+    section_name: "Methods summary"
+    description: "Per-consensus Prokka annotation using HEV-C1 (NC_038504.1) as the trusted protein source"
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing per-consensus Prokka annotation"
+  feature_presence_table:
+    file_format: "tsv"
+    section_name: "HEV-C1 reference features detected per consensus"
+    description: "Rows: per-sample Prokka annotation. Columns: features of the HEV-C1 reference (NC_038504.1). X = feature detected in the consensus."
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  per_sample_summary_table:
+    file_format: "tsv"
+    section_name: "Per-sample annotation summary"
+    description: "Prokka annotation counts and matched/missing HEV-C1 features."
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  software_versions_table:
+    file_format: "tsv"
+    section_name: "Software versions"
+    description: "Software and reference versions used in the annotation workflow"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Software"
+
+sp:
+  methods_summary:
+    fn: "annotation.methods_summary.html"
+  pipeline_diagram:
+    fn: "annotation.pipeline_diagram.html"
+  feature_presence_table:
+    fn: "annotation.feature_presence.multiqc.tsv"
+  per_sample_summary_table:
+    fn: "annotation.per_sample_summary.multiqc.tsv"
+  software_versions_table:
+    fn: "annotation.software_versions.multiqc.tsv"
