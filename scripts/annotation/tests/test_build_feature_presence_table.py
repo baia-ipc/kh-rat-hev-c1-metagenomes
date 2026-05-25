@@ -170,6 +170,37 @@ def test_case_insensitive_gene_label_match(tmp_path):
     assert rows[1] == ["sampleC.metaspades", "X"]
 
 
+def test_matches_via_prokka_inference_attribute(tmp_path):
+    reference = tmp_path / "reference.tsv"
+    write_reference_features(reference, ["D1R26_gp1", "D1R26_gp5"])
+    gff = tmp_path / "sampleE.metaspades.gff"
+    write_gff(
+        gff,
+        [
+            "ID=cds_1;inference=ab initio prediction:Prodigal:002006,similar to AA sequence:hev_c1_reference.proteins.faa:D1R26_gp1;product=polyprotein",
+            "ID=cds_2;inference=ab initio prediction:Prodigal:002006,similar to AA sequence:hev_c1_reference.proteins.faa:D1R26_gp5;product=capsid protein",
+        ],
+    )
+
+    presence = tmp_path / "presence.tsv"
+    presence_mqc = tmp_path / "presence.multiqc.tsv"
+    per_sample = tmp_path / "summary.tsv"
+    per_sample_mqc = tmp_path / "summary.multiqc.tsv"
+
+    BUILD.build_feature_presence_table(
+        reference_features=str(reference),
+        gff_paths=[str(gff)],
+        presence_tsv=str(presence),
+        presence_multiqc_tsv=str(presence_mqc),
+        per_sample_tsv=str(per_sample),
+        per_sample_multiqc_tsv=str(per_sample_mqc),
+        match_mode="gene_name",
+    )
+    rows = read_tsv(presence)
+    assert rows[0] == ["Sample", "D1R26_gp1", "D1R26_gp5"]
+    assert rows[1] == ["sampleE.metaspades", "X", "X"]
+
+
 def test_falls_back_to_product_when_gene_missing(tmp_path):
     reference = tmp_path / "reference.tsv"
     write_reference_features(reference, ["ORF1"])

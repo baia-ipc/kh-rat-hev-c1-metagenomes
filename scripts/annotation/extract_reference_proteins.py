@@ -128,11 +128,13 @@ def extract_reference_proteins(
                 or first_qualifier(feature, "locus_tag")
                 or f"{gene}_{start}_{end}"
             )
+            orf_label = first_qualifier(feature, "note", "") or ""
             feature_rows.append(
                 {
                     "feature_id": feature_id,
                     "feature_type": feature.type,
                     "gene_name": gene,
+                    "orf_label": orf_label,
                     "product": product,
                     "accession": accession,
                     "start": str(start),
@@ -160,6 +162,7 @@ def extract_reference_proteins(
         "feature_id",
         "feature_type",
         "gene_name",
+        "orf_label",
         "product",
         "accession",
         "start",

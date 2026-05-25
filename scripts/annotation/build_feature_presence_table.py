@@ -10,11 +10,13 @@ Match candidates are taken from the `gene=`, `Name=`, and `product=` GFF
 attribute keys, in that order.
 
 Usage:
-    build_feature_presence_table.py [options]
+    build_feature_presence_table.py [options] <gff>...
+
+Arguments:
+    <gff>  One or more Prokka GFF files (positional, repeatable).
 
 Options:
     --reference-features PATH     Reference features TSV (required).
-    --gff PATH ...                One or more Prokka GFF files (required).
     --presence-tsv PATH           Write the full presence TSV to PATH.
     --presence-multiqc-tsv PATH   Write the MultiQC-discoverable presence TSV to PATH.
     --per-sample-tsv PATH         Write the per-sample summary TSV to PATH.
@@ -78,6 +80,17 @@ def gff_candidate_labels(attrs: dict[str, str]) -> list[str]:
         value = attrs.get(key)
         if value:
             candidates.append(value)
+    inference = attrs.get("inference", "")
+    if inference:
+        for chunk in inference.split(","):
+            chunk = chunk.strip()
+            marker = "similar to AA sequence:"
+            if chunk.startswith(marker):
+                trailing = chunk[len(marker):]
+                if ":" in trailing:
+                    candidates.append(trailing.rsplit(":", 1)[-1].strip())
+                else:
+                    candidates.append(trailing.strip())
     return candidates
 
 
@@ -259,7 +272,7 @@ if __name__ == "__main__":
             reference_features=require_option(
                 arguments["--reference-features"], "--reference-features"
             ),
-            gff_paths=[str(p) for p in arguments["--gff"]],
+            gff_paths=[str(p) for p in arguments["<gff>"]],
             presence_tsv=require_option(arguments["--presence-tsv"], "--presence-tsv"),
             presence_multiqc_tsv=require_option(
                 arguments["--presence-multiqc-tsv"], "--presence-multiqc-tsv"

@@ -9,16 +9,30 @@ custom_data:
     plot_type: "html"
     section_name: "Pipeline diagram"
     description: "Workflow diagram showing per-consensus Prokka annotation"
+  coordinate_feature_presence_table:
+    file_format: "tsv"
+    section_name: "Coordinate-aware HEV-C1 feature presence"
+    description: "Headline matrix. Rows = per-consensus annotation, columns = HEV-C1 reference features. F = full (Liftoff or tBLASTn at the strict threshold); F*t / P*t = call backed by tBLASTn only; P = partial; - = absent."
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
+  gene_order_table:
+    file_format: "tsv"
+    section_name: "Structural status and gene order"
+    description: "Per-sample collinearity check vs HEV-C1 (NC_038504.1). The Structural status column distinguishes collinear / gap_only / multi_contig / inversion / translocation / rearranged / incomplete."
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
   feature_presence_table:
     file_format: "tsv"
-    section_name: "HEV-C1 reference features detected per consensus"
-    description: "Rows: per-sample Prokka annotation. Columns: features of the HEV-C1 reference (NC_038504.1). X = feature detected in the consensus."
+    section_name: "Supplementary: Prokka de-novo CDS matrix"
+    description: "Rows: per-sample Prokka annotation. Columns: HEV-C1 reference features. X = a Prokka-called CDS matched the reference protein label. Use the coordinate-aware matrix above as the primary signal."
     plot_type: "table"
     pconfig:
       col1_header: "Sample"
   per_sample_summary_table:
     file_format: "tsv"
-    section_name: "Per-sample annotation summary"
+    section_name: "Supplementary: Prokka per-sample summary"
     description: "Prokka annotation counts and matched/missing HEV-C1 features."
     plot_type: "table"
     pconfig:
@@ -36,6 +50,10 @@ sp:
     fn: "annotation.methods_summary.html"
   pipeline_diagram:
     fn: "annotation.pipeline_diagram.html"
+  coordinate_feature_presence_table:
+    fn: "annotation.coordinate_feature_presence.multiqc.tsv"
+  gene_order_table:
+    fn: "annotation.gene_order.multiqc.tsv"
   feature_presence_table:
     fn: "annotation.feature_presence.multiqc.tsv"
   per_sample_summary_table:

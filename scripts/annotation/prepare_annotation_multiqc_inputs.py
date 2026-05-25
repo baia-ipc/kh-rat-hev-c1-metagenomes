@@ -6,22 +6,27 @@ Usage:
     prepare_annotation_multiqc_inputs.py [options]
         <methods_md> <diagram_svg> <env_yml> <reference_accession>
         <reference_features_tsv> <feature_presence_tsv> <per_sample_summary_tsv>
+        <coordinate_presence_tsv> <gene_order_tsv>
 
 Arguments:
-    <methods_md>              Methods paragraph file for the workflow.
-    <diagram_svg>             SVG diagram to embed into the report.
-    <env_yml>                 Conda environment file used for the workflow.
-    <reference_accession>     HEV-C1 reference accession label (e.g. NC_038504.1).
-    <reference_features_tsv>  Reference features TSV (from extract_reference_proteins).
-    <feature_presence_tsv>    MultiQC-shaped feature presence TSV.
-    <per_sample_summary_tsv>  MultiQC-shaped per-sample summary TSV.
+    <methods_md>               Methods paragraph file for the workflow.
+    <diagram_svg>              SVG diagram to embed into the report.
+    <env_yml>                  Conda environment file used for the workflow.
+    <reference_accession>      HEV-C1 reference accession label (e.g. NC_038504.1).
+    <reference_features_tsv>   Reference features TSV (from extract_reference_proteins).
+    <feature_presence_tsv>     MultiQC-shaped Prokka-CDS feature presence TSV.
+    <per_sample_summary_tsv>   MultiQC-shaped per-sample summary TSV.
+    <coordinate_presence_tsv>  MultiQC-shaped coordinate-aware presence TSV.
+    <gene_order_tsv>           MultiQC-shaped per-sample gene-order/structural TSV.
 
 Options:
     -m --methods-html PATH             Write the HTML methods section to PATH.
     -d --diagram-html PATH             Write the HTML diagram section to PATH.
     -w --software-versions-tsv PATH    Write the versions TSV to PATH.
-    --feature-presence-out PATH        Copy of the presence TSV staged for MultiQC.
+    --feature-presence-out PATH        Copy of the Prokka presence TSV staged for MultiQC.
     --per-sample-summary-out PATH      Copy of the per-sample summary staged for MultiQC.
+    --coordinate-presence-out PATH     Copy of the coordinate presence TSV staged for MultiQC.
+    --gene-order-out PATH              Copy of the gene-order TSV staged for MultiQC.
     -v --verbose                       Enable verbose logging.
     -q --quiet                         Suppress log output.
     -V --version                       Show the script version and exit.
@@ -163,11 +168,15 @@ def prepare_annotation_multiqc_inputs(
     reference_features_tsv: str,
     feature_presence_tsv: str,
     per_sample_summary_tsv: str,
+    coordinate_presence_tsv: str,
+    gene_order_tsv: str,
     methods_html: str,
     diagram_html: str,
     software_versions_tsv: str,
     feature_presence_out: str,
     per_sample_summary_out: str,
+    coordinate_presence_out: str,
+    gene_order_out: str,
 ) -> int:
     write_methods_html(methods_md, methods_html)
     write_pipeline_diagram_html(diagram_svg, diagram_html)
@@ -179,6 +188,8 @@ def prepare_annotation_multiqc_inputs(
     )
     copy_through(feature_presence_tsv, feature_presence_out)
     copy_through(per_sample_summary_tsv, per_sample_summary_out)
+    copy_through(coordinate_presence_tsv, coordinate_presence_out)
+    copy_through(gene_order_tsv, gene_order_out)
     logger.info("Annotation MultiQC inputs staged.")
     return 0
 
@@ -198,6 +209,8 @@ if __name__ == "__main__":
             reference_features_tsv=str(arguments["<reference_features_tsv>"]),
             feature_presence_tsv=str(arguments["<feature_presence_tsv>"]),
             per_sample_summary_tsv=str(arguments["<per_sample_summary_tsv>"]),
+            coordinate_presence_tsv=str(arguments["<coordinate_presence_tsv>"]),
+            gene_order_tsv=str(arguments["<gene_order_tsv>"]),
             methods_html=require_option(
                 arguments["--methods-html"], "--methods-html"
             ),
@@ -212,6 +225,12 @@ if __name__ == "__main__":
             ),
             per_sample_summary_out=require_option(
                 arguments["--per-sample-summary-out"], "--per-sample-summary-out"
+            ),
+            coordinate_presence_out=require_option(
+                arguments["--coordinate-presence-out"], "--coordinate-presence-out"
+            ),
+            gene_order_out=require_option(
+                arguments["--gene-order-out"], "--gene-order-out"
             ),
         )
     )

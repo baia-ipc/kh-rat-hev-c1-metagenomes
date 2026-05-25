@@ -22,13 +22,17 @@ process PREPARE_ANNOTATION_MULTIQC_INPUTS {
     path(reference_features_tsv)
     path(feature_presence_tsv)
     path(per_sample_summary_tsv)
+    path(coordinate_presence_tsv)
+    path(gene_order_tsv)
 
     output:
-    path('annotation.methods_summary.html'),             emit: methods_html
-    path('annotation.pipeline_diagram.html'),            emit: diagram_html
-    path('annotation.software_versions.multiqc.tsv'),    emit: software_versions_tsv
-    path('annotation.feature_presence.multiqc.tsv'),     emit: feature_presence_mqc_tsv
-    path('annotation.per_sample_summary.multiqc.tsv'),   emit: per_sample_summary_mqc_tsv
+    path('annotation.methods_summary.html'),                     emit: methods_html
+    path('annotation.pipeline_diagram.html'),                    emit: diagram_html
+    path('annotation.software_versions.multiqc.tsv'),            emit: software_versions_tsv
+    path('annotation.feature_presence.multiqc.tsv'),             emit: feature_presence_mqc_tsv
+    path('annotation.per_sample_summary.multiqc.tsv'),           emit: per_sample_summary_mqc_tsv
+    path('annotation.coordinate_feature_presence.multiqc.tsv'),  emit: coordinate_presence_mqc_tsv
+    path('annotation.gene_order.multiqc.tsv'),                   emit: gene_order_mqc_tsv
 
     script:
     """
@@ -40,10 +44,14 @@ process PREPARE_ANNOTATION_MULTIQC_INPUTS {
       ${reference_features_tsv.inspect()} \\
       ${feature_presence_tsv.inspect()} \\
       ${per_sample_summary_tsv.inspect()} \\
+      ${coordinate_presence_tsv.inspect()} \\
+      ${gene_order_tsv.inspect()} \\
       --methods-html annotation.methods_summary.html \\
       --diagram-html annotation.pipeline_diagram.html \\
       --software-versions-tsv annotation.software_versions.multiqc.tsv \\
       --feature-presence-out annotation.feature_presence.multiqc.tsv \\
-      --per-sample-summary-out annotation.per_sample_summary.multiqc.tsv
+      --per-sample-summary-out annotation.per_sample_summary.multiqc.tsv \\
+      --coordinate-presence-out annotation.coordinate_feature_presence.multiqc.tsv \\
+      --gene-order-out annotation.gene_order.multiqc.tsv
     """
 }
