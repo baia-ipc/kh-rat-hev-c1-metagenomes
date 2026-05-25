@@ -23,6 +23,12 @@ include { RUN_METASPADES } from '../modules/run_metaspades'
 include { BUILD_MINIMAP2_INDEX as BUILD_RAT_MINIMAP2_INDEX } from '../modules/build_minimap2_index'
 include { SCREEN_ASSEMBLY_CONTIGS_WITH_MINIMAP2 } from '../modules/screen_assembly_contigs_with_minimap2'
 include { REMAP_CONSENSUS_COVERAGE } from '../modules/remap_consensus_coverage'
+include { BUILD_BOWTIE2_CONSENSUS_INDEX } from '../modules/build_bowtie2_consensus_index'
+include { BUILD_BOWTIE2_REFERENCE_INDEX } from '../modules/build_bowtie2_reference_index'
+include { MAP_DEPLETED_READS_BOWTIE2_CONSENSUS } from '../modules/map_depleted_reads_bowtie2'
+include { MAP_DEPLETED_READS_BOWTIE2_REFERENCE } from '../modules/map_depleted_reads_bowtie2'
+include { COUNT_BOWTIE2_MAPPED_READS } from '../modules/count_bowtie2_mapped_reads'
+include { MERGE_READ_COUNTS } from '../modules/count_bowtie2_mapped_reads'
 include { COMPARE_TAXONOMY_CANDIDATES } from '../modules/compare_taxonomy_candidates'
 include { EMIT_SELECTED_TAXONOMY_RESULTS } from '../modules/emit_selected_taxonomy_results'
 include { PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS } from '../modules/prepare_assembly_and_contigs_taxonomy_selection_multiqc_inputs'
@@ -235,6 +241,63 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
         }
 
     remapSummaries = REMAP_CONSENSUS_COVERAGE(remapInputs)
+
+    // Build bowtie2 indexes for consensus sequences
+    consensusIndexInputs = remapSummaries.consensus
+    bowtie2ConsensusIndexes = BUILD_BOWTIE2_CONSENSUS_INDEX(consensusIndexInputs)
+
+    // Prepare inputs for consensus mapping
+    consensusMappingInputs = human_depleted_reads
+        .combine(bowtie2ConsensusIndexes.indexed_consensus, by: [0, 1])
+        .map {
+            sample_id,
+            assembler,
+            read1,
+            read2,
+            index_files ->
+                tuple(
+                    sample_id,
+                    assembler,
+                    read1,
+                    read2,
+                    index_files,
+                )
+        }
+
+    consensusMappedBams = MAP_DEPLETED_READS_BOWTIE2_CONSENSUS(consensusMappingInputs)
+
+    // Build bowtie2 index for reference - use the same reference as hevPanelFile
+    hevReferenceFile = hevPanelFile
+    bowtie2ReferenceIndex = BUILD_BOWTIE2_REFERENCE_INDEX(Channel.of(hevReferenceFile))
+
+    // Prepare inputs for reference mapping
+    referenceMappingInputs = human_depleted_reads
+        .combine(bowtie2ReferenceIndex.indexed_reference)
+        .map {
+            sample_id,
+            read1,
+            read2,
+            index_files ->
+                tuple(
+                    sample_id,
+                    read1,
+                    read2,
+                    index_files,
+                )
+        }
+
+    referenceMappedBams = MAP_DEPLETED_READS_BOWTIE2_REFERENCE(referenceMappingInputs)
+
+    // Combine consensus and reference BAMs for counting
+    countingInputs = consensusMappedBams.mapped_bam
+        .map { sample_id, assembler, consensus_bam, consensus_bai -> tuple(sample_id, consensus_bam) }
+        .combine(referenceMappedBams.mapped_bam
+            .map { sample_id, reference_bam, reference_bai -> tuple(sample_id, reference_bam) }, by: 0)
+
+    readCountSummaries = COUNT_BOWTIE2_MAPPED_READS(countingInputs)
+
+    mergedReadCounts = MERGE_READ_COUNTS(readCountSummaries.comparison_tsv.collect())
+
     selectedCandidates = COMPARE_TAXONOMY_CANDIDATES(
         remapSummaries.remap_summary
             .map { sample_id, assembler, summary_tsv, summary_json -> summary_tsv }
@@ -290,6 +353,7 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
     selected_candidates = selectedCandidates.selected_candidates
     final_status = selectedCandidates.final_status
     selected_results = selectedResults.selected_results
+    merged_read_counts = mergedReadCounts.merged_tsv
     multiqc_report = multiqcReport.report_html
 }
 

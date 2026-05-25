@@ -58,6 +58,13 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Entry ID"
+  bowtie2_read_quantification_table:
+    file_format: "tsv"
+    section_name: "Depleted read quantification (bowtie2)"
+    description: "Mapping of host-depleted reads to sample consensus vs HEV reference (NC_038504.1). Percentages show proportion of total reads mapping to each target."
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample_ID"
 
 sp:
   methods_summary:
@@ -78,3 +85,5 @@ sp:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_results.multiqc.tsv"
   metaspades_coverage_summary_table:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_coverage_summary.multiqc.tsv"
+  bowtie2_read_quantification_table:
+    fn: "mapping_comparison.tsv"

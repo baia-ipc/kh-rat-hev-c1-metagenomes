@@ -23,6 +23,7 @@ process REMAP_CONSENSUS_COVERAGE {
 
     output:
     tuple val(sample_id), val(assembler), path("metrics/${sample_id}.${assembler}.remap_summary.tsv"), path("metrics/${sample_id}.${assembler}.remap_summary.json"), emit: remap_summary
+    tuple val(sample_id), val(assembler), path("remap/${assembler}/${sample_id}.${assembler}.consensus.fasta"), emit: consensus
 
     script:
     """
