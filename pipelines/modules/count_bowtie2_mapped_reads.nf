@@ -30,20 +30,20 @@ process COUNT_BOWTIE2_MAPPED_READS {
     total_depleted_reads=\$(zcat ${depleted_read1.inspect()} | wc -l)
     total_depleted_reads=\$((total_depleted_reads / 4))
 
-    # Get consensus genome length: actual sequence length in bp
-    # seqkit stats outputs: file format type num_seqs min_len avg_len max_len sum_len
-    consensus_length=\$(seqkit stats -T ${consensus_fasta.inspect()} | tail -1 | awk '{print \$7}')
+    # Get consensus genome length: count actual nucleotides in FASTA
+    # Remove header lines and concatenate sequence, then count length
+    consensus_length=\$(grep -v "^>" ${consensus_fasta.inspect()} | tr -d '\\n' | wc -c)
 
-    # Count mapped reads using SAM flag -F 260
-    # -F 260 excludes: unmapped reads (4) + secondary alignments (256) = 260
-    # This gives only primary mapped alignments
-    consensus_reads=\$(samtools view -c -F 260 ${consensus_bam.inspect()})
-    reference_reads=\$(samtools view -c -F 260 ${reference_bam.inspect()})
+    # Count mapped reads using SAM flag -F 4
+    # -F 4 excludes: unmapped reads only
+    # This counts all successfully mapped reads (both R1 and R2)
+    consensus_reads=\$(samtools view -c -F 4 ${consensus_bam.inspect()})
+    reference_reads=\$(samtools view -c -F 4 ${reference_bam.inspect()})
 
     # Calculate percentages with proper precision
     if [ \$total_depleted_reads -gt 0 ]; then
-      consensus_pct=\$(awk "BEGIN {printf \"%.2f\", (\$consensus_reads / \$total_depleted_reads) * 100}")
-      reference_pct=\$(awk "BEGIN {printf \"%.2f\", (\$reference_reads / \$total_depleted_reads) * 100}")
+      consensus_pct=\$(awk -v r=\$consensus_reads -v t=\$total_depleted_reads 'BEGIN {printf "%.2f", (r / t) * 100}')
+      reference_pct=\$(awk -v r=\$reference_reads -v t=\$total_depleted_reads 'BEGIN {printf "%.2f", (r / t) * 100}')
     else
       consensus_pct="0.00"
       reference_pct="0.00"
