@@ -64,7 +64,7 @@ custom_data:
     description: "Mapping of host-depleted reads to sample consensus vs HEV reference (NC_038504.1). Percentages show proportion of total reads mapping to each target."
     plot_type: "table"
     pconfig:
-      col1_header: "Sample_ID"
+      col1_header: "Sample ID"
 
 sp:
   methods_summary:

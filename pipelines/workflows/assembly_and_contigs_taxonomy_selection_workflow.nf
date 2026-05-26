@@ -370,6 +370,7 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
             multiqcInputs.selection_summary_tsv,
             multiqcInputs.metaspades_results_tsv,
             multiqcInputs.software_versions_tsv,
+            mergedReadCounts.merged_tsv,
         )
         .collect()
 
