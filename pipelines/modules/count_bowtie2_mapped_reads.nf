@@ -25,31 +25,31 @@ process COUNT_BOWTIE2_MAPPED_READS {
 
     script:
     """
-    # Count total host-depleted reads (paired-end = 2 reads per fragment, so divide by 2)
+    # Count total host-depleted reads from FASTQ (read1 paired-end)
+    # Each read = 4 lines in FASTQ, so total reads = lines/4
     total_depleted_reads=\$(zcat ${depleted_read1.inspect()} | wc -l)
     total_depleted_reads=\$((total_depleted_reads / 4))
 
-    # Get consensus genome length (use column 2 which is sequence length)
-    consensus_length=\$(seqkit stats -T ${consensus_fasta.inspect()} | tail -1 | awk '{print \$2}')
+    # Get consensus genome length: actual sequence length in bp
+    # seqkit stats outputs: file format type num_seqs min_len avg_len max_len sum_len
+    consensus_length=\$(seqkit stats -T ${consensus_fasta.inspect()} | tail -1 | awk '{print \$7}')
 
-    # Count properly paired mapped reads (SAM flag -f 2 = properly paired, -F 4 = not unmapped)
-    consensus_reads=\$(samtools view -c -f 2 ${consensus_bam.inspect()})
-    reference_reads=\$(samtools view -c -f 2 ${reference_bam.inspect()})
+    # Count mapped reads using SAM flag -F 260
+    # -F 260 excludes: unmapped reads (4) + secondary alignments (256) = 260
+    # This gives only primary mapped alignments
+    consensus_reads=\$(samtools view -c -F 260 ${consensus_bam.inspect()})
+    reference_reads=\$(samtools view -c -F 260 ${reference_bam.inspect()})
 
-    # Divide by 2 since each properly paired fragment has 2 reads in BAM
-    consensus_reads=\$((consensus_reads / 2))
-    reference_reads=\$((reference_reads / 2))
-
-    # Calculate percentages based on total depleted reads
+    # Calculate percentages with proper precision
     if [ \$total_depleted_reads -gt 0 ]; then
-      consensus_pct=\$(echo "scale=2; (\$consensus_reads / \$total_depleted_reads) * 100" | bc)
-      reference_pct=\$(echo "scale=2; (\$reference_reads / \$total_depleted_reads) * 100" | bc)
+      consensus_pct=\$(awk "BEGIN {printf \"%.2f\", (\$consensus_reads / \$total_depleted_reads) * 100}")
+      reference_pct=\$(awk "BEGIN {printf \"%.2f\", (\$reference_reads / \$total_depleted_reads) * 100}")
     else
-      consensus_pct=0.0
-      reference_pct=0.0
+      consensus_pct="0.00"
+      reference_pct="0.00"
     fi
 
-    # Reference genome info
+    # Reference genome accession only
     reference_genome="NC_038504.1"
 
     # Write data only (no header - will be added during merge)
@@ -72,8 +72,8 @@ process MERGE_READ_COUNTS {
 
     script:
     """
-    # Write header once
-    echo -e "Sample_ID\\tHost-Depleted_Reads\\tConsensus_Genome_Length_bp\\tReads_Mapped_to_Consensus\\t%_Reads_Mapped_to_Consensus\\tReads_Mapped_to_Reference\\t%_Reads_Mapped_to_Reference\\tReference_Genome" > mapping_comparison.tsv
+    # Write header with exact column names
+    echo -e "Sample_ID\\tHost-Depleted_Reads\\tConsensus_Genome_Length(bp)\\tReads_Mapped_to_Consensus\\tPercent_Reads_Mapped_to_Consensus\\tReads_Mapped_to_Reference\\tPercent_Reads_Mapped_to_Reference\\tReference_Genome" > mapping_comparison.tsv
 
     # Append data from each file (no headers to skip)
     for f in ${comparison_tsvs}; do
