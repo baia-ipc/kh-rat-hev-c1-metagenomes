@@ -13,7 +13,7 @@
 process BUILD_BOWTIE2_CONSENSUS_INDEX {
     tag { sample_id }
     label 'taxonomy_assembly_tool'
-    conda "${projectDir}/../${params.taxonomy_assembly_env}"
+    conda "${projectDir}/../pipelines/conda_env/bowtie2_mapping.yml"
     publishDir "${launchDir}/${params.taxonomy_assembly_bowtie2_consensus_dir}/indexes", mode: 'copy', overwrite: true
 
     input:

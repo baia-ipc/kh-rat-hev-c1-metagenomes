@@ -12,7 +12,7 @@
  */
 process BUILD_BOWTIE2_REFERENCE_INDEX {
     label 'taxonomy_assembly_tool'
-    conda "${projectDir}/../${params.taxonomy_assembly_env}"
+    conda "${projectDir}/../pipelines/conda_env/bowtie2_mapping.yml"
     publishDir "${launchDir}/${params.taxonomy_assembly_bowtie2_reference_dir}/indexes", mode: 'copy', overwrite: true
 
     input:

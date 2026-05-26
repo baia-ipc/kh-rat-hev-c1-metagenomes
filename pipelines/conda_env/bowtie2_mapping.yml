@@ -1,0 +1,9 @@
+name: bowtie2_mapping
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.9
+  - bowtie2
+  - samtools
+  - seqkit

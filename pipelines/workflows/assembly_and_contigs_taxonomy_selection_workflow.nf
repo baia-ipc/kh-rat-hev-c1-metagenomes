@@ -247,14 +247,14 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
     bowtie2ConsensusIndexes = BUILD_BOWTIE2_CONSENSUS_INDEX(consensusIndexInputs)
 
     // Prepare inputs for consensus mapping
-    consensusMappingInputs = human_depleted_reads
-        .combine(bowtie2ConsensusIndexes.indexed_consensus, by: [0, 1])
+    consensusMappingInputs = bowtie2ConsensusIndexes.indexed_consensus
+        .combine(human_depleted_reads, by: 0)
         .map {
             sample_id,
             assembler,
+            index_files,
             read1,
-            read2,
-            index_files ->
+            read2 ->
                 tuple(
                     sample_id,
                     assembler,
@@ -270,29 +270,59 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
     hevReferenceFile = hevPanelFile
     bowtie2ReferenceIndex = BUILD_BOWTIE2_REFERENCE_INDEX(Channel.of(hevReferenceFile))
 
-    // Prepare inputs for reference mapping
+    // Prepare inputs for reference mapping - pair each sample with the reference index
     referenceMappingInputs = human_depleted_reads
-        .combine(bowtie2ReferenceIndex.indexed_reference)
+        .map {
+            sample_id,
+            read1,
+            read2 ->
+                tuple(sample_id, read1, read2)
+        }
+        .combine(bowtie2ReferenceIndex.indexed_reference.toList())
         .map {
             sample_id,
             read1,
             read2,
-            index_files ->
-                tuple(
-                    sample_id,
-                    read1,
-                    read2,
-                    index_files,
-                )
+            index_files_list ->
+                def index_files = index_files_list.flatten()
+                tuple(sample_id, read1, read2, index_files)
         }
 
     referenceMappedBams = MAP_DEPLETED_READS_BOWTIE2_REFERENCE(referenceMappingInputs)
 
-    // Combine consensus and reference BAMs for counting
-    countingInputs = consensusMappedBams.mapped_bam
-        .map { sample_id, assembler, consensus_bam, consensus_bai -> tuple(sample_id, consensus_bam) }
+    // Combine all data needed for counting: consensus FASTA, consensus/reference BAMs, and depleted reads
+    countingInputs = remapSummaries.consensus
+        .combine(consensusMappedBams.mapped_bam, by: [0, 1])
+        .map {
+            sample_id,
+            assembler,
+            consensus_fasta,
+            consensus_bam,
+            consensus_bai ->
+                tuple(sample_id, assembler, consensus_fasta, consensus_bam, consensus_bai)
+        }
         .combine(referenceMappedBams.mapped_bam
             .map { sample_id, reference_bam, reference_bai -> tuple(sample_id, reference_bam) }, by: 0)
+        .combine(human_depleted_reads, by: 0)
+        .map {
+            sample_id,
+            assembler,
+            consensus_fasta,
+            consensus_bam,
+            consensus_bai,
+            reference_bam,
+            read1,
+            read2 ->
+                tuple(
+                    sample_id,
+                    assembler,
+                    consensus_fasta,
+                    consensus_bam,
+                    reference_bam,
+                    read1,
+                    read2
+                )
+        }
 
     readCountSummaries = COUNT_BOWTIE2_MAPPED_READS(countingInputs)
 
