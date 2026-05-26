@@ -34,11 +34,13 @@ process COUNT_BOWTIE2_MAPPED_READS {
     # Remove header lines and concatenate sequence, then count length
     consensus_length=\$(grep -v "^>" ${consensus_fasta.inspect()} | tr -d '\\n' | wc -c)
 
-    # Count mapped reads using SAM flag -F 4
-    # -F 4 excludes: unmapped reads only
-    # This counts all successfully mapped reads (both R1 and R2)
-    consensus_reads=\$(samtools view -c -F 4 ${consensus_bam.inspect()})
-    reference_reads=\$(samtools view -c -F 4 ${reference_bam.inspect()})
+    # Count mapped READ PAIRS using samtools (not individual reads)
+    # Use -f 1 to only count properly paired reads (in a pair), then divide by 2
+    # This correctly counts read pairs, not individual alignments
+    consensus_reads=\$(samtools view -c -F 4 -f 1 ${consensus_bam.inspect()})
+    consensus_reads=\$((consensus_reads / 2))
+    reference_reads=\$(samtools view -c -F 4 -f 1 ${reference_bam.inspect()})
+    reference_reads=\$((reference_reads / 2))
 
     # Calculate percentages with proper precision
     if [ \$total_depleted_reads -gt 0 ]; then
@@ -72,8 +74,8 @@ process MERGE_READ_COUNTS {
 
     script:
     """
-    # Write header with exact column names
-    echo -e "Sample_ID\\tHost-Depleted_Reads\\tConsensus_Genome_Length(bp)\\tReads_Mapped_to_Consensus\\tPercent_Reads_Mapped_to_Consensus\\tReads_Mapped_to_Reference\\tPercent_Reads_Mapped_to_Reference\\tReference_Genome" > mapping_comparison.tsv
+    # Write header with formatted column names
+    echo -e "Sample ID\\tHost-depleted Reads\\tConsensus Genome Length(bp)\\tReads Mapped to Consensus\\tReads Mapped to Consensus(%)\\tReads Mapped to Reference\\tReads Mapped to Reference(%)\\tReference Genome" > mapping_comparison.tsv
 
     # Append data from each file (no headers to skip)
     for f in ${comparison_tsvs}; do
