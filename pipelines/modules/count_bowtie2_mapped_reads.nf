@@ -25,16 +25,20 @@ process COUNT_BOWTIE2_MAPPED_READS {
 
     script:
     """
-    # Count total host-depleted reads
+    # Count total host-depleted reads (paired-end = 2 reads per fragment, so divide by 2)
     total_depleted_reads=\$(zcat ${depleted_read1.inspect()} | wc -l)
     total_depleted_reads=\$((total_depleted_reads / 4))
 
-    # Get consensus genome length
-    consensus_length=\$(seqkit stats ${consensus_fasta.inspect()} | tail -1 | awk '{print \$5}' | tr -d ',')
+    # Get consensus genome length (use column 2 which is sequence length)
+    consensus_length=\$(seqkit stats -T ${consensus_fasta.inspect()} | tail -1 | awk '{print \$2}')
 
-    # Count mapped reads (SAM flag 4 = unmapped, so -F 4 = mapped)
-    consensus_reads=\$(samtools view -c -F 4 ${consensus_bam.inspect()})
-    reference_reads=\$(samtools view -c -F 4 ${reference_bam.inspect()})
+    # Count properly paired mapped reads (SAM flag -f 2 = properly paired, -F 4 = not unmapped)
+    consensus_reads=\$(samtools view -c -f 2 ${consensus_bam.inspect()})
+    reference_reads=\$(samtools view -c -f 2 ${reference_bam.inspect()})
+
+    # Divide by 2 since each properly paired fragment has 2 reads in BAM
+    consensus_reads=\$((consensus_reads / 2))
+    reference_reads=\$((reference_reads / 2))
 
     # Calculate percentages based on total depleted reads
     if [ \$total_depleted_reads -gt 0 ]; then
@@ -48,9 +52,8 @@ process COUNT_BOWTIE2_MAPPED_READS {
     # Reference genome info
     reference_genome="NC_038504.1"
 
-    # Write header and data
+    # Write data only (no header - will be added during merge)
     cat > mapping_comparison_${sample_id}.tsv <<EOF
-Sample_ID\tHost-Depleted_Reads\tConsensus_Genome_Length_bp\tReads_Mapped_to_Consensus\t%_Reads_Mapped_to_Consensus\tReads_Mapped_to_Reference\t%_Reads_Mapped_to_Reference\tReference_Genome
 ${sample_id}\t\$total_depleted_reads\t\$consensus_length\t\$consensus_reads\t\$consensus_pct\t\$reference_reads\t\$reference_pct\t\$reference_genome
 EOF
     """
@@ -69,12 +72,12 @@ process MERGE_READ_COUNTS {
 
     script:
     """
-    # Write header
-    echo -e "Sample_ID\\tReads_Consensus\\tReads_Reference\\t%_Consensus\\t%_Reference" > mapping_comparison.tsv
+    # Write header once
+    echo -e "Sample_ID\\tHost-Depleted_Reads\\tConsensus_Genome_Length_bp\\tReads_Mapped_to_Consensus\\t%_Reads_Mapped_to_Consensus\\tReads_Mapped_to_Reference\\t%_Reads_Mapped_to_Reference\\tReference_Genome" > mapping_comparison.tsv
 
-    # Append data from each file, skipping headers
+    # Append data from each file (no headers to skip)
     for f in ${comparison_tsvs}; do
-      tail -n +2 \$f >> mapping_comparison.tsv
+      cat \$f >> mapping_comparison.tsv
     done
     """
 }
