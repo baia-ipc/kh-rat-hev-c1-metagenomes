@@ -29,28 +29,29 @@ except ImportError as e:
 
 
 def generate_coverage_from_bam(bam_file: Path) -> pd.DataFrame:
-    """Generate coverage TSV from BAM file using samtools coverage."""
+    """Generate per-position depth from BAM file using samtools depth."""
     try:
         result = subprocess.run(
-            ['samtools', 'coverage', str(bam_file)],
+            ['samtools', 'depth', '-a', str(bam_file)],
             capture_output=True,
             text=True,
             check=True
         )
-        # Parse samtools coverage output
+        # Parse samtools depth output (one row per position)
         lines = result.stdout.strip().split('\n')
         if not lines:
-            raise ValueError("samtools coverage returned empty output")
+            raise ValueError("samtools depth returned empty output")
 
         # Read into DataFrame
         from io import StringIO
-        df = pd.read_csv(StringIO(result.stdout), sep='\t')
+        df = pd.read_csv(StringIO(result.stdout), sep='\t', header=None,
+                        names=['rname', 'pos', 'depth'])
         return df
     except subprocess.CalledProcessError as e:
-        print(f"Error running samtools coverage: {e.stderr}", file=sys.stderr)
+        print(f"Error running samtools depth: {e.stderr}", file=sys.stderr)
         sys.exit(1)
     except Exception as e:
-        print(f"Error generating coverage from BAM {bam_file}: {e}", file=sys.stderr)
+        print(f"Error generating depth from BAM {bam_file}: {e}", file=sys.stderr)
         sys.exit(1)
 
 
@@ -110,10 +111,10 @@ def generate_plot(
     min_coverage: int = 0
 ) -> dict:
     """
-    Generate SVG coverage plot from coverage dataframe.
+    Generate SVG coverage plot from depth dataframe.
 
     Args:
-        df: DataFrame from samtools coverage output
+        df: DataFrame from samtools depth output
         output_file: Path to save SVG
         min_coverage: Optional minimum coverage threshold to display
 
@@ -121,7 +122,7 @@ def generate_plot(
         dict with plot status and statistics
     """
     if df.empty:
-        print("Warning: Empty coverage file", file=sys.stderr)
+        print("Warning: Empty depth file", file=sys.stderr)
         return {
             "status": "empty",
             "reason": "no coverage data"
@@ -129,19 +130,19 @@ def generate_plot(
 
     # Get reference info from first row
     try:
-        ref_name = df.iloc[0]['#rname']
-        end_pos = df.iloc[0]['endpos']
+        ref_name = df.iloc[0]['rname']
+        end_pos = len(df)  # Total number of positions
     except (KeyError, IndexError) as e:
-        print(f"Error: Missing expected columns in coverage file: {e}", file=sys.stderr)
+        print(f"Error: Missing expected columns in depth file: {e}", file=sys.stderr)
         return {
             "status": "error",
-            "reason": f"invalid coverage format: {str(e)}"
+            "reason": f"invalid depth format: {str(e)}"
         }
 
     # Extract position and depth data
     try:
-        positions = df['startpos'].values
-        depths = df['meandepth'].values
+        positions = df['pos'].values
+        depths = df['depth'].values
     except KeyError as e:
         print(f"Error: Expected columns not found: {e}", file=sys.stderr)
         return {
@@ -227,7 +228,7 @@ def generate_plot(
     return {
         "status": "ok",
         "reference": str(ref_name),
-        "reference_length": int(end_pos),
+        "reference_length": int(total_bases),
         "mean_depth": round(mean_depth, 2),
         "max_depth": round(max_depth, 2),
         "coverage_pct": round(coverage_pct, 2),
