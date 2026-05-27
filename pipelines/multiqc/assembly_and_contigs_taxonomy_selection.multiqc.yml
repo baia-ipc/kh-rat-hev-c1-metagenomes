@@ -60,7 +60,7 @@ custom_data:
       col1_header: "Entry ID"
   bowtie2_read_quantification_table:
     file_format: "tsv"
-    section_name: "Depleted read quantification (bowtie2)"
+    section_name: "Reads Mapped count"
     description: "Mapping of host-depleted reads to sample consensus vs HEV reference (NC_038504.1). Percentages show proportion of total reads mapping to each target."
     plot_type: "table"
     pconfig:
