@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""
+Generate coverage plots from samtools coverage TSV output.
+
+Input: Coverage TSV (from samtools coverage)
+Output: SVG plot showing coverage depth across consensus sequence
+
+Usage:
+    python generate_consensus_coverage_plots.py <coverage.tsv> \
+        --output <output.svg> \
+        [--summary-json <summary.json>]
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+try:
+    import pandas as pd
+    import matplotlib.pyplot as plt
+    import numpy as np
+except ImportError as e:
+    print(f"Error: Missing required packages. Install with:", file=sys.stderr)
+    print("conda install pandas matplotlib numpy", file=sys.stderr)
+    sys.exit(1)
+
+
+def read_coverage_tsv(coverage_file: Path) -> pd.DataFrame:
+    """Read samtools coverage output TSV file."""
+    try:
+        df = pd.read_csv(coverage_file, sep='\t')
+        return df
+    except Exception as e:
+        print(f"Error reading coverage file {coverage_file}: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description='Generate coverage plot from samtools coverage TSV output',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__
+    )
+    parser.add_argument(
+        'coverage_tsv',
+        type=Path,
+        help='Coverage TSV file from samtools coverage'
+    )
+    parser.add_argument(
+        '--output',
+        type=Path,
+        required=True,
+        help='Output SVG file path'
+    )
+    parser.add_argument(
+        '--summary-json',
+        type=Path,
+        help='Optional path for coverage summary JSON file'
+    )
+    parser.add_argument(
+        '--min-coverage',
+        type=int,
+        default=0,
+        help='Minimum coverage threshold for reference line (default: 0, no line)'
+    )
+    return parser.parse_args()
+
+
+def generate_plot(
+    df: pd.DataFrame,
+    output_file: Path,
+    min_coverage: int = 0
+) -> dict:
+    """
+    Generate SVG coverage plot from coverage dataframe.
+
+    Args:
+        df: DataFrame from samtools coverage output
+        output_file: Path to save SVG
+        min_coverage: Optional minimum coverage threshold to display
+
+    Returns:
+        dict with plot status and statistics
+    """
+    if df.empty:
+        print("Warning: Empty coverage file", file=sys.stderr)
+        return {
+            "status": "empty",
+            "reason": "no coverage data"
+        }
+
+    # Get reference info from first row
+    try:
+        ref_name = df.iloc[0]['#rname']
+        end_pos = df.iloc[0]['endpos']
+    except (KeyError, IndexError) as e:
+        print(f"Error: Missing expected columns in coverage file: {e}", file=sys.stderr)
+        return {
+            "status": "error",
+            "reason": f"invalid coverage format: {str(e)}"
+        }
+
+    # Extract position and depth data
+    try:
+        positions = df['startpos'].values
+        depths = df['meandepth'].values
+    except KeyError as e:
+        print(f"Error: Expected columns not found: {e}", file=sys.stderr)
+        return {
+            "status": "error",
+            "reason": f"missing column: {str(e)}"
+        }
+
+    # Calculate statistics
+    valid_depths = depths[depths > 0]
+    mean_depth = float(np.mean(valid_depths)) if len(valid_depths) > 0 else 0.0
+    max_depth = float(np.max(depths)) if len(depths) > 0 else 0.0
+    covered_bases = int(np.sum(depths > 0))
+    total_bases = len(depths)
+    coverage_pct = (covered_bases / total_bases * 100) if total_bases > 0 else 0.0
+
+    # Create figure
+    fig, ax = plt.subplots(figsize=(14, 6), dpi=100)
+
+    # Plot coverage as filled area chart
+    ax.fill_between(positions, depths, alpha=0.6, color='steelblue', label='Coverage depth')
+    ax.plot(positions, depths, color='darkblue', linewidth=0.8, alpha=0.7)
+
+    # Add minimum coverage threshold line if specified
+    if min_coverage > 0:
+        ax.axhline(
+            y=min_coverage,
+            color='red',
+            linestyle='--',
+            linewidth=1.5,
+            label=f'Min depth threshold ({min_coverage}x)',
+            alpha=0.7
+        )
+
+    # Formatting
+    ax.set_xlabel('Reference Position (bp)', fontsize=12, fontweight='bold')
+    ax.set_ylabel('Coverage Depth (reads)', fontsize=12, fontweight='bold')
+    ax.set_title(
+        f'Coverage Profile: {ref_name}\n({int(end_pos):,} bp)',
+        fontsize=14,
+        fontweight='bold',
+        pad=20
+    )
+    ax.grid(True, alpha=0.3, linestyle=':')
+    ax.legend(loc='upper right', fontsize=10)
+
+    # Format axes with thousand separators
+    ax.ticklabel_format(style='plain', axis='x')
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'{int(x):,}'))
+
+    # Add statistics box
+    stats_text = (
+        f'Mean Depth: {mean_depth:.1f}x\n'
+        f'Max Depth: {max_depth:.1f}x\n'
+        f'Coverage: {coverage_pct:.1f}%\n'
+        f'Covered Bases: {covered_bases:,} / {total_bases:,}'
+    )
+    ax.text(
+        0.98,
+        0.97,
+        stats_text,
+        transform=ax.transAxes,
+        fontsize=10,
+        verticalalignment='top',
+        horizontalalignment='right',
+        bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.8)
+    )
+
+    plt.tight_layout()
+
+    # Save as SVG
+    try:
+        fig.savefig(output_file, format='svg', dpi=100)
+        plt.close(fig)
+        print(f"Coverage plot saved to: {output_file}")
+    except Exception as e:
+        print(f"Error saving plot to {output_file}: {e}", file=sys.stderr)
+        plt.close(fig)
+        return {
+            "status": "error",
+            "reason": f"failed to save SVG: {str(e)}"
+        }
+
+    return {
+        "status": "ok",
+        "reference": str(ref_name),
+        "reference_length": int(end_pos),
+        "mean_depth": round(mean_depth, 2),
+        "max_depth": round(max_depth, 2),
+        "coverage_pct": round(coverage_pct, 2),
+        "covered_bases": int(covered_bases),
+        "total_bases": int(total_bases),
+        "output_file": str(output_file.absolute())
+    }
+
+
+def main():
+    args = parse_args()
+
+    # Validate input file
+    if not args.coverage_tsv.exists():
+        print(f"Error: Coverage file not found: {args.coverage_tsv}", file=sys.stderr)
+        sys.exit(1)
+
+    # Read coverage data
+    print(f"Reading coverage data from: {args.coverage_tsv}")
+    df = read_coverage_tsv(args.coverage_tsv)
+    print(f"Loaded {len(df)} coverage rows")
+
+    # Generate plot
+    print(f"Generating coverage plot: {args.output}")
+    summary = generate_plot(df, args.output, min_coverage=args.min_coverage)
+
+    # Write summary JSON if requested
+    if args.summary_json:
+        try:
+            args.summary_json.parent.mkdir(parents=True, exist_ok=True)
+            with open(args.summary_json, 'w') as f:
+                json.dump(summary, f, indent=2)
+            print(f"Coverage summary saved to: {args.summary_json}")
+        except Exception as e:
+            print(f"Warning: Could not write summary JSON: {e}", file=sys.stderr)
+
+    # Exit with error if plot generation failed
+    if summary["status"] != "ok":
+        print(f"Error: Plot generation failed: {summary.get('reason', 'unknown')}", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"✓ Successfully generated coverage plot for {summary['reference']}")
+
+
+if __name__ == '__main__':
+    main()

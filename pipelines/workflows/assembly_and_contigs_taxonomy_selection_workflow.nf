@@ -23,6 +23,7 @@ include { RUN_METASPADES } from '../modules/run_metaspades'
 include { BUILD_MINIMAP2_INDEX as BUILD_RAT_MINIMAP2_INDEX } from '../modules/build_minimap2_index'
 include { SCREEN_ASSEMBLY_CONTIGS_WITH_MINIMAP2 } from '../modules/screen_assembly_contigs_with_minimap2'
 include { REMAP_CONSENSUS_COVERAGE } from '../modules/remap_consensus_coverage'
+include { GENERATE_CONSENSUS_COVERAGE_PLOTS } from '../modules/generate_consensus_coverage_plots'
 include { BUILD_BOWTIE2_CONSENSUS_INDEX } from '../modules/build_bowtie2_consensus_index'
 include { BUILD_BOWTIE2_REFERENCE_INDEX } from '../modules/build_bowtie2_reference_index'
 include { MAP_DEPLETED_READS_BOWTIE2_CONSENSUS } from '../modules/map_depleted_reads_bowtie2'
@@ -242,6 +243,9 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
 
     remapSummaries = REMAP_CONSENSUS_COVERAGE(remapInputs)
 
+    // Generate consensus coverage plots
+    coveragePlots = GENERATE_CONSENSUS_COVERAGE_PLOTS(remapSummaries.coverage_tsv)
+
     // Build bowtie2 indexes for consensus sequences
     consensusIndexInputs = remapSummaries.consensus
     bowtie2ConsensusIndexes = BUILD_BOWTIE2_CONSENSUS_INDEX(consensusIndexInputs)
@@ -381,6 +385,7 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
 
     emit:
     contig_hits = screenedAssemblies.contig_hits
+    coverage_plots = coveragePlots.coverage_plot
     selected_candidates = selectedCandidates.selected_candidates
     final_status = selectedCandidates.final_status
     selected_results = selectedResults.selected_results
@@ -425,6 +430,7 @@ workflow RUN_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION {
     emit:
     validated_manifest = validatedManifest
     contig_hits = core.contig_hits
+    coverage_plots = core.coverage_plots
     selected_candidates = core.selected_candidates
     final_status = core.final_status
     selected_results = core.selected_results

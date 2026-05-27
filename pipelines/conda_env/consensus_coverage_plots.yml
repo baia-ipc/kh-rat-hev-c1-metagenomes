@@ -1,0 +1,9 @@
+name: consensus_coverage_plots
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pandas
+  - matplotlib
+  - numpy
