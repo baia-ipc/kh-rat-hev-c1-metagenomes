@@ -243,9 +243,6 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
 
     remapSummaries = REMAP_CONSENSUS_COVERAGE(remapInputs)
 
-    // Generate consensus coverage plots
-    coveragePlots = GENERATE_CONSENSUS_COVERAGE_PLOTS(remapSummaries.coverage_tsv)
-
     // Build bowtie2 indexes for consensus sequences
     consensusIndexInputs = remapSummaries.consensus
     bowtie2ConsensusIndexes = BUILD_BOWTIE2_CONSENSUS_INDEX(consensusIndexInputs)
@@ -269,6 +266,20 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
         }
 
     consensusMappedBams = MAP_DEPLETED_READS_BOWTIE2_CONSENSUS(consensusMappingInputs)
+
+    // Generate consensus coverage plots from 4c BAM
+    coveragePlotInputs = consensusMappedBams.mapped_bam
+        .combine(remapSummaries.consensus, by: [0, 1])
+        .map {
+            sample_id,
+            assembler,
+            consensus_bam,
+            consensus_bai,
+            consensus_fasta ->
+                tuple(sample_id, assembler, consensus_bam, consensus_bai, consensus_fasta)
+        }
+
+    coveragePlots = GENERATE_CONSENSUS_COVERAGE_PLOTS(coveragePlotInputs)
 
     // Build bowtie2 index for reference - use the same reference as hevPanelFile
     hevReferenceFile = hevPanelFile

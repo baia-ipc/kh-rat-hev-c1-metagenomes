@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """
-Generate coverage plots from samtools coverage TSV output.
+Generate coverage plots from consensus BAM and FASTA files.
 
-Input: Coverage TSV (from samtools coverage)
+Input: Consensus BAM file (reads mapped to consensus) + consensus FASTA
 Output: SVG plot showing coverage depth across consensus sequence
 
 Usage:
-    python generate_consensus_coverage_plots.py <coverage.tsv> \
+    python generate_consensus_coverage_plots.py <consensus.bam> <consensus.fasta> \
         --output <output.svg> \
         [--summary-json <summary.json>]
 """
 
 import argparse
 import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 try:
@@ -22,30 +24,65 @@ try:
     import numpy as np
 except ImportError as e:
     print(f"Error: Missing required packages. Install with:", file=sys.stderr)
-    print("conda install pandas matplotlib numpy", file=sys.stderr)
+    print("conda install pandas matplotlib numpy samtools", file=sys.stderr)
     sys.exit(1)
 
 
-def read_coverage_tsv(coverage_file: Path) -> pd.DataFrame:
-    """Read samtools coverage output TSV file."""
+def generate_coverage_from_bam(bam_file: Path) -> pd.DataFrame:
+    """Generate coverage TSV from BAM file using samtools coverage."""
     try:
-        df = pd.read_csv(coverage_file, sep='\t')
+        result = subprocess.run(
+            ['samtools', 'coverage', str(bam_file)],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        # Parse samtools coverage output
+        lines = result.stdout.strip().split('\n')
+        if not lines:
+            raise ValueError("samtools coverage returned empty output")
+
+        # Read into DataFrame
+        from io import StringIO
+        df = pd.read_csv(StringIO(result.stdout), sep='\t')
         return df
-    except Exception as e:
-        print(f"Error reading coverage file {coverage_file}: {e}", file=sys.stderr)
+    except subprocess.CalledProcessError as e:
+        print(f"Error running samtools coverage: {e.stderr}", file=sys.stderr)
         sys.exit(1)
+    except Exception as e:
+        print(f"Error generating coverage from BAM {bam_file}: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+def read_consensus_fasta_length(fasta_file: Path) -> int:
+    """Get consensus sequence length from FASTA file."""
+    try:
+        total_length = 0
+        with open(fasta_file, 'r') as f:
+            for line in f:
+                if not line.startswith('>'):
+                    total_length += len(line.strip())
+        return total_length
+    except Exception as e:
+        print(f"Error reading FASTA file {fasta_file}: {e}", file=sys.stderr)
+        return 0
 
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description='Generate coverage plot from samtools coverage TSV output',
+        description='Generate coverage plot from consensus BAM and FASTA files',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__
     )
     parser.add_argument(
-        'coverage_tsv',
+        'bam_file',
         type=Path,
-        help='Coverage TSV file from samtools coverage'
+        help='Consensus BAM file (reads mapped to consensus sequence)'
+    )
+    parser.add_argument(
+        'fasta_file',
+        type=Path,
+        help='Consensus FASTA file (reference sequence)'
     )
     parser.add_argument(
         '--output',
@@ -203,15 +240,18 @@ def generate_plot(
 def main():
     args = parse_args()
 
-    # Validate input file
-    if not args.coverage_tsv.exists():
-        print(f"Error: Coverage file not found: {args.coverage_tsv}", file=sys.stderr)
+    # Validate input files
+    if not args.bam_file.exists():
+        print(f"Error: BAM file not found: {args.bam_file}", file=sys.stderr)
+        sys.exit(1)
+    if not args.fasta_file.exists():
+        print(f"Error: FASTA file not found: {args.fasta_file}", file=sys.stderr)
         sys.exit(1)
 
-    # Read coverage data
-    print(f"Reading coverage data from: {args.coverage_tsv}")
-    df = read_coverage_tsv(args.coverage_tsv)
-    print(f"Loaded {len(df)} coverage rows")
+    # Generate coverage from BAM using samtools
+    print(f"Generating coverage from BAM: {args.bam_file}")
+    df = generate_coverage_from_bam(args.bam_file)
+    print(f"Generated {len(df)} coverage rows from BAM")
 
     # Generate plot
     print(f"Generating coverage plot: {args.output}")
