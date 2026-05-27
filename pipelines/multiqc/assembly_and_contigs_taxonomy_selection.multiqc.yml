@@ -65,12 +65,18 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Sample ID"
+  consensus_coverage_plots:
+    plot_type: "html"
+    section_name: "Consensus Coverage Plots"
+    description: "Per-position read coverage depth across consensus sequences generated for each sample"
 
 sp:
   methods_summary:
     fn: "assembly_and_contigs_taxonomy_selection.methods_summary.html"
   pipeline_diagram:
     fn: "assembly_and_contigs_taxonomy_selection.pipeline_diagram.html"
+  consensus_coverage_plots:
+    fn: "consensus_coverage_plots_gallery.html"
   versions_table:
     fn: "assembly_and_contigs_taxonomy_selection.software_versions.multiqc.tsv"
   output_locations_table:

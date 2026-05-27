@@ -24,6 +24,8 @@ include { BUILD_MINIMAP2_INDEX as BUILD_RAT_MINIMAP2_INDEX } from '../modules/bu
 include { SCREEN_ASSEMBLY_CONTIGS_WITH_MINIMAP2 } from '../modules/screen_assembly_contigs_with_minimap2'
 include { REMAP_CONSENSUS_COVERAGE } from '../modules/remap_consensus_coverage'
 include { GENERATE_CONSENSUS_COVERAGE_PLOTS } from '../modules/generate_consensus_coverage_plots'
+include { CREATE_CONSENSUS_COVERAGE_PLOTS_GALLERY } from '../modules/create_consensus_coverage_plots_gallery'
+include { EMBED_COVERAGE_PLOTS_IN_REPORT } from '../modules/embed_coverage_plots_in_report'
 include { BUILD_BOWTIE2_CONSENSUS_INDEX } from '../modules/build_bowtie2_consensus_index'
 include { BUILD_BOWTIE2_REFERENCE_INDEX } from '../modules/build_bowtie2_reference_index'
 include { MAP_DEPLETED_READS_BOWTIE2_CONSENSUS } from '../modules/map_depleted_reads_bowtie2'
@@ -281,6 +283,11 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
 
     coveragePlots = GENERATE_CONSENSUS_COVERAGE_PLOTS(coveragePlotInputs)
 
+    // Create coverage plots gallery for report
+    coveragePlotsGallery = CREATE_CONSENSUS_COVERAGE_PLOTS_GALLERY(
+        Channel.fromPath("${params.taxonomy_assembly_coverage_plot_dir}")
+    )
+
     // Build bowtie2 index for reference - use the same reference as hevPanelFile
     hevReferenceFile = hevPanelFile
     bowtie2ReferenceIndex = BUILD_BOWTIE2_REFERENCE_INDEX(Channel.of(hevReferenceFile))
@@ -386,12 +393,19 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
             multiqcInputs.metaspades_results_tsv,
             multiqcInputs.software_versions_tsv,
             mergedReadCounts.merged_tsv,
+            coveragePlotsGallery.gallery_html,
         )
         .collect()
 
     multiqcReport = RUN_TAXONOMY_ASSEMBLY_MULTIQC_REPORT(
         multiqcConfig,
         stagedMultiqcInputs,
+    )
+
+    // Embed coverage plots into the main report
+    finalReport = EMBED_COVERAGE_PLOTS_IN_REPORT(
+        multiqcReport.report_html,
+        coveragePlotsGallery.gallery_html
     )
 
     emit:
@@ -401,7 +415,7 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
     final_status = selectedCandidates.final_status
     selected_results = selectedResults.selected_results
     merged_read_counts = mergedReadCounts.merged_tsv
-    multiqc_report = multiqcReport.report_html
+    multiqc_report = finalReport.report_with_plots
 }
 
 workflow RUN_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION {

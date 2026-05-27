@@ -27,8 +27,8 @@ process GENERATE_CONSENSUS_COVERAGE_PLOTS {
     script:
     """
     python3 ${projectDir}/../scripts/taxonomy_assembly/generate_consensus_coverage_plots.py \\
-        ${consensus_bam.inspect()} \\
-        ${consensus_fasta.inspect()} \\
+        ${consensus_bam} \\
+        ${consensus_fasta} \\
         --output "${sample_id}.${assembler}.coverage.svg" \\
         --summary-json "${sample_id}.${assembler}.coverage_summary.json"
     """

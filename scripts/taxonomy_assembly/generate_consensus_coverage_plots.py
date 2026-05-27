@@ -200,13 +200,13 @@ def generate_plot(
         f'Covered Bases: {covered_bases:,} / {total_bases:,}'
     )
     ax.text(
-        0.98,
+        0.02,
         0.97,
         stats_text,
         transform=ax.transAxes,
         fontsize=10,
         verticalalignment='top',
-        horizontalalignment='right',
+        horizontalalignment='left',
         bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.8)
     )
 
