@@ -25,6 +25,7 @@ Arguments:
 Options:
     -m --methods-html PATH             Write the HTML methods section to PATH.
     -d --diagram-html PATH             Write the HTML diagram section to PATH.
+    -c --coverage-plots-html PATH      Write the coverage plots HTML gallery to PATH.
     -l --locations-tsv PATH            Write the output-locations TSV to PATH.
     -x --taxonomy-summary-tsv PATH     Write the contig-taxonomy summary TSV to PATH.
     --megahit-taxonomy-summary-tsv PATH
@@ -129,6 +130,33 @@ def write_pipeline_diagram_html(diagram_svg: str, diagram_html: str) -> None:
         ]
     )
     pathlib.Path(diagram_html).write_text(html, encoding="utf-8")
+
+
+def write_coverage_plots_html(coverage_plots_html: str) -> None:
+    svg_files = sorted(pathlib.Path(".").glob("*.coverage.svg"))
+    if not svg_files:
+        sections = ["<p>No coverage plots available.</p>"]
+    else:
+        sections = []
+        for svg_path in svg_files:
+            label = svg_path.stem.replace(".coverage", "")
+            svg_markup = read_svg_markup(str(svg_path))
+            sections.append(
+                f'<h3 style="margin-top:2em">{label}</h3>\n'
+                f'<div style="max-width:1200px;margin:0 auto">\n{svg_markup}\n</div>'
+            )
+    html = "\n".join(
+        [
+            "<!--",
+            "id: consensus_coverage_plots",
+            'section_name: "Consensus Coverage Plots"',
+            'description: "Per-sample coverage depth across consensus sequences"',
+            "-->",
+            *sections,
+            "",
+        ]
+    )
+    pathlib.Path(coverage_plots_html).write_text(html, encoding="utf-8")
 
 
 def read_tsv(path: pathlib.Path) -> list[dict[str, str]]:
@@ -740,6 +768,7 @@ def prepare_multiqc_inputs(
     classifier_db: str,
     methods_html: str,
     diagram_html: str,
+    coverage_plots_html: str | None,
     locations_tsv: str,
     taxonomy_summary_tsv: str,
     megahit_taxonomy_summary_tsv: str,
@@ -760,6 +789,8 @@ def prepare_multiqc_inputs(
 ) -> int:
     write_methods_html(methods_md, methods_html)
     write_pipeline_diagram_html(diagram_svg, diagram_html)
+    if coverage_plots_html:
+        write_coverage_plots_html(coverage_plots_html)
     write_locations_tsv(
         locations_tsv,
         report_path,
@@ -868,6 +899,7 @@ if __name__ == "__main__":
     classifier_db = str(arguments["<classifier_db>"])
     methods_html = require_option(arguments["--methods-html"], "--methods-html")
     diagram_html = require_option(arguments["--diagram-html"], "--diagram-html")
+    coverage_plots_html = arguments["--coverage-plots-html"] or None
     locations_tsv = require_option(arguments["--locations-tsv"], "--locations-tsv")
     taxonomy_summary_tsv = require_option(arguments["--taxonomy-summary-tsv"], "--taxonomy-summary-tsv")
     megahit_taxonomy_summary_tsv = require_option(
@@ -914,6 +946,7 @@ if __name__ == "__main__":
             classifier_db=classifier_db,
             methods_html=methods_html,
             diagram_html=diagram_html,
+            coverage_plots_html=coverage_plots_html,
             locations_tsv=locations_tsv,
             taxonomy_summary_tsv=taxonomy_summary_tsv,
             megahit_taxonomy_summary_tsv=megahit_taxonomy_summary_tsv,

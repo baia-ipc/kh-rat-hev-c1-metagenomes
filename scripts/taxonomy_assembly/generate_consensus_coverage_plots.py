@@ -192,7 +192,7 @@ def generate_plot(
     ax.ticklabel_format(style='plain', axis='x')
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'{int(x):,}'))
 
-    # Add statistics box
+    # Add statistics box (lower left to avoid legend overlap)
     stats_text = (
         f'Mean Depth: {mean_depth:.1f}x\n'
         f'Max Depth: {max_depth:.1f}x\n'
@@ -201,7 +201,7 @@ def generate_plot(
     )
     ax.text(
         0.02,
-        0.97,
+        0.95,
         stats_text,
         transform=ax.transAxes,
         fontsize=10,

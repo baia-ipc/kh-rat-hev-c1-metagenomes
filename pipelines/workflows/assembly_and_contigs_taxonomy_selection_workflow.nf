@@ -368,11 +368,15 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
             .map { sample_id, assembler, summary_tsv, summary_json -> summary_tsv }
             .collect(),
         selectedCandidates.selected_candidates,
+        coveragePlots.coverage_plot
+            .map { sample_id, assembler, svg -> svg }
+            .collect(),
     )
 
     stagedMultiqcInputs = multiqcInputs.methods_html
         .mix(
             multiqcInputs.diagram_html,
+            multiqcInputs.coverage_plots_html,
             multiqcInputs.locations_tsv,
             multiqcInputs.taxonomy_summary_tsv,
             multiqcInputs.metaspades_taxonomy_summary_tsv,
