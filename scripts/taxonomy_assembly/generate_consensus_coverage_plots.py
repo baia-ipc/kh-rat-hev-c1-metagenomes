@@ -158,8 +158,9 @@ def generate_plot(
     total_bases = len(depths)
     coverage_pct = (covered_bases / total_bases * 100) if total_bases > 0 else 0.0
 
-    # Create figure
+    # Create figure with extra top margin for stats box
     fig, ax = plt.subplots(figsize=(14, 6), dpi=100)
+    fig.subplots_adjust(top=0.72, left=0.09, right=0.97, bottom=0.12)
 
     # Plot coverage as filled area chart
     ax.fill_between(positions, depths, alpha=0.6, color='steelblue', label='Coverage depth')
@@ -183,7 +184,7 @@ def generate_plot(
         f'Coverage Profile: {ref_name}\n({int(end_pos):,} bp)',
         fontsize=14,
         fontweight='bold',
-        pad=20
+        pad=10
     )
     ax.grid(True, alpha=0.3, linestyle=':')
     ax.legend(loc='upper right', fontsize=10)
@@ -192,25 +193,21 @@ def generate_plot(
     ax.ticklabel_format(style='plain', axis='x')
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'{int(x):,}'))
 
-    # Add statistics box (bottom left to avoid ylabel overlap)
+    # Stats box above the plot, left-aligned, outside axes
     stats_text = (
         f'Mean Depth: {mean_depth:.1f}x\n'
         f'Max Depth: {max_depth:.1f}x\n'
         f'Coverage: {coverage_pct:.1f}%\n'
         f'Covered Bases: {covered_bases:,} / {total_bases:,}'
     )
-    ax.text(
-        0.02,
-        0.15,
+    fig.text(
+        0.09, 0.87,
         stats_text,
-        transform=ax.transAxes,
         fontsize=10,
-        verticalalignment='bottom',
+        verticalalignment='top',
         horizontalalignment='left',
         bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.8)
     )
-
-    plt.tight_layout()
 
     # Save as SVG
     try:
