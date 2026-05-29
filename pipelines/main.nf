@@ -4,8 +4,8 @@
  * Method:
  * - reads the reference manifest
  * - checks whether required reference assets are available
- * - calls `PREP_REFDATA` when references are missing and auto-preparation is
- *   enabled
+ * - calls `PREP_REFDATA` when references are missing and auto-preparation is enabled
+ * - calls `PREP_TREE_REFDATA` when tree reference sequences are missing
  * - runs the shared input-QC workflow after the reference gate succeeds
  * - runs the shared host-depletion workflow on trimmed reads
  *
@@ -60,6 +60,11 @@ def missingReferenceRows(List<Map> rows) {
     }
 }
 
+def treeRefdataMissing() {
+    def treeDir = runtimePath(params.tree_refdata_dir)
+    !treeDir.exists() || !treeDir.isDirectory() || ((treeDir.listFiles() ?: []) as List).isEmpty()
+}
+
 workflow MAIN_PIPELINE {
     main:
     def manifestRows = readReferenceManifest()
@@ -81,8 +86,12 @@ workflow MAIN_PIPELINE {
         log.info "All reference assets required by `${params.reference_manifest}` are already available under `${params.refdata_dir}`. Skipping refdata prep."
     }
 
-    log.info "Launching the tree-refdata-preparation workflow from the main pipeline."
-    PREP_TREE_REFDATA()
+    if (treeRefdataMissing()) {
+        log.info "Tree reference sequences not found under `${params.tree_refdata_dir}`. Running tree refdata prep."
+        PREP_TREE_REFDATA()
+    } else {
+        log.info "Tree reference sequences already available under `${params.tree_refdata_dir}`. Skipping tree refdata prep."
+    }
 
     log.info "Standalone analyses and the main pipeline share the same run-local output contract. Refdata stays under `${params.refdata_dir}`."
     log.info 'Launching the shared input-QC workflow from the main pipeline.'
