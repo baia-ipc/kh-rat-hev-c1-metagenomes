@@ -3,7 +3,10 @@
  *
  * Method:
  * - maps trimmed reads back to the sample-specific draft
- * - calls variants and emits a depth-masked consensus
+ * - polishes the draft with Pilon to correct base/indel assembly errors
+ *   (including frame-disrupting indels at the contig tips), then re-maps the
+ *   reads to the polished sequence and N-masks positions below the minimum
+ *   depth so the published consensus keeps full length without low-confidence ends
  * - summarizes reference-wide breadth/depth plus draft-remap QC metrics for candidate comparison
  *
  * Usage:
@@ -13,6 +16,7 @@
  */
 process REMAP_CONSENSUS_COVERAGE {
     label 'taxonomy_assembly_tool'
+    memory '40 GB'
     conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_remap_dir}", mode: 'copy', overwrite: true, pattern: "remap/**", saveAs: { file -> file.replace('remap/', '') }
     publishDir "${launchDir}/${params.taxonomy_assembly_coverage_dir}", mode: 'copy', overwrite: true, pattern: "coverage/**", saveAs: { file -> file.replace('coverage/', '') }
@@ -28,12 +32,13 @@ process REMAP_CONSENSUS_COVERAGE {
 
     script:
     """
-    mkdir -p remap/${assembler} coverage/${assembler} metrics
+    mkdir -p remap/${assembler} coverage/${assembler} metrics pilon
 
     bam_path="remap/${assembler}/${sample_id}.${assembler}.sorted.bam"
     depth_path="coverage/${assembler}/${sample_id}.${assembler}.depth.tsv"
     coverage_path="coverage/${assembler}/${sample_id}.${assembler}.coverage.tsv"
     consensus_path="remap/${assembler}/${sample_id}.${assembler}.consensus.fasta"
+    changes_path="remap/${assembler}/${sample_id}.${assembler}.pilon.changes"
     lowdepth_bed="coverage/${assembler}/${sample_id}.${assembler}.lowdepth.bed"
 
     export DRAFT_SUMMARY_JSON=${draft_summary_json.inspect()}
@@ -48,16 +53,41 @@ PY
 
     if [[ "\$draft_status" == "ok" && -s ${draft_fasta.inspect()} ]]; then
       cp ${draft_fasta.inspect()} draft.fa
+
+      # Map reads to the raw draft; this alignment is Pilon's input.
       bwa index draft.fa
       bwa mem -t ${task.cpus} draft.fa ${trimmed_read1.inspect()} ${trimmed_read2.inspect()} | \\
+        samtools sort -o draft.sorted.bam
+      samtools index draft.sorted.bam
+
+      # Polish the draft with Pilon to correct base/indel assembly errors,
+      # including the frame-disrupting indels at the contig tips that GenBank flags.
+      pilon -Xmx${params.taxonomy_assembly_pilon_mem} \\
+        --genome draft.fa \\
+        --frags draft.sorted.bam \\
+        --fix ${params.taxonomy_assembly_pilon_fix} \\
+        --mindepth ${params.taxonomy_assembly_pilon_mindepth} \\
+        --changes \\
+        --outdir pilon \\
+        --output ${sample_id}.${assembler}.pilon
+      # Pilon appends a "pilon" tag to sequence names (joined with the name's
+      # existing separator, e.g. "|pilon"); restore the original draft names.
+      sed -E '/^>/s/[_|]pilon\$//' pilon/${sample_id}.${assembler}.pilon.fasta > consensus.unmasked.fa
+      cp pilon/${sample_id}.${assembler}.pilon.changes "\$changes_path"
+
+      # Re-map reads to the polished sequence so depth and N-masking use
+      # coordinates that match the final consensus (Pilon indels shift positions).
+      bwa index consensus.unmasked.fa
+      bwa mem -t ${task.cpus} consensus.unmasked.fa ${trimmed_read1.inspect()} ${trimmed_read2.inspect()} | \\
         samtools sort -o "\$bam_path"
       samtools index "\$bam_path"
       samtools depth -a "\$bam_path" > "\$depth_path"
       samtools coverage "\$bam_path" > "\$coverage_path"
       awk -v OFS='\\t' -v min_depth=${params.taxonomy_assembly_consensus_min_depth.inspect()} '{ if (\$3 < min_depth) print \$1, \$2-1, \$2 }' "\$depth_path" > "\$lowdepth_bed"
-      bcftools mpileup -Ou -f draft.fa "\$bam_path" | bcftools call -mv -Oz -o variants.vcf.gz
-      bcftools index variants.vcf.gz
-      bcftools consensus -f draft.fa -m "\$lowdepth_bed" variants.vcf.gz > "\$consensus_path"
+
+      # N-mask positions below the minimum depth: keep full length but flag
+      # the bases the read data cannot confidently support.
+      bedtools maskfasta -fi consensus.unmasked.fa -bed "\$lowdepth_bed" -fo "\$consensus_path"
     else
       : > "\$depth_path"
       printf 'rname\\tstartpos\\tendpos\\tnumreads\\tcovbases\\tcoverage\\tmeandepth\\tmeanbaseq\\tmeanmapq\\n' > "\$coverage_path"

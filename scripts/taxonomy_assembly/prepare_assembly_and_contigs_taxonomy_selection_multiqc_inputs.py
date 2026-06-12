@@ -267,6 +267,8 @@ def write_software_versions_tsv(
             "bwa",
             "samtools",
             "bcftools",
+            "pilon",
+            "bedtools",
             "python",
             "multiqc",
             "numpy",
