@@ -12,9 +12,9 @@
  */
 process RUN_TBLASTN_PROJECTION {
     tag { "${sample_id}:${assembler}" }
-    label 'annotation_light'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_tblastn_dir}", mode: 'copy', overwrite: true
+    label 'polishing_and_annotation_light'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_tblastn_dir}", mode: 'copy', overwrite: true
 
     input:
     tuple val(sample_id), val(assembler), path(consensus_fasta)
@@ -35,7 +35,7 @@ process RUN_TBLASTN_PROJECTION {
     tblastn \\
       -query ${reference_proteins} \\
       -subject ${consensus_fasta} \\
-      -evalue ${params.annotation_tblastn_e_value} \\
+      -evalue ${params.polishing_and_annotation_tblastn_e_value} \\
       -outfmt '6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen' \\
       > ${sample_id}.${assembler}.tblastn.tsv
 
@@ -45,9 +45,9 @@ process RUN_TBLASTN_PROJECTION {
       --hits ${sample_id}.${assembler}.tblastn.tsv \\
       --reference-features ${reference_features_tsv} \\
       --summary-tsv ${sample_id}.${assembler}.tblastn.summary.tsv \\
-      --full-subject-cov ${params.annotation_tblastn_full_subject_cov} \\
-      --full-identity ${params.annotation_tblastn_full_identity} \\
-      --partial-subject-cov ${params.annotation_tblastn_partial_subject_cov} \\
-      --partial-identity ${params.annotation_tblastn_partial_identity}
+      --full-subject-cov ${params.polishing_and_annotation_tblastn_full_subject_cov} \\
+      --full-identity ${params.polishing_and_annotation_tblastn_full_identity} \\
+      --partial-subject-cov ${params.polishing_and_annotation_tblastn_partial_subject_cov} \\
+      --partial-identity ${params.polishing_and_annotation_tblastn_partial_identity}
     """
 }

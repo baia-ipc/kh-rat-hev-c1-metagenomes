@@ -7,5 +7,5 @@ hev_c1_parse_run_args "$@"
 hev_c1_run_nextflow \
     "${HEV_C1_WORKSPACE}" \
     "${HEV_C1_RUN_ID}" \
-    "pipelines/annotation.nf" \
+    "pipelines/phylogenetic_analysis.nf" \
     "${HEV_C1_EXTRA_ARGS[@]}"

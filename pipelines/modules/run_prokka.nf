@@ -13,9 +13,9 @@
  */
 process RUN_PROKKA {
     tag { "${sample_id}:${assembler}" }
-    label 'annotation_prokka'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_prokka_dir}", mode: 'copy', overwrite: true, pattern: "${sample_id}.${assembler}/**"
+    label 'polishing_and_annotation_prokka'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_prokka_dir}", mode: 'copy', overwrite: true, pattern: "${sample_id}.${assembler}/**"
 
     input:
     tuple val(sample_id), val(assembler), path(consensus_fasta)
@@ -36,15 +36,15 @@ process RUN_PROKKA {
     prokka \\
       --outdir ${sample_id}.${assembler} \\
       --prefix ${sample_id}.${assembler} \\
-      --kingdom ${params.annotation_prokka_kingdom} \\
-      --genus ${params.annotation_prokka_genus} \\
-      --species ${params.annotation_prokka_species} \\
+      --kingdom ${params.polishing_and_annotation_prokka_kingdom} \\
+      --genus ${params.polishing_and_annotation_prokka_genus} \\
+      --species ${params.polishing_and_annotation_prokka_species} \\
       --proteins ${reference_proteins} \\
-      --mincontiglen ${params.annotation_prokka_mincontiglen} \\
+      --mincontiglen ${params.polishing_and_annotation_prokka_mincontiglen} \\
       --cpus ${task.cpus} \\
       --force \\
       --quiet \\
-      ${params.annotation_prokka_extra_args} \\
+      ${params.polishing_and_annotation_prokka_extra_args} \\
       ${consensus_fasta}
     """
 }

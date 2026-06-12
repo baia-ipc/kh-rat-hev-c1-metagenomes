@@ -14,9 +14,9 @@
  *
  */
 process BUILD_FEATURE_PRESENCE_TABLE {
-    label 'annotation_light'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_features_dir}", mode: 'copy', overwrite: true
+    label 'polishing_and_annotation_light'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_features_dir}", mode: 'copy', overwrite: true
 
     input:
     path(reference_features_tsv)
@@ -37,7 +37,7 @@ process BUILD_FEATURE_PRESENCE_TABLE {
       --presence-multiqc-tsv annotation.feature_presence.multiqc.tsv \\
       --per-sample-tsv annotation.per_sample_summary.tsv \\
       --per-sample-multiqc-tsv annotation.per_sample_summary.multiqc.tsv \\
-      --match-mode ${params.annotation_match_mode} \\
+      --match-mode ${params.polishing_and_annotation_match_mode} \\
       ${gffArgs}
     """
 }

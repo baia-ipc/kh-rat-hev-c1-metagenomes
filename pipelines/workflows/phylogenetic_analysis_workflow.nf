@@ -32,6 +32,37 @@ def runtimeRelativePath(relativePath) {
     new File(launchDir.toString(), relativePath.toString()).canonicalPath
 }
 
+def resolvePhyloCandidatesTsv() {
+    // Prefer the frame-restored candidates emitted by polishing-and-annotation
+    // so the tree is built on the corrected sequences; fall back to the raw
+    // assembly candidates when polishing has not been run.
+    if (params.containsKey('phylogenetic_analysis_candidates_tsv') && params.phylogenetic_analysis_candidates_tsv) {
+        def explicit = file(runtimeRelativePath(params.phylogenetic_analysis_candidates_tsv.toString()))
+        if (!explicit.exists()) {
+            error("Configured `phylogenetic_analysis_candidates_tsv` does not exist: ${explicit}")
+        }
+        return explicit
+    }
+    def corrected = file(runtimeRelativePath("${params.polishing_and_annotation_submission_dir}/corrected_selected_candidates.tsv"))
+    if (corrected.exists()) {
+        return corrected
+    }
+    def fallbacks = [
+        params.taxonomy_assembly_metrics_dir,
+        'outs/4b_assembly_and_contigs_taxonomy_selection/6_metrics',
+        'outs/4a_reads_taxonomy_selection_and_assembly/6_metrics',
+    ].findAll { it != null }.collect { dir -> file(runtimeRelativePath("${dir}/selected_candidates.tsv")) }
+    def existing = fallbacks.find { it.exists() }
+    if (!existing) {
+        error(
+            "Could not find a candidates TSV for phylogenetics. Expected the " +
+            "frame-restored `${params.polishing_and_annotation_submission_dir}/corrected_selected_candidates.tsv` " +
+            "(run polishing-and-annotation first) or a raw `selected_candidates.tsv` under the assembly metrics dir."
+        )
+    }
+    return existing
+}
+
 workflow PHYLOGENETIC_ANALYSIS {
     take:
     selected_candidates_tsv
@@ -132,4 +163,23 @@ workflow PHYLOGENETIC_ANALYSIS {
     tree_contree = tree.contree
     tree_model_info = tree.model_info
     multiqc_report = multiqcReport.report_html
+}
+
+
+workflow RUN_PHYLOGENETIC_ANALYSIS {
+    main:
+    selectedCandidatesTsv = resolvePhyloCandidatesTsv()
+    log.info "Building the phylogeny from candidates listed in `${selectedCandidatesTsv}`."
+    PHYLOGENETIC_ANALYSIS(Channel.of(selectedCandidatesTsv), params.tree_refdata_dir)
+
+    emit:
+    filtered_consensus  = PHYLOGENETIC_ANALYSIS.out.filtered_consensus
+    consensus_selection = PHYLOGENETIC_ANALYSIS.out.consensus_selection
+    alignment           = PHYLOGENETIC_ANALYSIS.out.alignment
+    trimmed             = PHYLOGENETIC_ANALYSIS.out.trimmed
+    tree_newick         = PHYLOGENETIC_ANALYSIS.out.tree_newick
+    tree_nexus          = PHYLOGENETIC_ANALYSIS.out.tree_nexus
+    tree_contree        = PHYLOGENETIC_ANALYSIS.out.tree_contree
+    tree_model_info     = PHYLOGENETIC_ANALYSIS.out.tree_model_info
+    multiqc_report      = PHYLOGENETIC_ANALYSIS.out.multiqc_report
 }

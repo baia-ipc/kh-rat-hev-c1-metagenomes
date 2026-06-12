@@ -14,9 +14,9 @@
  *
  */
 process EXTRACT_REFERENCE_PROTEINS {
-    label 'annotation_light'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_refcache_dir}", mode: 'copy', overwrite: true
+    label 'polishing_and_annotation_light'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_refcache_dir}", mode: 'copy', overwrite: true
 
     input:
     path(reference_gb)

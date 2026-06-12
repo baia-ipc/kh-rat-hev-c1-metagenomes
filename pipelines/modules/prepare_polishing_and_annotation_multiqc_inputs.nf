@@ -7,14 +7,14 @@
  * - stages the feature-presence and per-sample summary TSVs under MultiQC-discoverable names
  *
  * Usage:
- *   Import `PREPARE_ANNOTATION_MULTIQC_INPUTS` after the feature presence table has
+ *   Import `PREPARE_POLISHING_AND_ANNOTATION_MULTIQC_INPUTS` after the feature presence table has
  *   been built.
  *
  */
-process PREPARE_ANNOTATION_MULTIQC_INPUTS {
-    label 'annotation_light'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_multiqc_inputs_dir}", mode: 'copy', overwrite: true
+process PREPARE_POLISHING_AND_ANNOTATION_MULTIQC_INPUTS {
+    label 'polishing_and_annotation_light'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_multiqc_inputs_dir}", mode: 'copy', overwrite: true
 
     input:
     path(methods_md)
@@ -36,11 +36,11 @@ process PREPARE_ANNOTATION_MULTIQC_INPUTS {
 
     script:
     """
-    python3 ${projectDir}/../scripts/annotation/prepare_annotation_multiqc_inputs.py \\
+    python3 ${projectDir}/../scripts/annotation/prepare_polishing_and_annotation_multiqc_inputs.py \\
       ${methods_md.inspect()} \\
       ${diagram_svg.inspect()} \\
-      ${"${projectDir}/../${params.annotation_env}".inspect()} \\
-      ${params.annotation_reference_accession.inspect()} \\
+      ${"${projectDir}/../${params.polishing_and_annotation_env}".inspect()} \\
+      ${params.polishing_and_annotation_reference_accession.inspect()} \\
       ${reference_features_tsv.inspect()} \\
       ${feature_presence_tsv.inspect()} \\
       ${per_sample_summary_tsv.inspect()} \\

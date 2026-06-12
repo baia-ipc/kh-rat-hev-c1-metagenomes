@@ -15,10 +15,10 @@
  */
 process BUILD_FINAL_GFF {
     tag { "${sample_id}:${assembler}" }
-    label 'annotation_light'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_liftoff_dir}/${sample_id}.${assembler}", mode: 'copy', overwrite: true, pattern: "${sample_id}.${assembler}.final.gff"
-    publishDir "${launchDir}/${params.annotation_results_gff_dir}", mode: 'copy', overwrite: true, pattern: "${sample_id}.${assembler}.final.gff"
+    label 'polishing_and_annotation_light'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_liftoff_dir}/${sample_id}.${assembler}", mode: 'copy', overwrite: true, pattern: "${sample_id}.${assembler}.final.gff"
+    publishDir "${launchDir}/${params.polishing_and_annotation_results_gff_dir}", mode: 'copy', overwrite: true, pattern: "${sample_id}.${assembler}.final.gff"
 
     input:
     tuple val(sample_id), val(assembler), path(consensus_fasta),

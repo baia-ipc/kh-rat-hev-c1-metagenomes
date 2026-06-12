@@ -28,6 +28,21 @@ thresholds (suffix <code>*t</code> when only tBLASTn supports the call),
 partial threshold. The Prokka de-novo matrix is retained as a supplementary
 section for traceability.</p>
 
+<p>Each consensus is then prepared for GenBank submission. CDS reading frames
+are restored with MACSE 2.07, which codon-aware aligns each canonical gene
+(ORF1/ORF2/ORF3) against the reference CDS and flags frameshift indels; the
+frame is repaired by inserting an N (an explicit ambiguity) at every flagged
+position, leaving genes that already translate cleanly untouched. The corrected
+consensus is re-projected with miniprot 0.18 to write a submission GFF in which
+each CDS carries its reading frame as <code>codon_start</code> and is marked
+5'/3'-partial only when its missing terminal residues cannot fit before the
+contig edge; such partial CDS are annotated from the contig boundary. Canonical
+genes are always retained; accessory ORFs (ORF4/ORF5/ORF6) are kept only when
+complete (Met start, no internal stops) and similar to the reference at the
+amino-acid level, and any CDS that would still translate with an internal stop
+is withheld for manual review. The curated GFF is converted to an NCBI 5-column
+feature table.</p>
+
 <p><strong>References:</strong></p>
 
 <p>Seemann T. Prokka: rapid prokaryotic genome annotation. <em>Bioinformatics</em>. 2014;30(14):2068-2069. https://doi.org/10.1093/bioinformatics/btu153</p>
@@ -37,6 +52,10 @@ section for traceability.</p>
 <p>Camacho C, Coulouris G, Avagyan V, et al. BLAST+: architecture and applications. <em>BMC Bioinformatics</em>. 2009;10:421. https://doi.org/10.1186/1471-2105-10-421</p>
 
 <p>Li H. Minimap2: pairwise alignment for nucleotide sequences. <em>Bioinformatics</em>. 2018;34(18):3094-3100. https://doi.org/10.1093/bioinformatics/bty191</p>
+
+<p>Li H. Protein-to-genome alignment with miniprot. <em>Bioinformatics</em>. 2023;39(1):btad014. https://doi.org/10.1093/bioinformatics/btad014</p>
+
+<p>Ranwez V, Douzery EJP, Cambon C, Chantret N, Delsuc F. MACSE v2: toolkit for the alignment of coding sequences accounting for frameshifts and stop codons. <em>Mol Biol Evol</em>. 2018;35(10):2582-2584. https://doi.org/10.1093/molbev/msy159</p>
 
 <p>Marçais G, Delcher AL, Phillippy AM, et al. MUMmer4: A fast and versatile genome alignment system. <em>PLoS Comput Biol</em>. 2018;14(1):e1005944. https://doi.org/10.1371/journal.pcbi.1005944</p>
 

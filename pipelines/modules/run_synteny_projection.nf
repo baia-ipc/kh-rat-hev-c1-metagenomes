@@ -13,9 +13,9 @@
  */
 process RUN_SYNTENY_PROJECTION {
     tag { "${sample_id}:${assembler}" }
-    label 'annotation_light'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_synteny_dir}", mode: 'copy', overwrite: true
+    label 'polishing_and_annotation_light'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_synteny_dir}", mode: 'copy', overwrite: true
 
     input:
     tuple val(sample_id), val(assembler), path(consensus_fasta)
@@ -33,7 +33,7 @@ process RUN_SYNTENY_PROJECTION {
     path("${sample_id}.${assembler}.dotplot.png"), emit: dotplot, optional: true
 
     script:
-    def emitDotplot = params.annotation_emit_dotplots ? '1' : '0'
+    def emitDotplot = params.polishing_and_annotation_emit_dotplots ? '1' : '0'
     """
     set -euo pipefail
 
@@ -50,8 +50,8 @@ process RUN_SYNTENY_PROJECTION {
       --consensus-fasta ${consensus_fasta} \\
       --feature-summary-tsv ${sample_id}.${assembler}.synteny.features.tsv \\
       --sample-summary-tsv ${sample_id}.${assembler}.synteny.sample.tsv \\
-      --min-block-identity ${params.annotation_synteny_min_block_identity} \\
-      --min-feature-cov ${params.annotation_synteny_min_feature_cov}
+      --min-block-identity ${params.polishing_and_annotation_synteny_min_block_identity} \\
+      --min-feature-cov ${params.polishing_and_annotation_synteny_min_feature_cov}
 
     if [[ "${emitDotplot}" == "1" ]]; then
       mkdir -p dotplot_tmp

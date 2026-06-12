@@ -12,9 +12,9 @@
  */
 process RUN_LIFTOFF {
     tag { "${sample_id}:${assembler}" }
-    label 'annotation_prokka'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_liftoff_dir}/${sample_id}.${assembler}", mode: 'copy', overwrite: true
+    label 'polishing_and_annotation_prokka'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_liftoff_dir}/${sample_id}.${assembler}", mode: 'copy', overwrite: true
 
     input:
     tuple val(sample_id), val(assembler), path(consensus_fasta)
@@ -41,8 +41,8 @@ process RUN_LIFTOFF {
       -dir liftoff_intermediate \\
       -copies \\
       -polish \\
-      -a ${params.annotation_liftoff_coverage} \\
-      -s ${params.annotation_liftoff_identity} \\
+      -a ${params.polishing_and_annotation_liftoff_coverage} \\
+      -s ${params.polishing_and_annotation_liftoff_identity} \\
       -p ${task.cpus} \\
       ${consensus_fasta} \\
       ${reference_fasta}
@@ -53,8 +53,8 @@ process RUN_LIFTOFF {
       --liftoff-gff ${sample_id}.${assembler}.liftoff.gff \\
       --unmapped ${sample_id}.${assembler}.liftoff.unmapped.txt \\
       --summary-tsv ${sample_id}.${assembler}.liftoff.summary.tsv \\
-      --full-coverage ${params.annotation_liftoff_full_coverage} \\
-      --full-identity ${params.annotation_liftoff_full_identity}
+      --full-coverage ${params.polishing_and_annotation_liftoff_full_coverage} \\
+      --full-identity ${params.polishing_and_annotation_liftoff_full_identity}
 
     rm -rf liftoff_intermediate
     """

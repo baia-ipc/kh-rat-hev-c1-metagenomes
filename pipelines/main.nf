@@ -22,7 +22,7 @@ include { RUN_INPUT_QC } from './workflows/input_qc_workflow'
 include { HOST_DEPLETION_CORE } from './workflows/host_depletion_workflow'
 include { ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE } from './workflows/assembly_and_contigs_taxonomy_selection_workflow'
 include { PHYLOGENETIC_ANALYSIS } from './workflows/phylogenetic_analysis_workflow'
-include { ANNOTATION_CORE } from './workflows/annotation_workflow'
+include { POLISHING_AND_ANNOTATION } from './workflows/polishing_and_annotation_workflow'
 
 def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
@@ -100,10 +100,10 @@ workflow MAIN_PIPELINE {
     hostDepletion = HOST_DEPLETION_CORE(inputQc.trimmed_reads, inputQc.fastp_json)
     log.info 'Launching the assembly-and-contigs-taxonomy-selection workflow from the main pipeline.'
     assemblyTaxonomy = ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE(hostDepletion.human_depleted_reads, inputQc.trimmed_reads)
-    log.info 'Launching the phylogenetic-analysis workflow from the main pipeline.'
-    PHYLOGENETIC_ANALYSIS(assemblyTaxonomy.selected_candidates, params.tree_refdata_dir)
-    log.info 'Launching the annotation workflow from the main pipeline.'
-    ANNOTATION_CORE(assemblyTaxonomy.selected_candidates)
+    log.info 'Launching the polishing-and-annotation workflow from the main pipeline.'
+    polishingAnnotation = POLISHING_AND_ANNOTATION(assemblyTaxonomy.selected_candidates)
+    log.info 'Launching the phylogenetic-analysis workflow on the frame-restored consensuses.'
+    PHYLOGENETIC_ANALYSIS(polishingAnnotation.corrected_candidates_tsv, params.tree_refdata_dir)
 }
 
 workflow {

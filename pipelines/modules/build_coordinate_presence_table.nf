@@ -12,9 +12,9 @@
  *
  */
 process BUILD_COORDINATE_PRESENCE_TABLE {
-    label 'annotation_light'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_features_dir}", mode: 'copy', overwrite: true
+    label 'polishing_and_annotation_light'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_features_dir}", mode: 'copy', overwrite: true
 
     input:
     path(reference_features_tsv)

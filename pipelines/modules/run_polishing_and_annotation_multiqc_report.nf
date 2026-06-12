@@ -7,15 +7,15 @@
  * - emits the rendered report and MultiQC data directory
  *
  * Usage:
- *   Import `RUN_ANNOTATION_MULTIQC_REPORT` into the annotation workflow.
+ *   Import `RUN_POLISHING_AND_ANNOTATION_MULTIQC_REPORT` into the annotation workflow.
  *
  */
-process RUN_ANNOTATION_MULTIQC_REPORT {
+process RUN_POLISHING_AND_ANNOTATION_MULTIQC_REPORT {
     tag "multiqc"
-    label 'annotation_report'
+    label 'polishing_and_annotation_report'
     conda "${projectDir}/../${params.multiqc_env}"
-    publishDir "${launchDir}/${params.annotation_multiqc_outs_dir}", mode: 'copy', overwrite: true
-    publishDir "${launchDir}/${params.annotation_multiqc_results_dir}", mode: 'copy', pattern: "${report_name}", overwrite: true
+    publishDir "${launchDir}/${params.polishing_and_annotation_multiqc_outs_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.polishing_and_annotation_multiqc_results_dir}", mode: 'copy', pattern: "${report_name}", overwrite: true
 
     input:
     path(multiqc_config)

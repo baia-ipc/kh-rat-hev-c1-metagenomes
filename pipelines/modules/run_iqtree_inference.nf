@@ -14,7 +14,7 @@
 process RUN_IQTREE_INFERENCE {
     label 'phylogenetic_tree'
     conda "${projectDir}/../${params.phylogenetic_analysis_env}"
-    publishDir "${launchDir}/${params.phylogenetic_analysis_tree_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${params.phylogenetic_analysis_results_tree_dir}", mode: 'copy', overwrite: true
 
     input:
     path(trimmed_fasta)

@@ -12,22 +12,22 @@
  *
  */
 process FETCH_HEV_C1_GENBANK {
-    tag { "${params.annotation_reference_accession}" }
-    label 'annotation_download'
-    conda "${projectDir}/../${params.annotation_env}"
-    publishDir "${launchDir}/${params.annotation_refcache_dir}", mode: 'copy', overwrite: true
+    tag { "${params.polishing_and_annotation_reference_accession}" }
+    label 'polishing_and_annotation_download'
+    conda "${projectDir}/../${params.polishing_and_annotation_env}"
+    publishDir "${launchDir}/${params.polishing_and_annotation_refcache_dir}", mode: 'copy', overwrite: true
 
     output:
-    path("${params.annotation_reference_accession}.gb"), emit: genbank
+    path("${params.polishing_and_annotation_reference_accession}.gb"), emit: genbank
 
     script:
-    def cached = "${launchDir}/${params.annotation_reference_genbank}"
-    def forceFlag = params.annotation_force_refdownload ? '--force' : ''
+    def cached = "${launchDir}/${params.polishing_and_annotation_reference_genbank}"
+    def forceFlag = params.polishing_and_annotation_force_refdownload ? '--force' : ''
     """
     python3 ${projectDir}/../scripts/annotation/fetch_reference_genbank.py \\
-      ${params.annotation_reference_accession.inspect()} \\
+      ${params.polishing_and_annotation_reference_accession.inspect()} \\
       ${cached.inspect()} \\
-      ${"${params.annotation_reference_accession}.gb".inspect()} \\
+      ${"${params.polishing_and_annotation_reference_accession}.gb".inspect()} \\
       ${forceFlag}
     """
 }
