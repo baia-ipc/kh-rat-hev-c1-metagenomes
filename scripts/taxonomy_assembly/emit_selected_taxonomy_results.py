@@ -15,6 +15,11 @@ Arguments:
 
 Options:
     -t --summary-tsv PATH  Write a copied-results summary TSV to PATH.
+    --no-assembly-copy     Do not copy the draft assembly into results (it is an
+                           intermediate, refined downstream); record its source path.
+    --no-consensus-copy    Do not copy the draft consensus into results (the
+                           frame-restored consensus is the final deliverable);
+                           record its source path.
     -v --verbose           Enable verbose logging.
     -q --quiet             Suppress log output.
     -V --version           Show the script version and exit.
@@ -99,6 +104,8 @@ def emit_selected_taxonomy_results(
     results_assembly_dir: str,
     results_consensus_dir: str,
     summary_tsv: str,
+    copy_assembly: bool = True,
+    copy_consensus: bool = True,
 ) -> int:
     runtime_root_path = pathlib.Path(runtime_root)
     taxonomy_dir = resolve(runtime_root_path, results_taxonomy_dir)
@@ -114,16 +121,24 @@ def emit_selected_taxonomy_results(
             consensus_source = resolve_existing(runtime_root_path, row["Consensus FASTA"])
             coverage_source = resolve_existing(runtime_root_path, row["Coverage TSV"])
 
-            copied_draft = copy_selected(draft_source, assembly_dir)
-            copied_consensus = copy_selected(consensus_source, consensus_dir)
+            # Drafts are intermediates (refined downstream): keep them in outs/ and
+            # only record their source path rather than copying into results/.
+            if copy_assembly:
+                assembly_path = str(copy_selected(draft_source, assembly_dir).relative_to(runtime_root_path))
+            else:
+                assembly_path = row["Draft FASTA"]
+            if copy_consensus:
+                consensus_path = str(copy_selected(consensus_source, consensus_dir).relative_to(runtime_root_path))
+            else:
+                consensus_path = row["Consensus FASTA"]
             copied_coverage = copy_selected(coverage_source, taxonomy_dir)
             summary_rows.append(
                 [
                     sample_id,
                     row["Selected assembler"],
                     row["Status"],
-                    str(copied_draft.relative_to(runtime_root_path)),
-                    str(copied_consensus.relative_to(runtime_root_path)),
+                    assembly_path,
+                    consensus_path,
                     str(copied_coverage.relative_to(runtime_root_path)),
                 ]
             )
@@ -165,5 +180,7 @@ if __name__ == "__main__":
             results_assembly_dir=results_assembly_dir,
             results_consensus_dir=results_consensus_dir,
             summary_tsv=summary_tsv,
+            copy_assembly=not bool(arguments["--no-assembly-copy"]),
+            copy_consensus=not bool(arguments["--no-consensus-copy"]),
         )
     )

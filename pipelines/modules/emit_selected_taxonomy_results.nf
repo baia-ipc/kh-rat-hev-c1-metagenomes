@@ -29,6 +29,8 @@ process EMIT_SELECTED_TAXONOMY_RESULTS {
       ${params.taxonomy_assembly_results_taxonomy_dir.inspect()} \\
       ${params.taxonomy_assembly_results_assembly_dir.inspect()} \\
       ${params.taxonomy_assembly_results_consensus_dir.inspect()} \\
+      --no-assembly-copy \\
+      --no-consensus-copy \\
       --summary-tsv "selected_results.tsv"
     """
 }
