@@ -29,8 +29,8 @@ custom_data:
     description: "Default output paths"
     data: |
       <ul>
-        <li><code>&lt;outdir&gt;/6_phylogenetic_analysis/</code> for alignment, trimming, and tree outputs</li>
-        <li><code>&lt;outdir&gt;/6_phylogenetic_analysis/4_tree_inference/</code> contains phylogenetic tree files including <code>phylogenetic_tree.svg</code> and <code>phylogenetic_tree.png</code></li>
+        <li><code>&lt;outdir&gt;/7_phylogenetic_analysis/</code> for alignment, trimming, and tree outputs</li>
+        <li><code>&lt;outdir&gt;/7_phylogenetic_analysis/4_tree_inference/</code> contains phylogenetic tree files including <code>phylogenetic_tree.svg</code> and <code>phylogenetic_tree.png</code></li>
       </ul>
   tree_preview:
     plot_type: "html"

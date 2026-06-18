@@ -190,7 +190,7 @@ def generate_pipeline_diagram_svg(
   <text class="sub" text-anchor="start" x="988.0" y="266.0">MFP, bootstraps, aLRT</text>
   <text class="label" text-anchor="start" x="1180.0" y="144.0">MultiQC report</text>
   <text class="sub" text-anchor="start" x="1180.0" y="162.0">runs/<run_id>/reports/</text>
-  <text class="sub" text-anchor="start" x="1180.0" y="180.0">6_phylogenetic_analysis.multiqc.html</text>
+  <text class="sub" text-anchor="start" x="1180.0" y="180.0">7_phylogenetic_analysis.multiqc.html</text>
 </svg>"""
     return svg
 
@@ -235,16 +235,16 @@ description: "Workflow diagram showing phylogenetic analysis stages"
 
 def write_locations_tsv(locations_tsv: str, report_path: str) -> None:
     rows = [
-        ["filtered_consensus", "outs/6_phylogenetic_analysis/1_filtering/filtered_consensus.fasta", "Quality-filtered consensus sequences"],
-        ["consensus_selection", "outs/6_phylogenetic_analysis/1_filtering/consensus_selection.tsv", "Consensus filtering results with metrics"],
-        ["alignment", "outs/6_phylogenetic_analysis/2_alignment/mafft_aligned.fasta", "Multiple sequence alignment (MAFFT)"],
-        ["trimmed_alignment", "outs/6_phylogenetic_analysis/3_trimming/trimmed_aligned.fasta", "Trimmed alignment (trimAl)"],
-        ["tree_newick", "outs/6_phylogenetic_analysis/4_tree_inference/tree.treefile", "Phylogenetic tree in Newick format"],
-        ["tree_nexus", "outs/6_phylogenetic_analysis/4_tree_inference/tree.splits.nex", "Phylogenetic tree in Nexus format with bootstrap support"],
-        ["tree_contree", "outs/6_phylogenetic_analysis/4_tree_inference/tree.contree", "Consensus tree"],
-        ["tree_iqtree", "outs/6_phylogenetic_analysis/4_tree_inference/tree.iqtree", "Full IQ-TREE model selection report"],
-        ["tree_log", "outs/6_phylogenetic_analysis/4_tree_inference/tree.log", "IQ-TREE run log"],
-        ["tree_statistics", "outs/6_phylogenetic_analysis/4_tree_inference/tree_statistics.tsv", "Tree model selection and statistics"],
+        ["filtered_consensus", "outs/7_phylogenetic_analysis/1_filtering/filtered_consensus.fasta", "Quality-filtered consensus sequences"],
+        ["consensus_selection", "outs/7_phylogenetic_analysis/1_filtering/consensus_selection.tsv", "Consensus filtering results with metrics"],
+        ["alignment", "outs/7_phylogenetic_analysis/2_alignment/mafft_aligned.fasta", "Multiple sequence alignment (MAFFT)"],
+        ["trimmed_alignment", "outs/7_phylogenetic_analysis/3_trimming/trimmed_aligned.fasta", "Trimmed alignment (trimAl)"],
+        ["tree_newick", "outs/7_phylogenetic_analysis/4_tree_inference/tree.treefile", "Phylogenetic tree in Newick format"],
+        ["tree_nexus", "outs/7_phylogenetic_analysis/4_tree_inference/tree.splits.nex", "Phylogenetic tree in Nexus format with bootstrap support"],
+        ["tree_contree", "outs/7_phylogenetic_analysis/4_tree_inference/tree.contree", "Consensus tree"],
+        ["tree_iqtree", "outs/7_phylogenetic_analysis/4_tree_inference/tree.iqtree", "Full IQ-TREE model selection report"],
+        ["tree_log", "outs/7_phylogenetic_analysis/4_tree_inference/tree.log", "IQ-TREE run log"],
+        ["tree_statistics", "outs/7_phylogenetic_analysis/4_tree_inference/tree_statistics.tsv", "Tree model selection and statistics"],
         ["multiqc_report", report_path, "Rendered MultiQC report for phylogenetic analysis"],
     ]
     with pathlib.Path(locations_tsv).open("w", encoding="utf-8", newline="") as handle:
