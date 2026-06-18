@@ -1,4 +1,10 @@
-# User Manual
+# Pipeline Manual
+
+> This manual documents the pipeline's workspace model, wrappers, parameters, and
+> outputs in full. To **reproduce the published `analysis-2026` results**, follow
+> the focused guides instead: [REPRODUCE_FROM_SRA.md](REPRODUCE_FROM_SRA.md) (full
+> pipeline from SRA) or [REPRODUCE_FROM_GENBANK.md](REPRODUCE_FROM_GENBANK.md)
+> (phylogeny from the GenBank assemblies).
 
 ## Overview
 

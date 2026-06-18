@@ -1,0 +1,14 @@
+Sample	Assembler	Status	Consensus FASTA	Reference mean depth	Reference coverage breadth (%)
+HAR0012	genbank	ok	genbank_inputs/HAR0012.fasta	1000	100
+HAR0013	genbank	ok	genbank_inputs/HAR0013.fasta	1000	100
+HAR0030	genbank	ok	genbank_inputs/HAR0030.fasta	1000	100
+HAR0040	genbank	ok	genbank_inputs/HAR0040.fasta	1000	100
+HAR0052	genbank	ok	genbank_inputs/HAR0052.fasta	1000	100
+HAR0056	genbank	ok	genbank_inputs/HAR0056.fasta	1000	100
+HAR0057	genbank	ok	genbank_inputs/HAR0057.fasta	1000	100
+HAR0058	genbank	ok	genbank_inputs/HAR0058.fasta	1000	100
+HAR0375	genbank	ok	genbank_inputs/HAR0375.fasta	1000	100
+HAR0378	genbank	ok	genbank_inputs/HAR0378.fasta	1000	100
+HAR0391	genbank	ok	genbank_inputs/HAR0391.fasta	1000	100
+HAR0408	genbank	ok	genbank_inputs/HAR0408.fasta	1000	100
+HAR0442	genbank	ok	genbank_inputs/HAR0442.fasta	1000	100

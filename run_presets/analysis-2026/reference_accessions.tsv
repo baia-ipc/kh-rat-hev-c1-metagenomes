@@ -1,0 +1,4 @@
+reference_id	organism	accession	accession_kind	intended_use	notes
+hev_c1_reference	Rat hepatitis E virus C1	NC_038504.1	nucleotide	viral_reference	Primary HEV-C1 reference sequence for this project
+rat_host_reference	Rattus norvegicus	GCF_000001895.5	genome_assembly	host_depletion	Rat host reference listed in virology group sources
+human_host_reference	Homo sapiens	GCF_000001405.26	genome_assembly	host_depletion	Human host reference listed in virology group sources
