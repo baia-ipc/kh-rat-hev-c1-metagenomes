@@ -31,7 +31,7 @@ process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
     output:
     path("assembly_and_contigs_taxonomy_selection.methods_summary.html"), emit: methods_html
     path("assembly_and_contigs_taxonomy_selection.pipeline_diagram.html"), emit: diagram_html
-    path("assembly_and_contigs_taxonomy_selection.consensus_coverage_plots.html"), emit: coverage_plots_html
+    path("assembly_and_contigs_taxonomy_selection.reference_coverage_plots.html"), emit: coverage_plots_html
     path("assembly_and_contigs_taxonomy_selection.output_locations.multiqc.tsv"), emit: locations_tsv
     path("assembly_and_contigs_taxonomy_selection.contig_taxonomy.multiqc.tsv"), emit: taxonomy_summary_tsv
     path("assembly_and_contigs_taxonomy_selection.metaspades_contig_taxonomy.multiqc.tsv"), emit: metaspades_taxonomy_summary_tsv
@@ -107,7 +107,7 @@ process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
       ${classifierDb.inspect()} \
       --methods-html "assembly_and_contigs_taxonomy_selection.methods_summary.html" \
       --diagram-html "assembly_and_contigs_taxonomy_selection.pipeline_diagram.html" \
-      --coverage-plots-html "assembly_and_contigs_taxonomy_selection.consensus_coverage_plots.html" \
+      --coverage-plots-html "assembly_and_contigs_taxonomy_selection.reference_coverage_plots.html" \
       --locations-tsv "assembly_and_contigs_taxonomy_selection.output_locations.multiqc.tsv" \
       --taxonomy-summary-tsv "assembly_and_contigs_taxonomy_selection.contig_taxonomy.multiqc.tsv" \
       --megahit-taxonomy-summary-tsv "/dev/null" \

@@ -65,10 +65,10 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Sample ID"
-  consensus_coverage_plots:
+  reference_coverage_plots:
     plot_type: "html"
-    section_name: "Consensus Coverage Plots"
-    description: "Per-sample coverage depth across consensus sequences"
+    section_name: "Reference Coverage Plots"
+    description: "Per-sample read coverage depth across the HEV-C1 reference (NC_038504.1)"
 
 sp:
   methods_summary:
@@ -91,5 +91,5 @@ sp:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_coverage_summary.multiqc.tsv"
   bowtie2_read_quantification_table:
     fn: "mapping_comparison.tsv"
-  consensus_coverage_plots:
-    fn: "assembly_and_contigs_taxonomy_selection.consensus_coverage_plots.html"
+  reference_coverage_plots:
+    fn: "assembly_and_contigs_taxonomy_selection.reference_coverage_plots.html"

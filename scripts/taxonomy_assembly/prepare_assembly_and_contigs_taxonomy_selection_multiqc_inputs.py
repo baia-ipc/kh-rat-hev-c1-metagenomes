@@ -139,7 +139,9 @@ def write_coverage_plots_html(coverage_plots_html: str) -> None:
     else:
         sections = []
         for svg_path in svg_files:
-            label = svg_path.stem.replace(".coverage", "")
+            # Filenames are "<isolate>.<assembler>.coverage.svg"; show only the
+            # isolate name in the section heading.
+            label = svg_path.name.split(".", 1)[0]
             svg_markup = read_svg_markup(str(svg_path))
             sections.append(
                 f'<h3 style="margin-top:2em">{label}</h3>\n'
@@ -148,9 +150,9 @@ def write_coverage_plots_html(coverage_plots_html: str) -> None:
     html = "\n".join(
         [
             "<!--",
-            "id: consensus_coverage_plots",
-            'section_name: "Consensus Coverage Plots"',
-            'description: "Per-sample coverage depth across consensus sequences"',
+            "id: reference_coverage_plots",
+            'section_name: "Reference Coverage Plots"',
+            'description: "Per-sample read coverage depth across the HEV-C1 reference (NC_038504.1)"',
             "-->",
             *sections,
             "",
