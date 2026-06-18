@@ -23,11 +23,13 @@ include { RUN_METASPADES } from '../modules/run_metaspades'
 include { BUILD_MINIMAP2_INDEX as BUILD_RAT_MINIMAP2_INDEX } from '../modules/build_minimap2_index'
 include { SCREEN_ASSEMBLY_CONTIGS_WITH_MINIMAP2 } from '../modules/screen_assembly_contigs_with_minimap2'
 include { REMAP_CONSENSUS_COVERAGE } from '../modules/remap_consensus_coverage'
-include { GENERATE_CONSENSUS_COVERAGE_PLOTS } from '../modules/generate_consensus_coverage_plots'
+include { GENERATE_REFERENCE_COVERAGE_PLOTS } from '../modules/generate_reference_coverage_plots'
+include { GENERATE_COVERAGE_PLOTS_PDF } from '../modules/generate_coverage_plots_pdf'
 include { BUILD_BOWTIE2_CONSENSUS_INDEX } from '../modules/build_bowtie2_consensus_index'
 include { BUILD_BOWTIE2_REFERENCE_INDEX } from '../modules/build_bowtie2_reference_index'
 include { MAP_DEPLETED_READS_BOWTIE2_CONSENSUS } from '../modules/map_depleted_reads_bowtie2'
 include { MAP_DEPLETED_READS_BOWTIE2_REFERENCE } from '../modules/map_depleted_reads_bowtie2'
+include { MAP_READS_BWA_REFERENCE_COVERAGE } from '../modules/map_reads_bwa_reference_coverage'
 include { COUNT_BOWTIE2_MAPPED_READS } from '../modules/count_bowtie2_mapped_reads'
 include { MERGE_READ_COUNTS } from '../modules/count_bowtie2_mapped_reads'
 include { COMPARE_TAXONOMY_CANDIDATES } from '../modules/compare_taxonomy_candidates'
@@ -267,20 +269,6 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
 
     consensusMappedBams = MAP_DEPLETED_READS_BOWTIE2_CONSENSUS(consensusMappingInputs)
 
-    // Generate consensus coverage plots from 4c BAM
-    coveragePlotInputs = consensusMappedBams.mapped_bam
-        .combine(remapSummaries.consensus, by: [0, 1])
-        .map {
-            sample_id,
-            assembler,
-            consensus_bam,
-            consensus_bai,
-            consensus_fasta ->
-                tuple(sample_id, assembler, consensus_bam, consensus_bai, consensus_fasta)
-        }
-
-    coveragePlots = GENERATE_CONSENSUS_COVERAGE_PLOTS(coveragePlotInputs)
-
     // Build bowtie2 index for reference - use the same reference as hevPanelFile
     hevReferenceFile = hevPanelFile
     bowtie2ReferenceIndex = BUILD_BOWTIE2_REFERENCE_INDEX(Channel.of(hevReferenceFile))
@@ -304,6 +292,36 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
         }
 
     referenceMappedBams = MAP_DEPLETED_READS_BOWTIE2_REFERENCE(referenceMappingInputs)
+
+    // Map reads to the HEV-C1 reference with bwa mem for coverage plotting.
+    // bwa mem (local alignment) retains divergent reads, and the depth is in
+    // reference coordinates so all isolates share the same coordinate system.
+    bwaReferenceCoverage = MAP_READS_BWA_REFERENCE_COVERAGE(
+        trimmed_reads.map { sample_id, read1, read2 ->
+            tuple(sample_id, read1, read2, hevReferenceFile)
+        }
+    )
+
+    // Generate per-isolate coverage plots from the bwa mem reads->reference
+    // depth. Each plot is titled with the isolate name only.
+    coveragePlotInputs = remapSummaries.consensus
+        .map { sample_id, assembler, consensus_fasta -> tuple(sample_id, assembler) }
+        .combine(bwaReferenceCoverage.depth_tsv, by: 0)
+        .map { sample_id, assembler, depth_tsv -> tuple(sample_id, assembler, depth_tsv) }
+
+    coveragePlots = GENERATE_REFERENCE_COVERAGE_PLOTS(coveragePlotInputs)
+
+    // Combine all per-isolate coverage plots into a single A4 PDF
+    coveragePdfInputs = bwaReferenceCoverage.depth_tsv
+        .toSortedList { left, right -> left[0] <=> right[0] }
+        .map { rows ->
+            tuple(
+                rows.collect { it[0] },
+                rows.collect { it[1] },
+            )
+        }
+
+    coveragePdf = GENERATE_COVERAGE_PLOTS_PDF(coveragePdfInputs)
 
     // Combine all data needed for counting: consensus FASTA, consensus/reference BAMs, and depleted reads
     countingInputs = remapSummaries.consensus
@@ -401,6 +419,7 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
     emit:
     contig_hits = screenedAssemblies.contig_hits
     coverage_plots = coveragePlots.coverage_plot
+    coverage_pdf = coveragePdf.coverage_pdf
     selected_candidates = selectedCandidates.selected_candidates
     final_status = selectedCandidates.final_status
     selected_results = selectedResults.selected_results
@@ -446,6 +465,7 @@ workflow RUN_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION {
     validated_manifest = validatedManifest
     contig_hits = core.contig_hits
     coverage_plots = core.coverage_plots
+    coverage_pdf = core.coverage_pdf
     selected_candidates = core.selected_candidates
     final_status = core.final_status
     selected_results = core.selected_results
