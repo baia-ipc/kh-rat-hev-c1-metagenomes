@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-Generate coverage plots from consensus BAM and FASTA files.
+Generate read-coverage plots across the HEV-C1 reference.
 
-Input: Consensus BAM file (reads mapped to consensus) + consensus FASTA
-Output: SVG plot showing coverage depth across consensus sequence
+Input: a per-position depth TSV (samtools depth -a of reads mapped to the
+    HEV-C1 reference with bwa mem), or a BAM file as a fallback.
+Output: SVG plot showing coverage depth across the reference sequence.
 
 Usage:
-    python generate_consensus_coverage_plots.py <consensus.bam> <consensus.fasta> \
+    python generate_reference_coverage_plots.py --depth-tsv <depth.tsv> \
         --output <output.svg> \
-        [--summary-json <summary.json>]
+        [--summary-json <summary.json>] [--title <isolate>]
 """
 
 import argparse
@@ -55,6 +56,15 @@ def generate_coverage_from_bam(bam_file: Path) -> pd.DataFrame:
         sys.exit(1)
 
 
+def read_depth_tsv(depth_file: Path) -> pd.DataFrame:
+    """Read a precomputed per-position depth TSV (samtools depth -a output)."""
+    if depth_file.stat().st_size == 0:
+        return pd.DataFrame(columns=['rname', 'pos', 'depth'])
+    return pd.read_csv(
+        depth_file, sep='\t', header=None, names=['rname', 'pos', 'depth']
+    )
+
+
 def read_consensus_fasta_length(fasta_file: Path) -> int:
     """Get consensus sequence length from FASTA file."""
     try:
@@ -78,12 +88,24 @@ def parse_args():
     parser.add_argument(
         'bam_file',
         type=Path,
-        help='Consensus BAM file (reads mapped to consensus sequence)'
+        nargs='?',
+        default=None,
+        help='Consensus BAM file (reads mapped to consensus sequence). '
+             'Optional when --depth-tsv is given.'
     )
     parser.add_argument(
         'fasta_file',
         type=Path,
-        help='Consensus FASTA file (reference sequence)'
+        nargs='?',
+        default=None,
+        help='Consensus FASTA file (unused; kept for backwards compatibility)'
+    )
+    parser.add_argument(
+        '--depth-tsv',
+        type=Path,
+        default=None,
+        help='Precomputed per-position depth TSV (samtools depth -a output: '
+             'rname, pos, depth). When given, the BAM is not read.'
     )
     parser.add_argument(
         '--output',
@@ -102,13 +124,20 @@ def parse_args():
         default=0,
         help='Minimum coverage threshold for reference line (default: 0, no line)'
     )
+    parser.add_argument(
+        '--title',
+        type=str,
+        default=None,
+        help='Label to use in the plot title (defaults to the BAM reference name)'
+    )
     return parser.parse_args()
 
 
 def generate_plot(
     df: pd.DataFrame,
     output_file: Path,
-    min_coverage: int = 0
+    min_coverage: int = 0,
+    title: str = None
 ) -> dict:
     """
     Generate SVG coverage plot from depth dataframe.
@@ -117,6 +146,8 @@ def generate_plot(
         df: DataFrame from samtools depth output
         output_file: Path to save SVG
         min_coverage: Optional minimum coverage threshold to display
+        title: Optional label for the plot title (defaults to the BAM
+            reference name)
 
     Returns:
         dict with plot status and statistics
@@ -158,9 +189,9 @@ def generate_plot(
     total_bases = len(depths)
     coverage_pct = (covered_bases / total_bases * 100) if total_bases > 0 else 0.0
 
-    # Create figure with extra top margin for stats box
+    # Create figure
     fig, ax = plt.subplots(figsize=(14, 6), dpi=100)
-    fig.subplots_adjust(top=0.72, left=0.09, right=0.97, bottom=0.12)
+    fig.subplots_adjust(top=0.86, left=0.09, right=0.97, bottom=0.12)
 
     # Plot coverage as filled area chart
     ax.fill_between(positions, depths, alpha=0.6, color='steelblue', label='Coverage depth')
@@ -180,8 +211,9 @@ def generate_plot(
     # Formatting
     ax.set_xlabel('Reference Position (bp)', fontsize=12, fontweight='bold')
     ax.set_ylabel('Coverage Depth (reads)', fontsize=12, fontweight='bold')
+    title_label = title if title else ref_name
     ax.set_title(
-        f'Coverage Profile: {ref_name}\n({int(end_pos):,} bp)',
+        f'Coverage Profile: {title_label}\n({int(end_pos):,} bp)',
         fontsize=14,
         fontweight='bold',
         pad=10
@@ -192,22 +224,6 @@ def generate_plot(
     # Format axes with thousand separators
     ax.ticklabel_format(style='plain', axis='x')
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'{int(x):,}'))
-
-    # Stats box above the plot, left-aligned, outside axes
-    stats_text = (
-        f'Mean Depth: {mean_depth:.1f}x\n'
-        f'Max Depth: {max_depth:.1f}x\n'
-        f'Coverage: {coverage_pct:.1f}%\n'
-        f'Covered Bases: {covered_bases:,} / {total_bases:,}'
-    )
-    fig.text(
-        0.09, 0.87,
-        stats_text,
-        fontsize=10,
-        verticalalignment='top',
-        horizontalalignment='left',
-        bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.8)
-    )
 
     # Save as SVG
     try:
@@ -238,22 +254,28 @@ def generate_plot(
 def main():
     args = parse_args()
 
-    # Validate input files
-    if not args.bam_file.exists():
-        print(f"Error: BAM file not found: {args.bam_file}", file=sys.stderr)
-        sys.exit(1)
-    if not args.fasta_file.exists():
-        print(f"Error: FASTA file not found: {args.fasta_file}", file=sys.stderr)
-        sys.exit(1)
-
-    # Generate coverage from BAM using samtools
-    print(f"Generating coverage from BAM: {args.bam_file}")
-    df = generate_coverage_from_bam(args.bam_file)
-    print(f"Generated {len(df)} coverage rows from BAM")
+    # Obtain per-position depth either from a precomputed TSV or from a BAM.
+    if args.depth_tsv is not None:
+        if not args.depth_tsv.exists():
+            print(f"Error: depth TSV not found: {args.depth_tsv}", file=sys.stderr)
+            sys.exit(1)
+        print(f"Reading coverage from depth TSV: {args.depth_tsv}")
+        df = read_depth_tsv(args.depth_tsv)
+        print(f"Read {len(df)} coverage rows from depth TSV")
+    else:
+        if args.bam_file is None:
+            print("Error: provide either a BAM file or --depth-tsv.", file=sys.stderr)
+            sys.exit(1)
+        if not args.bam_file.exists():
+            print(f"Error: BAM file not found: {args.bam_file}", file=sys.stderr)
+            sys.exit(1)
+        print(f"Generating coverage from BAM: {args.bam_file}")
+        df = generate_coverage_from_bam(args.bam_file)
+        print(f"Generated {len(df)} coverage rows from BAM")
 
     # Generate plot
     print(f"Generating coverage plot: {args.output}")
-    summary = generate_plot(df, args.output, min_coverage=args.min_coverage)
+    summary = generate_plot(df, args.output, min_coverage=args.min_coverage, title=args.title)
 
     # Write summary JSON if requested
     if args.summary_json:
