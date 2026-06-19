@@ -39,8 +39,17 @@ def runtimeRelativePath(relativePath) {
 
 def validateReadsTaxonomySelectionAndAssemblyParams() {
     def classifier = params.taxonomy_assembly_classifier.toString().trim()
+    if (classifier == 'none') {
+        error(
+            "taxonomy_assembly_classifier = 'none' is not supported by the reads-first " +
+            "(4a) workflow: this stage selects reads by classifier taxon, so it needs a " +
+            "real classifier. Set taxonomy_assembly_classifier to 'kraken2' or 'centrifuge' " +
+            "(and point the matching *_db parameter at a database). Note that 'none' is only " +
+            "valid for the assembly-first (4b) workflow used by the main pipeline."
+        )
+    }
     if (!(classifier in ['kraken2', 'centrifuge'])) {
-        error("Unsupported taxonomy_assembly_classifier `${classifier}`.")
+        error("Unsupported taxonomy_assembly_classifier `${classifier}`. Use 'kraken2' or 'centrifuge'.")
     }
 
     if (!params.taxonomy_assembly_run_megahit && !params.taxonomy_assembly_run_metaspades) {

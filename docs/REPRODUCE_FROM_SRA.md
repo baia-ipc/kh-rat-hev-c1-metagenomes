@@ -36,10 +36,6 @@ Make sure the following software is available and in your `PATH`:
 | Python | 3.8+ | the workspace-management helper scripts |
 | SRA Toolkit (`prefetch`, `fasterq-dump`) | any recent | downloading the raw reads |
 
-The full pipeline also needs a
-**Kraken2 standard database** (installed separately) and a machine with several CPU
-cores and **≈100 GB RAM** for it.
-
 ---
 
 ## Step 1: Prepare the run
@@ -54,23 +50,7 @@ code/run_presets/prepare_run.sh workspace analysis-2026
 
 ---
 
-## Step 2: Point `user.config` at your Kraken2 database
-
-The contig-taxonomy-selection stage uses a **Kraken2 standard database**, which is
-not downloaded by the pipeline. Install one separately (e.g. `kraken2-build
---standard` or a prebuilt standard index), then edit the single placeholder line in
-`workspace/runs/analysis-2026/config/user.config`:
-
-```groovy
-    taxonomy_assembly_kraken_db = '/path/to/your/kraken2/standard'   // <-- EDIT
-```
-
-Any standard Kraken2 database reproduces the taxonomy selection, though exact read
-classifications can differ slightly between database builds.
-
----
-
-## Step 3: Download the raw reads from SRA
+## Step 2: Download the raw reads from SRA
 
 `prepare_run.sh` staged the per-sample SRA run accessions in the run directory.
 Download and stage the reads with the helper script — it reads that mapping and
@@ -85,7 +65,7 @@ After this, the input set's `input_data/` contains the 28 paired FASTQs
 
 ---
 
-## Step 4: Run the pipeline
+## Step 3: Run the pipeline
 
 ```bash
 code/bin/run_main_pipeline.sh --workspace workspace --run-id analysis-2026 -- -with-conda
@@ -103,7 +83,7 @@ code/bin/run_main_pipeline.sh --workspace workspace --run-id analysis-2026 -- -w
 
 ---
 
-## Step 5: Where the results land
+## Step 4: Where the results land
 
 All outputs are under `workspace/runs/analysis-2026/`:
 

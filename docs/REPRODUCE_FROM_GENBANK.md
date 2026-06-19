@@ -49,8 +49,8 @@ both:
 code/run_presets/prepare_run.sh workspace phylogenetic-analysis-2026 analysis-2026
 ```
 
-You can ignore the Kraken2 / reads reminders it prints — they apply only to the
-full pipeline.
+You can ignore any full-pipeline next-step hints it prints — for this path only
+the steps below apply.
 
 ---
 

@@ -62,9 +62,13 @@ def validateAssemblyAndContigsParams() {
     }
 
     def classifier = params.taxonomy_assembly_classifier.toString().trim()
-    if (!['kraken2', 'centrifuge'].contains(classifier)) {
-        error("Unsupported taxonomy_assembly_classifier `${classifier}`.")
+    if (!['kraken2', 'centrifuge', 'none'].contains(classifier)) {
+        error("Unsupported taxonomy_assembly_classifier `${classifier}`. Use 'kraken2', 'centrifuge', or 'none'.")
     }
+    // `none` skips the broad residual-taxonomy classifier entirely. The HEV genome
+    // is selected from the assembled contigs by BLASTn against the HEV reference
+    // panel plus the minimap2 host screen, so no classifier database is required;
+    // only the bacteria/archaea/other-viruses residual-taxonomy breakdown is omitted.
     if (classifier == 'kraken2') {
         def krakenDb = params.taxonomy_assembly_kraken_db.toString().trim()
         if (!krakenDb) {

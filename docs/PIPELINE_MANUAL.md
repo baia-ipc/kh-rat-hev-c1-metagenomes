@@ -205,17 +205,23 @@ The read-classifier-backed `4a` workflow uses these run-local user parameters:
 - `taxonomy_assembly_run_metaspades`
 - `taxonomy_assembly_consensus_min_depth`
 
-For the current workspace, the default classifier is `kraken2`. Centrifuge is
-also implemented, but requires a valid Centrifuge database prefix. The default
-`taxonomy_assembly_read_selection_taxid` now targets `Hepeviridae`
-(`NCBI:txid3079366`) so the `4a` branch extracts HEV-family reads instead of
-all viral reads.
+`taxonomy_assembly_classifier` accepts `kraken2`, `centrifuge`, or `none`.
+`kraken2` and `centrifuge` require a valid database in the matching `*_db`
+parameter; `none` runs no classifier and needs no database. The default is
+`none`. The `taxonomy_assembly_read_selection_taxid` targets `Hepeviridae`
+(`NCBI:txid3079366`) so the read-classifier `4a` branch extracts HEV-family reads
+instead of all viral reads. Because the `4a` branch selects reads by classifier
+taxon, it requires `kraken2` or `centrifuge` (not `none`).
 
 The assembly-first `4b` workflow reuses the same assembler and consensus
 parameters, but it does not run a read-classifier stage before assembly. It
-screens assembled contigs against rat, human, and HEV references with
-`minimap2` before using the selected taxonomy backend to label the remaining
-non-host contigs.
+screens assembled contigs against rat, human, and HEV references with `minimap2`
+and BLASTn — which is what selects the HEV contigs and builds the draft reference.
+The classifier (`kraken2`/`centrifuge`) is used in `4b` only to label the
+remaining non-host, non-HEV contigs for the residual-taxonomy QC breakdown; with
+`taxonomy_assembly_classifier = 'none'` that breakdown is omitted and **no
+taxonomy database is required**, while the recovered genomes, annotations, and
+tree are unchanged.
 
 ## Refdata behavior
 

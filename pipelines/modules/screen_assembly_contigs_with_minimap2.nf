@@ -47,7 +47,10 @@ process SCREEN_ASSEMBLY_CONTIGS_WITH_MINIMAP2 {
         -outfmt '6 qseqid sseqid pident length qlen slen qstart qend sstart send evalue bitscore' \\
         > "contig_id/${assembler}/${sample_id}.${assembler}.hev.blast.tsv"
 
-      if [[ ${classifier.inspect()} == 'centrifuge' ]]; then
+      if [[ ${classifier.inspect()} == 'none' ]]; then
+        : > "${classifierPrefix}.classification.tsv"
+        : > "${classifierPrefix}.report.tsv"
+      elif [[ ${classifier.inspect()} == 'centrifuge' ]]; then
         centrifuge \\
           -x ${classifierDb.inspect()} \\
           -f \\

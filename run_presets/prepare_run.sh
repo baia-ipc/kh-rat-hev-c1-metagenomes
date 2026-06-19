@@ -4,7 +4,7 @@
 #
 # This initializes the workspace, creates the run with the fixed set IDs, and
 # installs the preset manifests and config. After it finishes you only need to
-# (a) stage the input data and (b) edit the Kraken2 DB path, then launch Nextflow.
+# stage the input data, then launch Nextflow.
 #
 # Usage:
 #   code/run_presets/prepare_run.sh <workspace_dir> [run_id] [preset_set]

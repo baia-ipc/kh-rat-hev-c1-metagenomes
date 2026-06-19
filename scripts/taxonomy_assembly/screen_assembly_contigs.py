@@ -208,6 +208,8 @@ def load_centrifuge_assignments(classification_tsv: pathlib.Path) -> dict[str, s
 
 
 def load_assignments(classifier: str, classification_tsv: pathlib.Path) -> dict[str, str]:
+    if classifier == "none":
+        return {}
     if classifier == "kraken2":
         return load_kraken_assignments(classification_tsv)
     if classifier == "centrifuge":

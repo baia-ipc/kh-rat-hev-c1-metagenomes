@@ -133,7 +133,10 @@ pattern as `input_qc` and `host_depletion`:
 
 Classifier modularity is implemented at the workflow boundary:
 
-- `Kraken2` is the default backend
-- `Centrifuge` is supported through the same normalized extracted-read contract
+- `Kraken2` and `Centrifuge` are supported through the same normalized
+  extracted-read contract
+- the assembly-first `4b` workflow additionally accepts `none`, which skips the
+  classifier entirely (no database required); HEV-contig selection there is driven
+  by BLASTn + minimap2, and the classifier only feeds the residual-taxonomy summary
 - downstream assembly, remap, selection, and reporting logic must remain
   backend-agnostic

@@ -73,4 +73,3 @@ copy_one "${preset_dir}/genbank_accessions.tsv"   "${run_dir}/genbank_accessions
 copy_one "${preset_dir}/candidates.tsv"           "${run_dir}/genbank_inputs/candidates.tsv"
 
 printf 'Done.\n'
-printf 'Remember to edit taxonomy_assembly_kraken_db in %s/config/user.config.\n' "${run_dir}"

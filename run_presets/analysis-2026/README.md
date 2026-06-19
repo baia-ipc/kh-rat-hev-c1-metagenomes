@@ -58,10 +58,12 @@ this table is for reference. Paths are relative to `$PROJECT_ROOT`.
 
 ## Notes
 
-- **`user.config`** ships with a placeholder Kraken2 database path
-  (`taxonomy_assembly_kraken_db = '/path/to/your/kraken2/standard'`). Edit it to
-  point at your local Kraken2 standard database before running the full pipeline.
-  (The phylogeny-only run does not use Kraken2.)
+- **`user.config`** sets `taxonomy_assembly_classifier = 'none'`, so the full
+  pipeline needs **no Kraken2/Centrifuge database**: the HEV genome is recovered
+  from the assembled contigs by BLASTn against the HEV panel plus the minimap2 host
+  screen. Set the classifier to `kraken2` (and point `taxonomy_assembly_kraken_db`
+  at a standard DB) only if you also want the residual bacteria/archaea/other-virus
+  taxonomy breakdown in the contig-taxonomy QC summary.
 - **`sra_accessions.tsv`** maps each sample to its SRA run accession; the
   `fetch_sra_reads.sh` helper reads it to download and stage the reads.
 - **`genbank_accessions.tsv`** maps the 13 samples that have a deposited assembly to
