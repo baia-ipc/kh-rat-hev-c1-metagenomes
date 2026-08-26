@@ -189,12 +189,12 @@ def generate_plot(
     total_bases = len(depths)
     coverage_pct = (covered_bases / total_bases * 100) if total_bases > 0 else 0.0
 
-    # Create figure
-    fig, ax = plt.subplots(figsize=(14, 6), dpi=100)
-    fig.subplots_adjust(top=0.86, left=0.09, right=0.97, bottom=0.12)
+    # Create figure (reduced size for 2-per-row layout)
+    fig, ax = plt.subplots(figsize=(7, 3), dpi=100)
+    fig.subplots_adjust(top=0.86, left=0.12, right=0.95, bottom=0.15)
 
     # Plot coverage as filled area chart
-    ax.fill_between(positions, depths, alpha=0.6, color='steelblue', label='Coverage depth')
+    ax.fill_between(positions, depths, alpha=0.6, color='steelblue')
     ax.plot(positions, depths, color='darkblue', linewidth=0.8, alpha=0.7)
 
     # Add minimum coverage threshold line if specified
@@ -204,26 +204,18 @@ def generate_plot(
             color='red',
             linestyle='--',
             linewidth=1.5,
-            label=f'Min depth threshold ({min_coverage}x)',
             alpha=0.7
         )
 
-    # Formatting
-    ax.set_xlabel('Reference Position (bp)', fontsize=12, fontweight='bold')
-    ax.set_ylabel('Coverage Depth (reads)', fontsize=12, fontweight='bold')
-    title_label = title if title else ref_name
-    ax.set_title(
-        f'Coverage Profile: {title_label}\n({int(end_pos):,} bp)',
-        fontsize=14,
-        fontweight='bold',
-        pad=10
-    )
+    # Formatting (reduced font sizes for smaller plots)
+    ax.set_xlabel('Reference Position (bp)', fontsize=9)
+    ax.set_ylabel('Coverage Depth (reads)', fontsize=9)
     ax.grid(True, alpha=0.3, linestyle=':')
-    ax.legend(loc='upper right', fontsize=10)
 
-    # Format axes with thousand separators
+    # Format axes with thousand separators and reduce tick label size
     ax.ticklabel_format(style='plain', axis='x')
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, p: f'{int(x):,}'))
+    ax.tick_params(axis='both', which='major', labelsize=8)
 
     # Save as SVG
     try:

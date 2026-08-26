@@ -144,8 +144,8 @@ def write_coverage_plots_html(coverage_plots_html: str) -> None:
             label = svg_path.name.split(".", 1)[0]
             svg_markup = read_svg_markup(str(svg_path))
             sections.append(
-                f'<h3 style="margin-top:2em">{label}</h3>\n'
-                f'<div style="max-width:1200px;margin:0 auto">\n{svg_markup}\n</div>'
+                f'<h3 style="margin-top:1em;font-size:14px">{label}</h3>\n'
+                f'<div style="max-width:600px;margin:0 auto">\n{svg_markup}\n</div>'
             )
     html = "\n".join(
         [
