@@ -14,7 +14,7 @@
 process MAP_DEPLETED_READS_BWA_CONSENSUS {
     tag { sample_id }
     label 'taxonomy_assembly_tool'
-    conda "${projectDir}/../pipelines/conda_env/bowtie2_mapping.yml"
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_bowtie2_consensus_dir}/bam", mode: 'copy', overwrite: true, pattern: "*.bam*"
 
     input:
@@ -36,7 +36,7 @@ process MAP_DEPLETED_READS_BWA_CONSENSUS {
 process MAP_DEPLETED_READS_BWA_REFERENCE {
     tag { sample_id }
     label 'taxonomy_assembly_tool'
-    conda "${projectDir}/../pipelines/conda_env/bowtie2_mapping.yml"
+    conda "${projectDir}/../${params.taxonomy_assembly_env}"
     publishDir "${launchDir}/${params.taxonomy_assembly_bowtie2_reference_dir}/bam", mode: 'copy', overwrite: true, pattern: "*.bam*"
 
     input:
