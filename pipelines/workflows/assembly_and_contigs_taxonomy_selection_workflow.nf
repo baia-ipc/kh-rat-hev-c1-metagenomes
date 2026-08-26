@@ -25,10 +25,8 @@ include { SCREEN_ASSEMBLY_CONTIGS_WITH_MINIMAP2 } from '../modules/screen_assemb
 include { REMAP_CONSENSUS_COVERAGE } from '../modules/remap_consensus_coverage'
 include { GENERATE_REFERENCE_COVERAGE_PLOTS } from '../modules/generate_reference_coverage_plots'
 include { GENERATE_COVERAGE_PLOTS_PDF } from '../modules/generate_coverage_plots_pdf'
-include { BUILD_BOWTIE2_CONSENSUS_INDEX } from '../modules/build_bowtie2_consensus_index'
-include { BUILD_BOWTIE2_REFERENCE_INDEX } from '../modules/build_bowtie2_reference_index'
-include { MAP_DEPLETED_READS_BOWTIE2_CONSENSUS } from '../modules/map_depleted_reads_bowtie2'
-include { MAP_DEPLETED_READS_BOWTIE2_REFERENCE } from '../modules/map_depleted_reads_bowtie2'
+include { MAP_DEPLETED_READS_BWA_CONSENSUS } from '../modules/map_depleted_reads_bwa'
+include { MAP_DEPLETED_READS_BWA_REFERENCE } from '../modules/map_depleted_reads_bwa'
 include { MAP_READS_BWA_REFERENCE_COVERAGE } from '../modules/map_reads_bwa_reference_coverage'
 include { COUNT_BOWTIE2_MAPPED_READS } from '../modules/count_bowtie2_mapped_reads'
 include { MERGE_READ_COUNTS } from '../modules/count_bowtie2_mapped_reads'
@@ -249,17 +247,13 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
 
     remapSummaries = REMAP_CONSENSUS_COVERAGE(remapInputs)
 
-    // Build bowtie2 indexes for consensus sequences
-    consensusIndexInputs = remapSummaries.consensus
-    bowtie2ConsensusIndexes = BUILD_BOWTIE2_CONSENSUS_INDEX(consensusIndexInputs)
-
-    // Prepare inputs for consensus mapping
-    consensusMappingInputs = bowtie2ConsensusIndexes.indexed_consensus
+    // Prepare inputs for consensus mapping with bwa mem
+    consensusMappingInputs = remapSummaries.consensus
         .combine(human_depleted_reads, by: 0)
         .map {
             sample_id,
             assembler,
-            index_files,
+            consensus_fasta,
             read1,
             read2 ->
                 tuple(
@@ -267,35 +261,25 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
                     assembler,
                     read1,
                     read2,
-                    index_files,
+                    consensus_fasta,
                 )
         }
 
-    consensusMappedBams = MAP_DEPLETED_READS_BOWTIE2_CONSENSUS(consensusMappingInputs)
+    consensusMappedBams = MAP_DEPLETED_READS_BWA_CONSENSUS(consensusMappingInputs)
 
-    // Build bowtie2 index for reference - use the same reference as hevPanelFile
+    // Map reference - use the same reference as hevPanelFile with bwa mem
     hevReferenceFile = hevPanelFile
-    bowtie2ReferenceIndex = BUILD_BOWTIE2_REFERENCE_INDEX(Channel.of(hevReferenceFile))
 
-    // Prepare inputs for reference mapping - pair each sample with the reference index
+    // Prepare inputs for reference mapping - pair each sample with the reference
     referenceMappingInputs = human_depleted_reads
         .map {
             sample_id,
             read1,
             read2 ->
-                tuple(sample_id, read1, read2)
-        }
-        .combine(bowtie2ReferenceIndex.indexed_reference.toList())
-        .map {
-            sample_id,
-            read1,
-            read2,
-            index_files_list ->
-                def index_files = index_files_list.flatten()
-                tuple(sample_id, read1, read2, index_files)
+                tuple(sample_id, read1, read2, hevReferenceFile)
         }
 
-    referenceMappedBams = MAP_DEPLETED_READS_BOWTIE2_REFERENCE(referenceMappingInputs)
+    referenceMappedBams = MAP_DEPLETED_READS_BWA_REFERENCE(referenceMappingInputs)
 
     // Map reads to the HEV-C1 reference with bwa mem for coverage plotting.
     // bwa mem (local alignment) retains divergent reads, and the depth is in

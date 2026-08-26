@@ -1,15 +1,15 @@
 /*
- * Count mapped reads from bowtie2 BAM files and generate comparison table.
+ * Count mapped individual reads from bowtie2 BAM files and generate comparison table.
  *
  * Method:
- * - counts mapped reads in each BAM file using samtools
- * - counts total host-depleted reads from input FASTQ
+ * - counts mapped individual reads in each BAM file using samtools (R1 + R2 alignments)
+ * - counts total host-depleted individual reads from input FASTQ (R1 + R2)
  * - gets consensus genome length from consensus FASTA
  * - generates summary TSV with comprehensive mapping statistics
  *
  * Usage:
  *   Import `COUNT_BOWTIE2_MAPPED_READS` after mapping is complete
- *   to summarize and compare read counts with genome lengths.
+ *   to summarize and compare individual read counts with genome lengths.
  *
  */
 process COUNT_BOWTIE2_MAPPED_READS {
@@ -25,22 +25,23 @@ process COUNT_BOWTIE2_MAPPED_READS {
 
     script:
     """
-    # Count total host-depleted reads from FASTQ (read1 paired-end)
-    # Each read = 4 lines in FASTQ, so total reads = lines/4
-    total_depleted_reads=\$(zcat ${depleted_read1.inspect()} | wc -l)
-    total_depleted_reads=\$((total_depleted_reads / 4))
+    # Count total host-depleted reads from FASTQ (individual reads, not pairs)
+    # Count both R1 and R2: each read = 4 lines in FASTQ, so total reads = (lines_R1 + lines_R2) / 4
+    depleted_r1_reads=\$(zcat ${depleted_read1.inspect()} | wc -l)
+    depleted_r1_reads=\$((depleted_r1_reads / 4))
+    depleted_r2_reads=\$(zcat ${depleted_read2.inspect()} | wc -l)
+    depleted_r2_reads=\$((depleted_r2_reads / 4))
+    total_depleted_reads=\$((depleted_r1_reads + depleted_r2_reads))
 
     # Get consensus genome length: count actual nucleotides in FASTA
     # Remove header lines and concatenate sequence, then count length
     consensus_length=\$(grep -v "^>" ${consensus_fasta.inspect()} | tr -d '\\n' | wc -c)
 
-    # Count mapped READ PAIRS using samtools (not individual reads)
-    # Use -f 1 to only count properly paired reads (in a pair), then divide by 2
-    # This correctly counts read pairs, not individual alignments
+    # Count mapped individual reads using samtools (NOT read pairs)
+    # Use -f 1 to only count properly paired reads (in a pair)
+    # Do NOT divide by 2 - report individual reads (R1 + R2 alignments)
     consensus_reads=\$(samtools view -c -F 4 -f 1 ${consensus_bam.inspect()})
-    consensus_reads=\$((consensus_reads / 2))
     reference_reads=\$(samtools view -c -F 4 -f 1 ${reference_bam.inspect()})
-    reference_reads=\$((reference_reads / 2))
 
     # Calculate percentages with proper precision
     if [ \$total_depleted_reads -gt 0 ]; then
