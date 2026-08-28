@@ -284,9 +284,8 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
     // Map reads to the HEV-C1 reference with bwa mem for coverage plotting.
     // bwa mem (local alignment) retains divergent reads, and the depth is in
     // reference coordinates so all isolates share the same coordinate system.
-    // Uses host-depleted reads to show actual viral content coverage.
     bwaReferenceCoverage = MAP_READS_BWA_REFERENCE_COVERAGE(
-        human_depleted_reads.map { sample_id, read1, read2 ->
+        trimmed_reads.map { sample_id, read1, read2 ->
             tuple(sample_id, read1, read2, hevReferenceFile)
         }
     )
