@@ -46,6 +46,8 @@ Options:
                                         Write the megahit coverage summary TSV to PATH.
     --metaspades-coverage-summary-tsv PATH
                                         Write the metaspades coverage summary TSV to PATH.
+    --host-depleted-read-mapping-coverage-tsv PATH
+                                        Write the host-depleted read mapping coverage summary TSV to PATH.
     -s --selection-summary-tsv PATH    Write the selected-candidate TSV to PATH.
     --megahit-results-tsv PATH         Write the megahit final-results TSV to PATH.
     --metaspades-results-tsv PATH      Write the metaspades final-results TSV to PATH.
@@ -757,6 +759,64 @@ def write_coverage_summary_tsv(
     )
 
 
+def write_host_depleted_read_mapping_coverage_tsv(
+    coverage_summary_tsv: str,
+) -> None:
+    depth_files = sorted(pathlib.Path(".").glob("*.reference.bwa.depth.tsv"))
+    if not depth_files:
+        return
+
+    rows: list[list[object]] = []
+    reference_length = 6965
+
+    for depth_file in depth_files:
+        sample_name = depth_file.name.split(".reference.bwa.depth.tsv")[0]
+
+        total_depth = 0
+        covered_positions = 0
+        max_depth = 0
+
+        with depth_file.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                fields = line.rstrip("\n").split("\t")
+                if len(fields) < 3:
+                    continue
+                depth = int(fields[2])
+                total_depth += depth
+                max_depth = max(max_depth, depth)
+                if depth > 0:
+                    covered_positions += 1
+
+        mean_depth = (total_depth / reference_length) if reference_length else 0.0
+        coverage_breadth = (100.0 * covered_positions / reference_length) if reference_length else 0.0
+
+        rows.append(
+            [
+                sample_name,
+                "NC_038504.1",
+                reference_length,
+                covered_positions,
+                round(coverage_breadth, 2),
+                round(mean_depth, 2),
+                max_depth,
+            ]
+        )
+
+    write_tsv(
+        coverage_summary_tsv,
+        [
+            "Sample",
+            "Reference",
+            "Reference length (bp)",
+            "Covered bases (bp)",
+            "Coverage breadth (%)",
+            "Mean depth (x)",
+            "Max depth (x)",
+        ],
+        rows,
+    )
+
+
 def prepare_multiqc_inputs(
     methods_md: str,
     diagram_svg: str,
@@ -786,6 +846,7 @@ def prepare_multiqc_inputs(
     coverage_summary_tsv: str,
     megahit_coverage_summary_tsv: str,
     metaspades_coverage_summary_tsv: str,
+    host_depleted_read_mapping_coverage_tsv: str,
     selection_summary_tsv: str,
     megahit_results_tsv: str,
     metaspades_results_tsv: str,
@@ -848,6 +909,8 @@ def prepare_multiqc_inputs(
         metrics_dir,
         "metaspades",
     )
+    if host_depleted_read_mapping_coverage_tsv:
+        write_host_depleted_read_mapping_coverage_tsv(host_depleted_read_mapping_coverage_tsv)
     write_selection_summary_tsv(selection_summary_tsv, metrics_dir)
     assembler_header = [
         "Sample",
@@ -929,6 +992,7 @@ if __name__ == "__main__":
         "--megahit-coverage-summary-tsv",
     )
     metaspades_coverage_summary_tsv = arguments["--metaspades-coverage-summary-tsv"] or None
+    host_depleted_read_mapping_coverage_tsv = arguments["--host-depleted-read-mapping-coverage-tsv"] or None
     selection_summary_tsv = require_option(arguments["--selection-summary-tsv"], "--selection-summary-tsv")
     megahit_results_tsv = require_option(arguments["--megahit-results-tsv"], "--megahit-results-tsv")
     metaspades_results_tsv = arguments["--metaspades-results-tsv"] or None
@@ -964,6 +1028,7 @@ if __name__ == "__main__":
             coverage_summary_tsv=coverage_summary_tsv,
             megahit_coverage_summary_tsv=megahit_coverage_summary_tsv,
             metaspades_coverage_summary_tsv=metaspades_coverage_summary_tsv,
+            host_depleted_read_mapping_coverage_tsv=host_depleted_read_mapping_coverage_tsv,
             selection_summary_tsv=selection_summary_tsv,
             megahit_results_tsv=megahit_results_tsv,
             metaspades_results_tsv=metaspades_results_tsv,

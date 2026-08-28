@@ -27,6 +27,7 @@ process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
     path(remap_summary_tsvs)
     path(selected_candidates_tsv)
     path(coverage_plot_svgs)
+    path(reference_depth_tsvs)
 
     output:
     path("assembly_and_contigs_taxonomy_selection.methods_summary.html"), emit: methods_html
@@ -41,6 +42,7 @@ process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
     path("assembly_and_contigs_taxonomy_selection.metaspades_assembly_comparison.multiqc.tsv"), emit: metaspades_assembly_comparison_tsv
     path("assembly_and_contigs_taxonomy_selection.coverage_summary.multiqc.tsv"), emit: coverage_summary_tsv
     path("assembly_and_contigs_taxonomy_selection.metaspades_coverage_summary.multiqc.tsv"), emit: metaspades_coverage_summary_tsv
+    path("assembly_and_contigs_taxonomy_selection.host_depleted_read_mapping_coverage.multiqc.tsv"), emit: host_depleted_read_mapping_coverage_tsv
     path("assembly_and_contigs_taxonomy_selection.selected_candidates.multiqc.tsv"), emit: selection_summary_tsv
     path("assembly_and_contigs_taxonomy_selection.metaspades_results.multiqc.tsv"), emit: metaspades_results_tsv
     path("assembly_and_contigs_taxonomy_selection.software_versions.multiqc.tsv"), emit: software_versions_tsv
@@ -121,6 +123,7 @@ process PREPARE_ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_MULTIQC_INPUTS {
       --coverage-summary-tsv "assembly_and_contigs_taxonomy_selection.coverage_summary.multiqc.tsv" \
       --megahit-coverage-summary-tsv "/dev/null" \
       --metaspades-coverage-summary-tsv "assembly_and_contigs_taxonomy_selection.metaspades_coverage_summary.multiqc.tsv" \
+      --host-depleted-read-mapping-coverage-tsv "assembly_and_contigs_taxonomy_selection.host_depleted_read_mapping_coverage.multiqc.tsv" \
       --selection-summary-tsv "assembly_and_contigs_taxonomy_selection.selected_candidates.multiqc.tsv" \
       --megahit-results-tsv "/dev/null" \
       --metaspades-results-tsv "assembly_and_contigs_taxonomy_selection.metaspades_results.multiqc.tsv" \

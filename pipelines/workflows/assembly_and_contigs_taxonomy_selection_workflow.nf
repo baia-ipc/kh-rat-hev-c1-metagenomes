@@ -378,6 +378,9 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
         coveragePlots.coverage_plot
             .map { sample_id, assembler, svg -> svg }
             .collect(),
+        bwaReferenceCoverage.depth_tsv
+            .map { sample_id, depth_tsv -> depth_tsv }
+            .collect(),
     )
 
     stagedMultiqcInputs = multiqcInputs.methods_html
@@ -393,6 +396,7 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
             multiqcInputs.metaspades_assembly_comparison_tsv,
             multiqcInputs.coverage_summary_tsv,
             multiqcInputs.metaspades_coverage_summary_tsv,
+            multiqcInputs.host_depleted_read_mapping_coverage_tsv,
             multiqcInputs.selection_summary_tsv,
             multiqcInputs.metaspades_results_tsv,
             multiqcInputs.software_versions_tsv,

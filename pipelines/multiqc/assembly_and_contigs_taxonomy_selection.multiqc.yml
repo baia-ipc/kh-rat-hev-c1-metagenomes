@@ -58,6 +58,13 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Entry ID"
+  host_depleted_read_mapping_coverage_table:
+    file_format: "tsv"
+    section_name: "Host-depleted Read Mapping Coverage and Depth Summary"
+    description: "Coverage breadth and mean depth from mapping host-depleted reads to reference (NC_038504.1)"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Sample"
   bowtie2_read_quantification_table:
     file_format: "tsv"
     section_name: "Reads Mapped count"
@@ -89,6 +96,8 @@ sp:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_results.multiqc.tsv"
   metaspades_coverage_summary_table:
     fn: "assembly_and_contigs_taxonomy_selection.metaspades_coverage_summary.multiqc.tsv"
+  host_depleted_read_mapping_coverage_table:
+    fn: "assembly_and_contigs_taxonomy_selection.host_depleted_read_mapping_coverage.multiqc.tsv"
   bowtie2_read_quantification_table:
     fn: "mapping_comparison.tsv"
   reference_coverage_plots:
