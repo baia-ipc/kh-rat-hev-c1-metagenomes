@@ -762,7 +762,7 @@ def write_coverage_summary_tsv(
 def write_host_depleted_read_mapping_coverage_tsv(
     coverage_summary_tsv: str,
 ) -> None:
-    depth_files = sorted(pathlib.Path(".").glob("*.reference.bwa.depth.tsv"))
+    depth_files = sorted(pathlib.Path(".").glob("*.reference.depleted.depth.tsv"))
     if not depth_files:
         return
 
@@ -770,7 +770,7 @@ def write_host_depleted_read_mapping_coverage_tsv(
     reference_length = 6965
 
     for depth_file in depth_files:
-        sample_name = depth_file.name.split(".reference.bwa.depth.tsv")[0]
+        sample_name = depth_file.name.split(".reference.depleted.depth.tsv")[0]
 
         total_depth = 0
         covered_positions = 0

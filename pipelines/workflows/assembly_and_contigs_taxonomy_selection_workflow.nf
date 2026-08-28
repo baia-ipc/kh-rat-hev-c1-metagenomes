@@ -28,6 +28,7 @@ include { GENERATE_COVERAGE_PLOTS_PDF } from '../modules/generate_coverage_plots
 include { MAP_DEPLETED_READS_BWA_CONSENSUS } from '../modules/map_depleted_reads_bwa'
 include { MAP_DEPLETED_READS_BWA_REFERENCE } from '../modules/map_depleted_reads_bwa'
 include { MAP_READS_BWA_REFERENCE_COVERAGE } from '../modules/map_reads_bwa_reference_coverage'
+include { MAP_DEPLETED_READS_BWA_REFERENCE_COVERAGE } from '../modules/map_depleted_reads_bwa_reference_coverage'
 include { COUNT_BOWTIE2_MAPPED_READS } from '../modules/count_bowtie2_mapped_reads'
 include { MERGE_READ_COUNTS } from '../modules/count_bowtie2_mapped_reads'
 include { COMPARE_TAXONOMY_CANDIDATES } from '../modules/compare_taxonomy_candidates'
@@ -290,6 +291,13 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
         }
     )
 
+    // Map host-depleted reads to the HEV-C1 reference for coverage summary table.
+    bwaDepletedReferenceCoverage = MAP_DEPLETED_READS_BWA_REFERENCE_COVERAGE(
+        human_depleted_reads.map { sample_id, read1, read2 ->
+            tuple(sample_id, read1, read2, hevReferenceFile)
+        }
+    )
+
     // Generate per-isolate coverage plots from the bwa mem reads->reference
     // depth. Each plot is titled with the isolate name only.
     coveragePlotInputs = remapSummaries.consensus
@@ -377,7 +385,7 @@ workflow ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE {
         coveragePlots.coverage_plot
             .map { sample_id, assembler, svg -> svg }
             .collect(),
-        bwaReferenceCoverage.depth_tsv
+        bwaDepletedReferenceCoverage.depth_tsv
             .map { sample_id, depth_tsv -> depth_tsv }
             .collect(),
     )
