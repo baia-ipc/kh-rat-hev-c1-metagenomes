@@ -1,0 +1,90 @@
+title: "Variant Analysis - Report"
+
+# Default is 500; the ORF variants table can run into the thousands of rows
+# for a full cohort, so this is raised to accommodate it.
+max_table_rows: 20000
+
+custom_data:
+  methods_summary:
+    plot_type: "html"
+    section_name: "Methods summary"
+    description: "Summary of variant analysis steps"
+    data: |
+      <ul>
+        <li><strong>Reference alignment:</strong> global pairwise alignment (Biopython) of each sample's GenBank-submission-ready consensus to the HEV-C1 reference genome (NC_038504.1).</li>
+        <li><strong>Substitution calling:</strong> codon-aware classification within ORF1/ORF2/ORF3 as synonymous, missense, nonsense, or stop-loss; N-masked sample positions treated as no-calls, not variants.</li>
+        <li><strong>Compound codon changes:</strong> a codon with more than one changed base is reported as one combined amino-acid event, following the same convention bcftools csq uses.</li>
+        <li><strong>Indel calling:</strong> insertions/deletions overlapping a canonical ORF, classified as in-frame or frameshifting, flagged when unusually large (likely an assembly/coverage artifact) or built from placeholder N bases.</li>
+        <li><strong>Aggregation:</strong> per-sample tables combined across the cohort and summarized per sample x ORF.</li>
+      </ul>
+      <p><strong>References:</strong></p>
+      <ul>
+        <li>Cock et al., 2009. Biopython: freely available Python tools for computational molecular biology and bioinformatics. <em>Bioinformatics</em>. DOI: 10.1093/bioinformatics/btp163.</li>
+        <li>Danecek et al., 2021. Twelve years of SAMtools and BCFtools. <em>Gigascience</em>. DOI: 10.1093/gigascience/giab008.</li>
+      </ul>
+  pipeline_diagram:
+    plot_type: "html"
+    section_name: "Pipeline diagram"
+    description: "Workflow diagram showing variant analysis steps"
+  output_locations:
+    plot_type: "html"
+    section_name: "Output locations"
+    description: "Default output paths"
+    data: |
+      <ul>
+        <li><code>&lt;outdir&gt;/8_variant_analysis/1_calls/</code> for per-sample variant and indel tables</li>
+        <li><code>&lt;outdir&gt;/8_variant_analysis/2_aggregate/</code> for the combined cohort-wide tables</li>
+        <li><code>&lt;outdir&gt;/8_variant_analysis/3_summary/</code> for the per-sample x per-ORF summary table</li>
+      </ul>
+  reports_tables:
+    plot_type: "html"
+    section_name: "Reports tables"
+    description: "Aggregate tables written to the reports directory"
+    data: |
+      <ul>
+        <li><code>orf_variants.tsv</code> — full per-substitution detail, shown below</li>
+        <li><code>orf_indels.tsv</code> — full per-indel detail, shown below</li>
+        <li><code>orf_variants_summary.tsv</code> — per-sample x per-ORF counts, shown below</li>
+      </ul>
+  variants_table:
+    file_format: "tsv"
+    section_name: "ORF variants"
+    description: "Aggregated nucleotide substitutions in ORF1/ORF2/ORF3, with amino-acid consequence"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Run"
+  indels_table:
+    file_format: "tsv"
+    section_name: "ORF indels"
+    description: "Insertions and deletions overlapping ORF1/ORF2/ORF3, flagged when large or built from placeholder N bases"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Run"
+  summary_table:
+    file_format: "tsv"
+    section_name: "Per-sample ORF variant summary"
+    description: "Substitution and indel counts per sample x ORF"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Run"
+  software_versions_table:
+    file_format: "tsv"
+    section_name: "Software versions"
+    description: "Software and tool versions used in variant analysis"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Software"
+
+sp:
+  methods_summary:
+    fn: "variant_analysis.methods_summary.html"
+  pipeline_diagram:
+    fn: "variant_analysis.pipeline_diagram.html"
+  variants_table:
+    fn: "orf_variants.multiqc.tsv"
+  indels_table:
+    fn: "orf_indels.multiqc.tsv"
+  summary_table:
+    fn: "orf_variants_summary.multiqc.tsv"
+  software_versions_table:
+    fn: "variant_analysis.software_versions.multiqc.tsv"
