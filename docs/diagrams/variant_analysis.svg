@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 380" role="img" aria-labelledby="title desc">
+  <title id="title">Variant analysis workflow</title>
+  <desc id="desc">Metro-style diagram showing per-sample ORF variant calling against the HEV-C1 reference, cohort aggregation, and summary reporting.</desc>
+  <defs>
+    <style>
+            .bg { fill: #fbfaf5; }
+            .track {
+              fill: none;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+              stroke-width: 18;
+            }
+            .track-main { stroke: #165c7d; }
+            .track-side { stroke: #c7483c; }
+            .track-ref { stroke: #2c8a5a; }
+            .station { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .junction { fill: #fffdf7; stroke: #1f2933; stroke-width: 4; }
+            .label {
+              fill: #1f2933;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 18px;
+              font-weight: 700;
+            }
+            .sub {
+              fill: #465362;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 13px;
+            }
+            .tag {
+              fill: #165c7d;
+              font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+              font-size: 12px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              text-transform: uppercase;
+            }
+          
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="380" rx="24"/>
+  <path class="track track-main" d="M180 220 L1420 220"/>
+  <circle class="station" cx="180" cy="220" r="18"/>
+  <circle class="station" cx="520" cy="220" r="18"/>
+  <circle class="station" cx="860" cy="220" r="18"/>
+  <circle class="station" cx="1150" cy="220" r="18"/>
+  <circle class="station" cx="1420" cy="220" r="18"/>
+  <text class="tag" x="118" y="52">variant_analysis</text>
+  <text class="label" text-anchor="start" x="94.0" y="278.0">GenBank-ready consensus</text>
+  <text class="sub" text-anchor="start" x="94.0" y="296.0">outs/6_polishing_and_annotation/8_submission/</text>
+  <text class="sub" text-anchor="start" x="94.0" y="314.0">corrected_selected_candidates.tsv</text>
+  <text class="label" text-anchor="start" x="434.0" y="140.0">Align to reference</text>
+  <text class="sub" text-anchor="start" x="434.0" y="158.0">Biopython global alignment</text>
+  <text class="sub" text-anchor="start" x="434.0" y="176.0">HEV-C1 reference NC_038504.1</text>
+  <text class="label" text-anchor="start" x="774.0" y="278.0">Call substitutions & indels</text>
+  <text class="sub" text-anchor="start" x="774.0" y="296.0">ORF1/ORF2/ORF3, codon-aware</text>
+  <text class="sub" text-anchor="start" x="774.0" y="314.0">large-gap and N-content flagged</text>
+  <text class="label" text-anchor="start" x="1064.0" y="158.0">Aggregate cohort</text>
+  <text class="sub" text-anchor="start" x="1064.0" y="176.0">combined variant + indel tables</text>
+  <text class="label" text-anchor="start" x="1304.0" y="278.0">Per-ORF summary + MultiQC</text>
+  <text class="sub" text-anchor="start" x="1304.0" y="296.0">runs/<run_id>/reports/</text>
+  <text class="sub" text-anchor="start" x="1304.0" y="314.0">8_variant_analysis.multiqc.html</text>
+</svg>

@@ -1,0 +1,104 @@
+{
+  "title": "Variant analysis workflow",
+  "desc": "Metro-style diagram showing per-sample ORF variant calling against the HEV-C1 reference, cohort aggregation, and summary reporting.",
+  "canvas": {
+    "width": 1600,
+    "height": 380,
+    "rx": 24
+  },
+  "tag": {
+    "text": "variant_analysis",
+    "x": 118,
+    "y": 52
+  },
+  "tracks": [
+    {
+      "id": "main",
+      "class": "track-main",
+      "stroke_width": 18,
+      "points": [[180, 220], [1420, 220]]
+    }
+  ],
+  "stations": [
+    {
+      "id": "consensus_input",
+      "class": "station",
+      "cx": 180,
+      "cy": 220,
+      "radius": 18,
+      "label": "GenBank-ready consensus",
+      "subtitles": [
+        "outs/6_polishing_and_annotation/8_submission/",
+        "corrected_selected_candidates.tsv"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 90,
+      "align": "start",
+      "priority": 10
+    },
+    {
+      "id": "reference_alignment",
+      "class": "station",
+      "cx": 520,
+      "cy": 220,
+      "radius": 18,
+      "label": "Align to reference",
+      "subtitles": [
+        "Biopython global alignment",
+        "HEV-C1 reference NC_038504.1"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 430,
+      "align": "start",
+      "priority": 20
+    },
+    {
+      "id": "call_variants",
+      "class": "station",
+      "cx": 860,
+      "cy": 220,
+      "radius": 18,
+      "label": "Call substitutions & indels",
+      "subtitles": [
+        "ORF1/ORF2/ORF3, codon-aware",
+        "large-gap and N-content flagged"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 770,
+      "align": "start",
+      "priority": 30
+    },
+    {
+      "id": "aggregate",
+      "class": "station",
+      "cx": 1150,
+      "cy": 220,
+      "radius": 18,
+      "label": "Aggregate cohort",
+      "subtitles": ["combined variant + indel tables"],
+      "preferred_position": "above",
+      "anchor_x": 1060,
+      "align": "start",
+      "priority": 40
+    },
+    {
+      "id": "summarize",
+      "class": "station",
+      "cx": 1420,
+      "cy": 220,
+      "radius": 18,
+      "label": "Per-ORF summary + MultiQC",
+      "subtitles": [
+        "runs/<run_id>/reports/",
+        "8_variant_analysis.multiqc.html"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 1300,
+      "align": "start",
+      "priority": 50,
+      "candidate_shifts": [0, -40, -80, 40]
+    }
+  ],
+  "output_svg": "variant_analysis.svg",
+  "output_report": "variant_analysis.report.json"
+}
