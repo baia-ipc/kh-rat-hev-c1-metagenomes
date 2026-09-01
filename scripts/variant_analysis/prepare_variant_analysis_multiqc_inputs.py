@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""
+Prepare MultiQC input files for the variant-analysis workflow.
+
+Usage:
+    prepare_variant_analysis_multiqc_inputs.py [options] <methods_md> <diagram_svg> <env_yml>
+
+Arguments:
+    <methods_md>    Methods paragraph file for the workflow.
+    <diagram_svg>   SVG diagram to embed into the report.
+    <env_yml>       Conda environment file used for the workflow.
+
+Options:
+    --methods-html PATH             Write the HTML methods section to PATH (required).
+    --diagram-html PATH             Write the HTML diagram section to PATH (required).
+    --software-versions-tsv PATH    Write the versions TSV to PATH (required).
+    --variants-tsv PATH             Combined ORF substitution table (from aggregate_orf_variants.py).
+    --variants-out PATH             Write the MultiQC-ready variants table to PATH.
+    --indels-tsv PATH               Combined ORF indel table (from aggregate_orf_variants.py).
+    --indels-out PATH               Write the MultiQC-ready indels table to PATH.
+    --summary-tsv PATH              Per-sample x per-ORF summary table (from summarize_orf_variants.py).
+    --summary-out PATH              Write the MultiQC-ready summary table to PATH.
+    -v --verbose                    Enable verbose logging.
+    -q --quiet                      Suppress log output.
+    -V --version                    Show the script version and exit.
+    -h --help                       Show this help message and exit.
+"""
+
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+from docopt import docopt
+from loguru import logger
+
+VERSION = "0.1.0"
+
+
+def set_logger(verbose: bool, quiet: bool) -> None:
+    logger.remove()
+    if not quiet:
+        logger.add(sys.stderr, level="DEBUG" if verbose else "INFO")
+
+
+def write_methods_html(methods_md: Path, methods_html: Path) -> None:
+    methods_text = methods_md.read_text(encoding="utf-8").strip()
+    html = "\n".join([
+        "<!--",
+        "id: methods_summary",
+        'section_name: "Methods summary"',
+        'description: "Variant analysis methods: reference alignment, ORF substitution and indel calling"',
+        "-->",
+        methods_text,
+        "",
+    ])
+    methods_html.write_text(html, encoding="utf-8")
+
+
+def read_svg_markup(diagram_svg: Path) -> str:
+    svg_text = diagram_svg.read_text(encoding="utf-8").strip()
+    if svg_text.startswith("<?xml"):
+        svg_text = svg_text.split("?>", 1)[1].lstrip()
+    return svg_text
+
+
+def write_diagram_html(diagram_svg: Path, diagram_html: Path) -> None:
+    # Embedded as raw inline <svg> markup (matching how
+    # phylogenetic_analysis's own workflow diagram is embedded) rather than
+    # an <img src="..."> reference: MultiQC's custom-content HTML sections
+    # render literal markup placed in the page, but do not resolve a
+    # relative-path <img src> to the staged file next to the report.
+    svg_markup = read_svg_markup(diagram_svg)
+    html = "\n".join([
+        "<!--",
+        "id: pipeline_diagram",
+        'section_name: "Pipeline diagram"',
+        'description: "Workflow diagram showing variant-analysis stages"',
+        "-->",
+        '<div style="max-width: 1200px; margin: 0 auto;">',
+        svg_markup,
+        "</div>",
+        "",
+    ])
+    diagram_html.write_text(html, encoding="utf-8")
+
+
+def write_software_versions_tsv(env_yml: Path, software_versions_tsv: Path) -> None:
+    rows: list[tuple[str, str]] = []
+    for raw_line in env_yml.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line.startswith("- "):
+            continue
+        dependency = line[2:].strip()
+        if not dependency or "=" not in dependency:
+            continue
+        name, version = dependency.split("=", 1)
+        rows.append((name.strip(), version.strip()))
+
+    with software_versions_tsv.open("w", encoding="utf-8", newline="\n") as out:
+        out.write("Software\tVersion\n")
+        for name, version in sorted(rows):
+            out.write(f"{name}\t{version}\n")
+
+
+def rewrite_with_key(src: Path, dest: Path, build_key) -> None:
+    # MultiQC's custom-content table module needs a unique value in the
+    # first column to key each row by; without one it collapses the whole
+    # file into what it treats as a single sample's worth of data. None of
+    # our tables have a naturally unique first column (a run/sample pair
+    # repeats across many rows), so a synthesized "Sample" key is prepended
+    # here, matching the same convention HPV's own
+    # prepare_variant_multiqc_inputs.py uses for its equivalent tables.
+    with src.open("r", encoding="utf-8", newline="") as inp, \
+         dest.open("w", encoding="utf-8", newline="") as out:
+        reader = csv.reader(inp, delimiter="\t")
+        writer = csv.writer(out, delimiter="\t")
+        header = next(reader, None)
+        if header is None:
+            return
+        writer.writerow(["Sample"] + header)
+        col = {name: idx for idx, name in enumerate(header)}
+        for row in reader:
+            if not row:
+                continue
+            writer.writerow([build_key(row, col)] + row)
+
+
+def variants_key(row: list[str], col: dict[str, int]) -> str:
+    sample, gene, pos = row[col["sample"]], row[col["gene"]], row[col["pos"]]
+    ref, alt = row[col["ref"]], row[col["alt"]]
+    return f"{sample}:{gene}:{pos}:{ref}>{alt}"
+
+
+def indels_key(row: list[str], col: dict[str, int]) -> str:
+    sample, gene = row[col["sample"]], row[col["gene"]]
+    indel_type, ref_pos = row[col["type"]], row[col["ref_pos"]]
+    return f"{sample}:{gene}:{indel_type}:{ref_pos}"
+
+
+def summary_key(row: list[str], col: dict[str, int]) -> str:
+    return f"{row[col['sample']]}:{row[col['gene']]}"
+
+
+def main() -> int:
+    args = docopt(__doc__, version=VERSION)
+    set_logger(args["--verbose"], args["--quiet"])
+
+    methods_md = Path(args["<methods_md>"])
+    diagram_svg = Path(args["<diagram_svg>"])
+    env_yml = Path(args["<env_yml>"])
+
+    write_methods_html(methods_md, Path(args["--methods-html"]))
+    write_diagram_html(diagram_svg, Path(args["--diagram-html"]))
+    write_software_versions_tsv(env_yml, Path(args["--software-versions-tsv"]))
+
+    if args["--variants-tsv"]:
+        rewrite_with_key(Path(args["--variants-tsv"]), Path(args["--variants-out"]), variants_key)
+    if args["--indels-tsv"]:
+        rewrite_with_key(Path(args["--indels-tsv"]), Path(args["--indels-out"]), indels_key)
+    if args["--summary-tsv"]:
+        rewrite_with_key(Path(args["--summary-tsv"]), Path(args["--summary-out"]), summary_key)
+
+    logger.info("Wrote methods, diagram, software-versions, and table MultiQC inputs.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
