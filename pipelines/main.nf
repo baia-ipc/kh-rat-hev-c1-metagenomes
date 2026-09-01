@@ -23,6 +23,7 @@ include { HOST_DEPLETION_CORE } from './workflows/host_depletion_workflow'
 include { ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE } from './workflows/assembly_and_contigs_taxonomy_selection_workflow'
 include { PHYLOGENETIC_ANALYSIS } from './workflows/phylogenetic_analysis_workflow'
 include { POLISHING_AND_ANNOTATION } from './workflows/polishing_and_annotation_workflow'
+include { VARIANT_ANALYSIS } from './workflows/variant_analysis_workflow'
 
 def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
@@ -104,6 +105,8 @@ workflow MAIN_PIPELINE {
     polishingAnnotation = POLISHING_AND_ANNOTATION(assemblyTaxonomy.selected_candidates)
     log.info 'Launching the phylogenetic-analysis workflow on the frame-restored consensuses.'
     PHYLOGENETIC_ANALYSIS(polishingAnnotation.corrected_candidates_tsv, params.tree_refdata_dir)
+    log.info 'Launching the variant-analysis workflow on the frame-restored consensuses.'
+    VARIANT_ANALYSIS(polishingAnnotation.corrected_consensus, polishingAnnotation.reference_features_tsv)
 }
 
 workflow {
