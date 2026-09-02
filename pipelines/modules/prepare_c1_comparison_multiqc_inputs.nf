@@ -1,19 +1,21 @@
 /*
- * Prepare MultiQC input files for the variant-analysis workflow.
+ * Prepare MultiQC input files for the combined variant-analysis report,
+ * including the C1-reference comparison tables.
  *
  * Method:
- * - wraps the methods paragraph into an HTML section, and inlines the
- *   diagram SVG's markup directly (matching phylogenetic_analysis's own
- *   diagram embedding), plus the conda env into a software-versions table
- * - rewrites the three cohort-wide tables with a synthesized unique "Sample"
- *   key column prepended (MultiQC's table module needs one to tell rows
- *   apart; matching the same convention HPV's own multiqc-prep script uses)
+ * - same methods/diagram/software-versions handling as
+ *   PREPARE_VARIANT_ANALYSIS_MULTIQC_INPUTS
+ * - rewrites Phase 1's three tables PLUS the two C1-comparison summary
+ *   tables, each with a synthesized unique "Sample" key column, so the
+ *   report regenerated here (overwriting Phase 1's report-only-content
+ *   version) includes both phases in one file
  *
  * Usage:
- *   Import `PREPARE_VARIANT_ANALYSIS_MULTIQC_INPUTS` once per run.
+ *   Import `PREPARE_C1_COMPARISON_MULTIQC_INPUTS` once, after both Phase 1's
+ *   aggregated tables and Phase 2's comparison summaries exist.
  *
  */
-process PREPARE_VARIANT_ANALYSIS_MULTIQC_INPUTS {
+process PREPARE_C1_COMPARISON_MULTIQC_INPUTS {
     label 'variant_analysis_light'
     conda "${projectDir}/../${params.variant_analysis_env}"
     publishDir "${launchDir}/${params.variant_analysis_multiqc_inputs_dir}", mode: 'copy', overwrite: true
@@ -25,6 +27,8 @@ process PREPARE_VARIANT_ANALYSIS_MULTIQC_INPUTS {
     path(variants_tsv)
     path(indels_tsv)
     path(summary_tsv)
+    path(c1_summary_tsv)
+    path(unshared_tsv)
 
     output:
     path('variant_analysis.methods_summary.html'), emit: methods_html
@@ -33,6 +37,8 @@ process PREPARE_VARIANT_ANALYSIS_MULTIQC_INPUTS {
     path('orf_variants.multiqc.tsv'), emit: variants_mqc_tsv
     path('orf_indels.multiqc.tsv'), emit: indels_mqc_tsv
     path('orf_variants_summary.multiqc.tsv'), emit: summary_mqc_tsv
+    path('samples_vs_c1_variants_summary.multiqc.tsv'), emit: c1_summary_mqc_tsv
+    path('unshared_c1_variants_summary.multiqc.tsv'), emit: unshared_mqc_tsv
 
     script:
     """
@@ -45,6 +51,8 @@ process PREPARE_VARIANT_ANALYSIS_MULTIQC_INPUTS {
       --software-versions-tsv "variant_analysis.software_versions.multiqc.tsv" \\
       --variants-tsv ${variants_tsv.inspect()} --variants-out "orf_variants.multiqc.tsv" \\
       --indels-tsv ${indels_tsv.inspect()} --indels-out "orf_indels.multiqc.tsv" \\
-      --summary-tsv ${summary_tsv.inspect()} --summary-out "orf_variants_summary.multiqc.tsv"
+      --summary-tsv ${summary_tsv.inspect()} --summary-out "orf_variants_summary.multiqc.tsv" \\
+      --c1-summary-tsv ${c1_summary_tsv.inspect()} --c1-summary-out "samples_vs_c1_variants_summary.multiqc.tsv" \\
+      --unshared-tsv ${unshared_tsv.inspect()} --unshared-out "unshared_c1_variants_summary.multiqc.tsv"
     """
 }
