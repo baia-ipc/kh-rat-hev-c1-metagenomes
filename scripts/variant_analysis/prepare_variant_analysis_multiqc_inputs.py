@@ -20,6 +20,12 @@ Options:
     --indels-out PATH               Write the MultiQC-ready indels table to PATH.
     --summary-tsv PATH              Per-sample x per-ORF summary table (from summarize_orf_variants.py).
     --summary-out PATH              Write the MultiQC-ready summary table to PATH.
+    --c1-summary-tsv PATH           Per-sample x per-ORF C1-comparison counts table
+                                    (from summarize_c1_comparison_counts.py).
+    --c1-summary-out PATH           Write the MultiQC-ready C1-comparison counts table to PATH.
+    --unshared-tsv PATH             Per-sample x per-ORF unshared-variant labels table
+                                    (from summarize_novel_c1_variants.py).
+    --unshared-out PATH             Write the MultiQC-ready unshared-variant table to PATH.
     -v --verbose                    Enable verbose logging.
     -q --quiet                      Suppress log output.
     -V --version                    Show the script version and exit.
@@ -161,6 +167,10 @@ def main() -> int:
         rewrite_with_key(Path(args["--indels-tsv"]), Path(args["--indels-out"]), indels_key)
     if args["--summary-tsv"]:
         rewrite_with_key(Path(args["--summary-tsv"]), Path(args["--summary-out"]), summary_key)
+    if args["--c1-summary-tsv"]:
+        rewrite_with_key(Path(args["--c1-summary-tsv"]), Path(args["--c1-summary-out"]), summary_key)
+    if args["--unshared-tsv"]:
+        rewrite_with_key(Path(args["--unshared-tsv"]), Path(args["--unshared-out"]), summary_key)
 
     logger.info("Wrote methods, diagram, software-versions, and table MultiQC inputs.")
     return 0
