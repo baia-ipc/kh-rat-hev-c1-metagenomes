@@ -16,12 +16,13 @@ process CALL_ORF_VARIANTS {
     tag { "${sample_id}:${assembler}" }
     label 'variant_analysis_light'
     conda "${projectDir}/../${params.variant_analysis_env}"
-    publishDir "${launchDir}/${params.variant_analysis_calls_dir}/${sample_id}.${assembler}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${output_dir}/${sample_id}.${assembler}", mode: 'copy', overwrite: true
 
     input:
     tuple val(sample_id), val(assembler), path(consensus_fasta)
     path(reference_fasta)
     path(reference_features_tsv)
+    val(output_dir)
 
     output:
     path("${sample_id}.${assembler}.orf_variants.tsv"), emit: variants_tsv

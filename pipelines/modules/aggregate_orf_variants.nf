@@ -13,11 +13,12 @@
 process AGGREGATE_ORF_VARIANTS {
     label 'variant_analysis_light'
     conda "${projectDir}/../${params.variant_analysis_env}"
-    publishDir "${launchDir}/${params.variant_analysis_aggregate_dir}", mode: 'copy', overwrite: true
+    publishDir "${launchDir}/${output_dir}", mode: 'copy', overwrite: true
 
     input:
     path(variant_tsvs)
     path(indel_tsvs)
+    val(output_dir)
 
     output:
     path('orf_variants.tsv'), emit: variants_tsv
