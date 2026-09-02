@@ -35,6 +35,7 @@ custom_data:
         <li><code>&lt;outdir&gt;/8_variant_analysis/1_calls/</code> for per-sample variant and indel tables</li>
         <li><code>&lt;outdir&gt;/8_variant_analysis/2_aggregate/</code> for the combined cohort-wide tables</li>
         <li><code>&lt;outdir&gt;/8_variant_analysis/3_summary/</code> for the per-sample x per-ORF summary table</li>
+        <li><code>&lt;outdir&gt;/8_variant_analysis/4_c1_comparison/</code> for the C1-reference-panel calls and the sample-vs-C1 comparison tables</li>
       </ul>
   reports_tables:
     plot_type: "html"
@@ -45,6 +46,9 @@ custom_data:
         <li><code>orf_variants.tsv</code> — full per-substitution detail, shown below</li>
         <li><code>orf_indels.tsv</code> — full per-indel detail, shown below</li>
         <li><code>orf_variants_summary.tsv</code> — per-sample x per-ORF counts, shown below</li>
+        <li><code>sample_vs_c1_reference_comparison.tsv</code> — full per-substitution comparison against 36 C1 reference genomes (not shown below — too large for an in-report table, open directly as a TSV)</li>
+        <li><code>samples_vs_c1_variants_summary.tsv</code> — per-sample x per-ORF shared/unshared counts vs. the C1 reference panel, shown below</li>
+        <li><code>unshared_c1_variants_summary.tsv</code> — compact labels of substitutions not seen in any C1 reference, shown below</li>
       </ul>
   variants_table:
     file_format: "tsv"
@@ -67,6 +71,20 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Run"
+  samples_vs_c1_table:
+    file_format: "tsv"
+    section_name: "Samples vs. C1 reference panel"
+    description: "Per-sample x per-ORF counts: total substitutions, shared with at least one of the 36 C1 reference genomes, and unshared"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Run"
+  unshared_c1_table:
+    file_format: "tsv"
+    section_name: "Unshared vs. C1 reference panel"
+    description: "Compact labels of substitutions not found in any of the 36 C1 reference genomes, per sample x ORF"
+    plot_type: "table"
+    pconfig:
+      col1_header: "Run"
   software_versions_table:
     file_format: "tsv"
     section_name: "Software versions"
@@ -86,5 +104,9 @@ sp:
     fn: "orf_indels.multiqc.tsv"
   summary_table:
     fn: "orf_variants_summary.multiqc.tsv"
+  samples_vs_c1_table:
+    fn: "samples_vs_c1_variants_summary.multiqc.tsv"
+  unshared_c1_table:
+    fn: "unshared_c1_variants_summary.multiqc.tsv"
   software_versions_table:
     fn: "variant_analysis.software_versions.multiqc.tsv"
