@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 380" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2600 300" role="img" aria-labelledby="title desc">
   <title id="title">Variant analysis workflow</title>
-  <desc id="desc">Metro-style diagram showing per-sample ORF variant calling against the HEV-C1 reference, cohort aggregation, and summary reporting.</desc>
+  <desc id="desc">Metro-style diagram showing per-sample ORF variant calling against the HEV-C1 reference, cohort aggregation and summary, then comparison against the 36-genome HEV-C1 reference panel and one combined MultiQC report.</desc>
   <defs>
     <style>
             .bg { fill: #fbfaf5; }
@@ -37,26 +37,45 @@
           
     </style>
   </defs>
-  <rect class="bg" width="1600" height="380" rx="24"/>
-  <path class="track track-main" d="M180 220 L1420 220"/>
-  <circle class="station" cx="180" cy="220" r="18"/>
-  <circle class="station" cx="520" cy="220" r="18"/>
-  <circle class="station" cx="860" cy="220" r="18"/>
-  <circle class="station" cx="1150" cy="220" r="18"/>
-  <circle class="station" cx="1420" cy="220" r="18"/>
+  <rect class="bg" width="2600" height="300" rx="24"/>
+  <path class="track track-main" d="M150 150 L2450 150"/>
+  <circle class="station" cx="150" cy="150" r="18"/>
+  <circle class="station" cx="406" cy="150" r="18"/>
+  <circle class="station" cx="661" cy="150" r="18"/>
+  <circle class="station" cx="917" cy="150" r="18"/>
+  <circle class="station" cx="1172" cy="150" r="18"/>
+  <circle class="junction" cx="1428" cy="150" r="20"/>
+  <circle class="station" cx="1683" cy="150" r="18"/>
+  <circle class="station" cx="1939" cy="150" r="18"/>
+  <circle class="station" cx="2194" cy="150" r="18"/>
+  <circle class="station" cx="2450" cy="150" r="18"/>
   <text class="tag" x="118" y="52">variant_analysis</text>
-  <text class="label" text-anchor="start" x="94.0" y="278.0">GenBank-ready consensus</text>
-  <text class="sub" text-anchor="start" x="94.0" y="296.0">outs/6_polishing_and_annotation/8_submission/</text>
-  <text class="sub" text-anchor="start" x="94.0" y="314.0">corrected_selected_candidates.tsv</text>
-  <text class="label" text-anchor="start" x="434.0" y="140.0">Align to reference</text>
-  <text class="sub" text-anchor="start" x="434.0" y="158.0">Biopython global alignment</text>
-  <text class="sub" text-anchor="start" x="434.0" y="176.0">HEV-C1 reference NC_038504.1</text>
-  <text class="label" text-anchor="start" x="774.0" y="278.0">Call substitutions & indels</text>
-  <text class="sub" text-anchor="start" x="774.0" y="296.0">ORF1/ORF2/ORF3, codon-aware</text>
-  <text class="sub" text-anchor="start" x="774.0" y="314.0">large-gap and N-content flagged</text>
-  <text class="label" text-anchor="start" x="1064.0" y="158.0">Aggregate cohort</text>
-  <text class="sub" text-anchor="start" x="1064.0" y="176.0">combined variant + indel tables</text>
-  <text class="label" text-anchor="start" x="1304.0" y="278.0">Per-ORF summary + MultiQC</text>
-  <text class="sub" text-anchor="start" x="1304.0" y="296.0">runs/<run_id>/reports/</text>
-  <text class="sub" text-anchor="start" x="1304.0" y="314.0">8_variant_analysis.multiqc.html</text>
+  <text class="label" text-anchor="start" x="94.0" y="208.0">GenBank-ready consensus</text>
+  <text class="sub" text-anchor="start" x="94.0" y="226.0">outs/6_polishing_and_annotation/8_submission/</text>
+  <text class="sub" text-anchor="start" x="94.0" y="244.0">corrected_selected_candidates.tsv</text>
+  <text class="label" text-anchor="start" x="344.0" y="70.0">Align to reference</text>
+  <text class="sub" text-anchor="start" x="344.0" y="88.0">Biopython global alignment</text>
+  <text class="sub" text-anchor="start" x="344.0" y="106.0">HEV-C1 reference NC_038504.1</text>
+  <text class="label" text-anchor="start" x="594.0" y="208.0">Call substitutions & indels</text>
+  <text class="sub" text-anchor="start" x="594.0" y="226.0">ORF1/ORF2/ORF3, codon-aware</text>
+  <text class="sub" text-anchor="start" x="594.0" y="244.0">large-gap and N-content flagged</text>
+  <text class="label" text-anchor="start" x="854.0" y="88.0">Aggregate cohort</text>
+  <text class="sub" text-anchor="start" x="854.0" y="106.0">combined variant + indel tables</text>
+  <text class="label" text-anchor="start" x="1104.0" y="208.0">Per-ORF summary</text>
+  <text class="sub" text-anchor="start" x="1104.0" y="226.0">per-sample x per-ORF counts</text>
+  <text class="label" text-anchor="start" x="1359.0" y="68.0">Filter C1-only references</text>
+  <text class="sub" text-anchor="start" x="1359.0" y="86.0">36 of 45 tree-panel genomes</text>
+  <text class="sub" text-anchor="start" x="1359.0" y="104.0">genotype = hev-c1</text>
+  <text class="label" text-anchor="start" x="1614.0" y="208.0">Call C1 panel variants</text>
+  <text class="sub" text-anchor="start" x="1614.0" y="226.0">same method reused,</text>
+  <text class="sub" text-anchor="start" x="1614.0" y="244.0">applied per C1 genome</text>
+  <text class="label" text-anchor="start" x="1870.0" y="70.0">Aggregate C1 panel</text>
+  <text class="sub" text-anchor="start" x="1870.0" y="88.0">known C1 diversity</text>
+  <text class="sub" text-anchor="start" x="1870.0" y="106.0">background set</text>
+  <text class="label" text-anchor="start" x="2124.0" y="208.0">Compare vs C1 panel</text>
+  <text class="sub" text-anchor="start" x="2124.0" y="226.0">exact nucleotide match</text>
+  <text class="sub" text-anchor="start" x="2124.0" y="244.0">shared vs. unshared</text>
+  <text class="label" text-anchor="start" x="2294.0" y="70.0">Summarize + MultiQC report</text>
+  <text class="sub" text-anchor="start" x="2294.0" y="88.0">runs/<run_id>/reports/</text>
+  <text class="sub" text-anchor="start" x="2294.0" y="106.0">8_variant_analysis.multiqc.html</text>
 </svg>
