@@ -69,10 +69,36 @@ def readC1ReferenceAccessions(accessionsTsv) {
 }
 
 
+def readCoverageBreadthBySample(candidatesTsv) {
+    // "Reference coverage breadth (%)" per sample, from the same candidates
+    // table used to build the consensus channel.
+    def manifestFile = candidatesTsv instanceof File ? candidatesTsv : new File(candidatesTsv.toString())
+    def lines = manifestFile.readLines().findAll { it.trim() }
+    if (lines.size() < 2) {
+        return [:]
+    }
+    def header = lines.first().split('\t', -1) as List
+    def sampleIdx = header.indexOf('Sample')
+    def breadthIdx = header.indexOf('Reference coverage breadth (%)')
+    if (sampleIdx < 0 || breadthIdx < 0) {
+        error("`${manifestFile}` is missing one of the required columns: Sample, Reference coverage breadth (%).")
+    }
+    def breadthBySample = [:]
+    lines.tail().each { line ->
+        def fields = line.split('\t', -1)
+        if (fields.size() > breadthIdx) {
+            breadthBySample[fields[sampleIdx].trim()] = fields[breadthIdx].trim() as Double
+        }
+    }
+    return breadthBySample
+}
+
+
 workflow VARIANT_ANALYSIS {
     take:
     corrected_consensus     // tuple(sample_id, assembler, path), from POLISHING_AND_ANNOTATION
     reference_features_tsv  // path, from POLISHING_AND_ANNOTATION
+    candidates_tsv           // path, corrected_selected_candidates.tsv -- gates on coverage breadth
 
     main:
     methodsFile = file(codeRelativePath(params.variant_analysis_methods_file.toString()))
@@ -100,8 +126,25 @@ workflow VARIANT_ANALYSIS {
     }
     referenceFastaCh = Channel.fromPath(referenceFastaFile.toString()).collect()
 
+    // Exclude samples below the coverage-breadth threshold from cross-sample
+    // variant calling. They were still assembled, QC'd and annotated
+    // upstream (corrected_selected_candidates.tsv documents exactly why);
+    // this only keeps them out of calling/aggregation/comparison here, same
+    // as the tree and GenBank bundle already do independently.
+    filteredConsensus = corrected_consensus
+        .combine(candidates_tsv)
+        .filter { sample_id, assembler, fasta, tsv ->
+            def breadth = readCoverageBreadthBySample(tsv).get(sample_id)
+            def keep = breadth != null && breadth >= params.variant_analysis_min_coverage_breadth
+            if (!keep) {
+                log.info "${sample_id}: coverage breadth ${breadth}% < ${params.variant_analysis_min_coverage_breadth}% -- excluded from variant analysis."
+            }
+            keep
+        }
+        .map { sample_id, assembler, fasta, tsv -> tuple(sample_id, assembler, fasta) }
+
     // --- Phase 1: per-sample ORF calling, aggregation, summary ---
-    calls = CALL_ORF_VARIANTS(corrected_consensus, referenceFastaCh, reference_features_tsv, params.variant_analysis_calls_dir)
+    calls = CALL_ORF_VARIANTS(filteredConsensus, referenceFastaCh, reference_features_tsv, params.variant_analysis_calls_dir)
 
     aggregated = AGGREGATE_ORF_VARIANTS(
         calls.variants_tsv.collect(),
@@ -282,7 +325,11 @@ workflow RUN_VARIANT_ANALYSIS {
         )
     }
 
-    VARIANT_ANALYSIS(correctedConsensus, Channel.fromPath(referenceFeaturesTsv.toString()).collect())
+    VARIANT_ANALYSIS(
+        correctedConsensus,
+        Channel.fromPath(referenceFeaturesTsv.toString()).collect(),
+        Channel.fromPath(candidatesTsv.toString())
+    )
 
     emit:
     per_sample_variants       = VARIANT_ANALYSIS.out.per_sample_variants

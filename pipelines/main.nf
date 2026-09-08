@@ -106,7 +106,7 @@ workflow MAIN_PIPELINE {
     log.info 'Launching the phylogenetic-analysis workflow on the frame-restored consensuses.'
     PHYLOGENETIC_ANALYSIS(polishingAnnotation.corrected_candidates_tsv, params.tree_refdata_dir)
     log.info 'Launching the variant-analysis workflow on the frame-restored consensuses.'
-    VARIANT_ANALYSIS(polishingAnnotation.corrected_consensus, polishingAnnotation.reference_features_tsv)
+    VARIANT_ANALYSIS(polishingAnnotation.corrected_consensus, polishingAnnotation.reference_features_tsv, polishingAnnotation.corrected_candidates_tsv)
 }
 
 workflow {
