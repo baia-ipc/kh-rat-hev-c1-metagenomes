@@ -23,7 +23,7 @@ All the commands below are run from the project root.
 ### Pipeline code
 
 Place the pipeline code at `$PROJECT_ROOT/code`, e.g. by cloning
-it from Github (``git clone https://github.com/ipc-baia/kh-rat-hev-c1-metagenomes/).
+it from Github (``git clone https://github.com/baia-ipc/kh-rat-hev-c1-metagenomes/).
 
 ### Prerequisites: Nextflow, Java, Conda/Mamba, Python
 

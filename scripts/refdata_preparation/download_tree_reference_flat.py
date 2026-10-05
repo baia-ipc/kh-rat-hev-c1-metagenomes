@@ -70,7 +70,7 @@ def download_file(url: str, output_path: pathlib.Path, force: bool) -> None:
     logger.info(f"Downloading from `{url}`")
     try:
         req = urllib.request.Request(url)
-        req.add_header("User-Agent", "HEV-C1-Pipeline/0.1.0 (+https://github.com/smithlabcode/hev-c1)")
+        req.add_header("User-Agent", "HEV-C1-Pipeline/0.1.0 (+https://github.com/baia-ipc/kh-rat-hev-c1-metagenomes)")
         with urllib.request.urlopen(req) as response:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             with output_path.open("wb") as handle:
