@@ -7,6 +7,14 @@ aggregate_orf_variants.py) into counts, so a reviewer can scan for unusual
 samples (a nonsense mutation, an unexpectedly high missense count, a flagged
 indel) without reading through every individual row.
 
+n_codon_changes counts confirmed codon changes (synonymous + missense +
+nonsense + stop_loss), so two changed bases in one codon count once; codons
+containing an IUPAC ambiguity code are counted separately in n_ambiguous,
+since their base change is unconfirmed. n_nucleotide_substitutions counts
+every changed base with a definite A/C/G/T alt, including the extra bases of
+a multi-base codon change ("@pos" rows) -- the same count as
+samples_vs_c1_variants_summary.tsv.
+
 Usage:
     summarize_orf_variants.py [options] --variants-tsv PATH --indels-tsv PATH --output-tsv PATH
 
@@ -30,12 +38,12 @@ from pathlib import Path
 from docopt import docopt
 from loguru import logger
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 SUMMARY_COLS = [
     "run", "sample", "gene",
-    "n_substitutions", "n_synonymous", "n_missense", "n_nonsense", "n_stop_loss",
-    "n_indels", "n_insertions", "n_deletions", "n_indels_in_frame",
+    "n_codon_changes", "n_nucleotide_substitutions", "n_synonymous", "n_missense", "n_nonsense", "n_stop_loss",
+    "n_ambiguous", "n_indels", "n_insertions", "n_deletions", "n_indels_in_frame",
     "n_indels_flagged_large_gap", "n_indels_flagged_n_content",
 ]
 
@@ -65,8 +73,8 @@ def main() -> int:
         if key not in summary:
             summary[key] = {
                 "run": run, "sample": sample, "gene": gene,
-                "n_substitutions": 0, "n_synonymous": 0, "n_missense": 0,
-                "n_nonsense": 0, "n_stop_loss": 0,
+                "n_codon_changes": 0, "n_nucleotide_substitutions": 0, "n_synonymous": 0, "n_missense": 0,
+                "n_nonsense": 0, "n_stop_loss": 0, "n_ambiguous": 0,
                 "n_indels": 0, "n_insertions": 0, "n_deletions": 0,
                 "n_indels_in_frame": 0, "n_indels_flagged_large_gap": 0,
                 "n_indels_flagged_n_content": 0,
@@ -87,10 +95,15 @@ def main() -> int:
 
     for row in variant_rows:
         consequence = row["Consequence"]
-        if consequence.startswith("@"):
-            continue  # back-reference row: already counted via its primary row
         b = bucket(row["run"], row["sample"], row["gene"])
-        b["n_substitutions"] += 1
+        if row["alt"] in ("A", "C", "G", "T"):
+            b["n_nucleotide_substitutions"] += 1
+        if consequence.startswith("@"):
+            continue  # back-reference row: its codon is counted via its primary row
+        if consequence == "ambiguous":
+            b["n_ambiguous"] += 1
+            continue  # base change unconfirmed: not a confirmed codon change
+        b["n_codon_changes"] += 1
         if consequence == "synonymous":
             b["n_synonymous"] += 1
         elif consequence == "missense":

@@ -3,9 +3,11 @@
 Summarize sample-vs-C1-reference comparison counts per sample x ORF.
 
 Method:
-- groups the comparison table (one row per sample substitution) by
+- groups the comparison table (one row per changed base) by
   (run, sample, gene) and counts how many are shared with at least one C1
-  reference genome vs. novel (seen_in_c1_references == 0), alongside the total
+  reference genome vs. novel (seen_in_c1_references == 0), alongside the
+  total, n_nucleotide_substitutions (same count and name as in
+  orf_variants_summary.tsv)
 
 Usage:
     summarize_c1_comparison_counts.py [options] --comparison-tsv PATH --output-tsv PATH
@@ -35,7 +37,7 @@ VERSION = "0.1.0"
 
 OUTPUT_COLS = [
     "run", "sample", "gene",
-    "total_sample_variants", "shared_with_c1_references", "novel_vs_c1",
+    "n_nucleotide_substitutions", "shared_with_c1_references", "novel_vs_c1",
 ]
 
 
