@@ -14,6 +14,9 @@
  *   every sample substitution against that background set
  *   (COMPARE_ORF_VARIANTS_TO_C1_REFERENCES), summarizing shared/unshared
  *   counts and compact unshared-variant labels
+ * - finds the variants carried by every sample (FIND_SHARED_VARIANTS) and
+ *   checks each shared substitution against a configured subset of the C1
+ *   references (COMPARE_SHARED_VARIANTS_TO_C1_REFERENCES)
  * - one MultiQC report is generated once, after both the sample calling and
  *   the C1-reference comparison have finished, covering all of it in a
  *   single file (matches HPV's own variant_analysis.nf pattern: one
@@ -35,6 +38,8 @@ include { SUMMARIZE_ORF_VARIANTS } from '../modules/summarize_orf_variants'
 include { COMPARE_ORF_VARIANTS_TO_C1_REFERENCES } from '../modules/compare_orf_variants_to_c1_references'
 include { SUMMARIZE_NOVEL_C1_VARIANTS } from '../modules/summarize_novel_c1_variants'
 include { SUMMARIZE_C1_COMPARISON_COUNTS } from '../modules/summarize_c1_comparison_counts'
+include { FIND_SHARED_VARIANTS } from '../modules/find_shared_variants'
+include { COMPARE_SHARED_VARIANTS_TO_C1_REFERENCES } from '../modules/compare_shared_variants_to_c1_references'
 include { PREPARE_C1_COMPARISON_MULTIQC_INPUTS } from '../modules/prepare_c1_comparison_multiqc_inputs'
 include { RUN_VARIANT_ANALYSIS_MULTIQC_REPORT } from '../modules/run_variant_analysis_multiqc_report'
 
@@ -154,6 +159,8 @@ workflow VARIANT_ANALYSIS {
 
     summary = SUMMARIZE_ORF_VARIANTS(aggregated.variants_tsv, aggregated.indels_tsv)
 
+    shared = FIND_SHARED_VARIANTS(aggregated.variants_tsv, aggregated.indels_tsv)
+
     // --- Phase 2: C1 reference-panel calling, aggregation, comparison ---
     accessionsTsv = file(runtimeRelativePath(params.tree_ref_accessions.toString()))
     if (!accessionsTsv.exists()) {
@@ -192,6 +199,20 @@ workflow VARIANT_ANALYSIS {
     novelSummary = SUMMARIZE_NOVEL_C1_VARIANTS(comparison.comparison_tsv)
     comparisonCounts = SUMMARIZE_C1_COMPARISON_COUNTS(comparison.comparison_tsv)
 
+    sharedVsC1Fastas = Channel.fromList(
+        params.variant_analysis_shared_vs_c1_accessions.toString().tokenize(',')*.trim()
+    ).map { acc ->
+        def fasta = file(new File(treeRefDir.toString(), "${acc}.fasta").canonicalPath)
+        if (!fasta.exists()) {
+            error("C1 reference FASTA `${fasta}` not found (accession `${acc}` from `variant_analysis_shared_vs_c1_accessions`).")
+        }
+        fasta
+    }.collect()
+
+    sharedVsC1 = COMPARE_SHARED_VARIANTS_TO_C1_REFERENCES(
+        shared.shared_tsv, comparison.comparison_tsv, referenceFastaCh, sharedVsC1Fastas
+    )
+
     // --- One report, once, covering both phases ---
     multiqcInputs = PREPARE_C1_COMPARISON_MULTIQC_INPUTS(
         methodsFile, diagramFile, envFile,
@@ -228,6 +249,9 @@ workflow VARIANT_ANALYSIS {
     comparison_tsv            = comparison.comparison_tsv
     novel_summary_tsv         = novelSummary.novel_summary_tsv
     comparison_counts_tsv     = comparisonCounts.comparison_counts_tsv
+    shared_tsv                = shared.shared_tsv
+    shared_summary_tsv        = shared.shared_summary_tsv
+    shared_vs_c1_tsvs         = sharedVsC1.shared_vs_c1_tsvs
     multiqc_report            = multiqcReport.report_html
 }
 
@@ -342,5 +366,8 @@ workflow RUN_VARIANT_ANALYSIS {
     comparison_tsv            = VARIANT_ANALYSIS.out.comparison_tsv
     novel_summary_tsv         = VARIANT_ANALYSIS.out.novel_summary_tsv
     comparison_counts_tsv     = VARIANT_ANALYSIS.out.comparison_counts_tsv
+    shared_tsv                = VARIANT_ANALYSIS.out.shared_tsv
+    shared_summary_tsv        = VARIANT_ANALYSIS.out.shared_summary_tsv
+    shared_vs_c1_tsvs         = VARIANT_ANALYSIS.out.shared_vs_c1_tsvs
     multiqc_report            = VARIANT_ANALYSIS.out.multiqc_report
 }
