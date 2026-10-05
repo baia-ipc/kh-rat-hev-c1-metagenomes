@@ -55,6 +55,12 @@ def read_tsv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
+def is_concrete_base(alt: str) -> bool:
+    # An IUPAC ambiguity code (e.g. Y = C or T) is not a known allele, so it
+    # can be neither "shared with" nor "novel vs" the C1 references.
+    return alt in {"A", "C", "G", "T"}
+
+
 def build_reference_index(rows: list[dict[str, str]]) -> dict[tuple[str, str, str, str], set[str]]:
     # Key is the exact nucleotide substitution identity, independent of
     # codon-grouping (@-backreference rows are included: they still describe
@@ -62,6 +68,8 @@ def build_reference_index(rows: list[dict[str, str]]) -> dict[tuple[str, str, st
     # multi-base codon event).
     index: dict[tuple[str, str, str, str], set[str]] = defaultdict(set)
     for row in rows:
+        if not is_concrete_base(row["alt"]):
+            continue
         key = (row["gene"], row["pos"], row["ref"], row["alt"])
         index[key].add(row["sample"])
     return index
@@ -80,6 +88,8 @@ def main() -> int:
     with output_path.open("w", encoding="utf-8", newline="\n") as out:
         out.write("\t".join(OUTPUT_COLS) + "\n")
         for row in sample_rows:
+            if not is_concrete_base(row["alt"]):
+                continue
             key = (row["gene"], row["pos"], row["ref"], row["alt"])
             matches = sorted(reference_index.get(key, set()))
             out.write("\t".join([

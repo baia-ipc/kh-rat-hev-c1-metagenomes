@@ -60,6 +60,10 @@ def build_label(row: dict[str, str]) -> str:
     dna = f"{ref}{pos}{alt}"
     aa_change = row.get("amino_acid_change", "")
     consequence = row.get("Consequence", "")
+    if consequence == "ambiguous":
+        # The base change is real, but another base in the codon is an IUPAC
+        # ambiguity code, so its effect on the amino acid is uncertain.
+        return f"{dna}(ambiguous)"
     match = re.match(r"^(\d+)([A-Za-z*])>(\d+)?([A-Za-z*])$", aa_change)
     if match:
         aa_pos, aa_ref, _, aa_alt = match.groups()

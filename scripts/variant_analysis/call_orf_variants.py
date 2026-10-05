@@ -20,6 +20,12 @@ Method:
   mis-reporting them
 - sample positions called N (depth-masked, low confidence) are treated as
   no-calls, not substitutions
+- a codon containing an IUPAC ambiguity code (R, Y, S, W, K, M, B, D, H, V;
+  written by the polisher where reads disagree) is classified "ambiguous"
+  rather than missense, since the base change itself is unconfirmed (often
+  one of the possible bases is the reference base). Its amino acid is
+  reported when every possible codon translates to the same one (e.g. CTY
+  is L either way), and as X otherwise
 
 Usage:
     call_orf_variants.py [options] --reference-fasta PATH --reference-features PATH --sample-fasta PATH --sample-id ID --output-variants PATH --output-indels PATH
@@ -54,12 +60,24 @@ from Bio import Align
 from docopt import docopt
 from loguru import logger
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 _BASES = "TCAG"
 _AAS = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
 CODON = {a + b + c: _AAS[i]
          for i, (a, b, c) in enumerate((a, b, c) for a in _BASES for b in _BASES for c in _BASES)}
+IUPAC_BASES = {"R": "AG", "Y": "CT", "S": "GC", "W": "AT", "K": "GT", "M": "AC",
+               "B": "CGT", "D": "AGT", "H": "ACT", "V": "ACG"}
+IUPAC_AMBIGUOUS = set(IUPAC_BASES)
+
+
+def translate_ambiguous(codon: str) -> str:
+    """Amino acid shared by every codon the IUPAC codes can stand for, else X."""
+    aas = {CODON.get(a + b + c, "X")
+           for a in IUPAC_BASES.get(codon[0], codon[0])
+           for b in IUPAC_BASES.get(codon[1], codon[1])
+           for c in IUPAC_BASES.get(codon[2], codon[2])}
+    return aas.pop() if len(aas) == 1 else "X"
 
 VARIANT_COLS = ["run", "sample", "gene", "chrom", "pos", "ref", "alt", "Consequence",
                  "gene_name", "transcript", "biotype", "strand",
@@ -142,12 +160,14 @@ def call_substitutions(run_id: str, sample_id: str, orfs: list[dict],
                 continue
 
             ref_aa = CODON.get(ref_codon, "X")
-            qry_aa = CODON.get(qry_codon, "X")
+            qry_aa = CODON.get(qry_codon) or translate_ambiguous(qry_codon)
             aa_pos = codon_i + 1
             ref_pos_of_codon = start + i
 
             diffs = [offset for offset in range(3) if ref_codon[offset] != qry_codon[offset]]
-            if ref_aa == qry_aa:
+            if IUPAC_AMBIGUOUS.intersection(qry_codon):
+                consequence = "ambiguous"  # mixed-read site: base change uncertain
+            elif ref_aa == qry_aa:
                 consequence = "synonymous"
             elif qry_aa == "*":
                 consequence = "nonsense"
