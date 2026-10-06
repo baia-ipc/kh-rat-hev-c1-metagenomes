@@ -40,6 +40,7 @@ include { SUMMARIZE_NOVEL_C1_VARIANTS } from '../modules/summarize_novel_c1_vari
 include { SUMMARIZE_C1_COMPARISON_COUNTS } from '../modules/summarize_c1_comparison_counts'
 include { FIND_SHARED_VARIANTS } from '../modules/find_shared_variants'
 include { COMPARE_SHARED_VARIANTS_TO_C1_REFERENCES } from '../modules/compare_shared_variants_to_c1_references'
+include { COMPARE_SHARED_AA_TO_C1_REFERENCES } from '../modules/compare_shared_aa_to_c1_references'
 include { PREPARE_C1_COMPARISON_MULTIQC_INPUTS } from '../modules/prepare_c1_comparison_multiqc_inputs'
 include { RUN_VARIANT_ANALYSIS_MULTIQC_REPORT } from '../modules/run_variant_analysis_multiqc_report'
 
@@ -213,6 +214,13 @@ workflow VARIANT_ANALYSIS {
         shared.shared_tsv, comparison.comparison_tsv, referenceFastaCh, sharedVsC1Fastas
     )
 
+    // Same shared substitutions and same reference set, compared on the
+    // translated residue instead of the base: a different codon change can
+    // give the same amino acid, which a nucleotide "No" does not rule out.
+    sharedAaVsC1 = COMPARE_SHARED_AA_TO_C1_REFERENCES(
+        shared.shared_tsv, referenceFastaCh, reference_features_tsv, sharedVsC1Fastas
+    )
+
     // --- One report, once, covering both phases ---
     multiqcInputs = PREPARE_C1_COMPARISON_MULTIQC_INPUTS(
         methodsFile, diagramFile, envFile,
@@ -252,6 +260,7 @@ workflow VARIANT_ANALYSIS {
     shared_tsv                = shared.shared_tsv
     shared_summary_tsv        = shared.shared_summary_tsv
     shared_vs_c1_tsvs         = sharedVsC1.shared_vs_c1_tsvs
+    shared_aa_vs_c1_tsv       = sharedAaVsC1.shared_aa_vs_c1_tsv
     multiqc_report            = multiqcReport.report_html
 }
 
@@ -369,5 +378,6 @@ workflow RUN_VARIANT_ANALYSIS {
     shared_tsv                = VARIANT_ANALYSIS.out.shared_tsv
     shared_summary_tsv        = VARIANT_ANALYSIS.out.shared_summary_tsv
     shared_vs_c1_tsvs         = VARIANT_ANALYSIS.out.shared_vs_c1_tsvs
+    shared_aa_vs_c1_tsv       = VARIANT_ANALYSIS.out.shared_aa_vs_c1_tsv
     multiqc_report            = VARIANT_ANALYSIS.out.multiqc_report
 }
