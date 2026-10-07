@@ -1,9 +1,9 @@
 {
   "title": "Variant analysis workflow",
-  "desc": "Metro-style diagram showing per-sample ORF variant calling against the HEV-C1 reference, cohort aggregation and summary, then comparison against the 36-genome HEV-C1 reference panel and one combined MultiQC report.",
+  "desc": "Metro-style diagram of the variant-analysis workflow: per-sample ORF variant calling against the HEV-C1 reference and cohort aggregation on the main line, the 36-genome HEV-C1 reference panel joining as an upper branch, cohort-shared variants then compared against the 12-genome C1a subclade at nucleotide and amino-acid level, and one combined MultiQC report.",
   "canvas": {
-    "width": 2600,
-    "height": 300,
+    "width": 2420,
+    "height": 520,
     "rx": 24
   },
   "tag": {
@@ -16,7 +16,81 @@
       "id": "main",
       "class": "track-main",
       "stroke_width": 18,
-      "points": [[150, 150], [2450, 150]]
+      "points": [
+        [
+          150,
+          270
+        ],
+        [
+          2230,
+          270
+        ]
+      ]
+    },
+    {
+      "id": "c1_panel_branch",
+      "class": "track-ref",
+      "stroke_width": 18,
+      "points": [
+        [
+          730,
+          132
+        ],
+        [
+          1310,
+          132
+        ],
+        [
+          1640,
+          132
+        ],
+        [
+          1640,
+          270
+        ]
+      ]
+    },
+    {
+      "id": "summary_branch",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [
+        [
+          1020,
+          270
+        ],
+        [
+          1020,
+          400
+        ]
+      ]
+    },
+    {
+      "id": "shared_aa_branch",
+      "class": "track-side",
+      "stroke_width": 18,
+      "points": [
+        [
+          1310,
+          270
+        ],
+        [
+          1310,
+          400
+        ],
+        [
+          1930,
+          400
+        ],
+        [
+          2230,
+          400
+        ],
+        [
+          2230,
+          270
+        ]
+      ]
     }
   ],
   "stations": [
@@ -24,7 +98,7 @@
       "id": "consensus_input",
       "class": "station",
       "cx": 150,
-      "cy": 150,
+      "cy": 270,
       "radius": 18,
       "label": "GenBank-ready consensus",
       "subtitles": [
@@ -32,73 +106,127 @@
         "corrected_selected_candidates.tsv"
       ],
       "preferred_position": "below",
-      "anchor_x": 90,
+      "anchor_x": 80,
       "align": "start",
       "priority": 10
     },
     {
       "id": "reference_alignment",
       "class": "station",
-      "cx": 406,
-      "cy": 150,
+      "cx": 440,
+      "cy": 270,
       "radius": 18,
       "label": "Align to reference",
       "subtitles": [
         "Biopython global alignment",
         "HEV-C1 reference NC_038504.1"
       ],
-      "preferred_position": "above",
-      "anchor_x": 340,
+      "preferred_position": "below",
+      "anchor_x": 370,
       "align": "start",
       "priority": 20
     },
     {
       "id": "call_variants",
       "class": "station",
-      "cx": 661,
-      "cy": 150,
+      "cx": 730,
+      "cy": 270,
       "radius": 18,
       "label": "Call substitutions & indels",
       "subtitles": [
         "ORF1/ORF2/ORF3, codon-aware",
-        "large-gap and N-content flagged"
+        "N as no-call, IUPAC as ambiguous"
       ],
       "preferred_position": "below",
-      "anchor_x": 590,
+      "anchor_x": 660,
       "align": "start",
       "priority": 30
     },
     {
       "id": "aggregate",
       "class": "station",
-      "cx": 917,
-      "cy": 150,
+      "cx": 1020,
+      "cy": 270,
       "radius": 18,
       "label": "Aggregate cohort",
-      "subtitles": ["combined variant + indel tables"],
+      "subtitles": [
+        "orf_variants.tsv, orf_indels.tsv"
+      ],
       "preferred_position": "above",
-      "anchor_x": 850,
+      "anchor_x": 950,
       "align": "start",
       "priority": 40
     },
     {
-      "id": "per_orf_summary",
+      "id": "find_shared",
       "class": "station",
-      "cx": 1172,
-      "cy": 150,
+      "cx": 1310,
+      "cy": 270,
       "radius": 18,
-      "label": "Per-ORF summary",
-      "subtitles": ["per-sample x per-ORF counts"],
-      "preferred_position": "below",
-      "anchor_x": 1100,
+      "label": "Find cohort-shared variants",
+      "subtitles": [
+        "identical change in every retained sample",
+        "80% coverage-breadth gate"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1240,
       "align": "start",
       "priority": 50
     },
     {
+      "id": "compare_c1",
+      "class": "junction",
+      "cx": 1640,
+      "cy": 270,
+      "radius": 20,
+      "label": "Compare vs C1 panel",
+      "subtitles": [
+        "exact nucleotide match",
+        "shared vs. unshared, per sample"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 1570,
+      "align": "start",
+      "priority": 70
+    },
+    {
+      "id": "compare_shared_c1a",
+      "class": "station",
+      "cx": 1930,
+      "cy": 270,
+      "radius": 18,
+      "label": "Compare shared vs. C1a",
+      "subtitles": [
+        "12-genome C1a subclade",
+        "same_change / original_base /",
+        "different_change / no_data"
+      ],
+      "preferred_position": "above",
+      "anchor_x": 1860,
+      "align": "start",
+      "priority": 80
+    },
+    {
+      "id": "summarize_report",
+      "class": "station",
+      "cx": 2230,
+      "cy": 270,
+      "radius": 18,
+      "label": "Summarize + MultiQC report",
+      "subtitles": [
+        "reports/",
+        "8_variant_analysis.multiqc.html"
+      ],
+      "preferred_position": "below",
+      "anchor_x": 2160,
+      "align": "start",
+      "priority": 100
+    },
+    {
       "id": "filter_c1",
       "class": "junction",
-      "cx": 1428,
-      "cy": 150,
+      "cx": 730,
+      "cy": 132,
       "radius": 20,
       "label": "Filter C1-only references",
       "subtitles": [
@@ -106,74 +234,71 @@
         "genotype = hev-c1"
       ],
       "preferred_position": "above",
-      "anchor_x": 1355,
+      "anchor_x": 660,
       "align": "start",
-      "priority": 60
+      "priority": 35
     },
     {
       "id": "call_c1_panel",
       "class": "station",
-      "cx": 1683,
-      "cy": 150,
+      "cx": 1020,
+      "cy": 132,
       "radius": 18,
       "label": "Call C1 panel variants",
       "subtitles": [
-        "same method reused,",
-        "applied per C1 genome"
+        "same aligner and codon calling",
+        "applied per reference genome"
       ],
-      "preferred_position": "below",
-      "anchor_x": 1610,
+      "preferred_position": "above",
+      "anchor_x": 950,
       "align": "start",
-      "priority": 70
+      "priority": 45
     },
     {
       "id": "aggregate_c1",
       "class": "station",
-      "cx": 1939,
-      "cy": 150,
+      "cx": 1310,
+      "cy": 132,
       "radius": 18,
       "label": "Aggregate C1 panel",
       "subtitles": [
-        "known C1 diversity",
-        "background set"
+        "background set of known C1 diversity"
       ],
       "preferred_position": "above",
-      "anchor_x": 1866,
+      "anchor_x": 1240,
       "align": "start",
-      "priority": 80
+      "priority": 55
     },
     {
-      "id": "compare_c1",
+      "id": "per_orf_summary",
       "class": "station",
-      "cx": 2194,
-      "cy": 150,
+      "cx": 1020,
+      "cy": 400,
       "radius": 18,
-      "label": "Compare vs C1 panel",
+      "label": "Per-ORF summary",
       "subtitles": [
-        "exact nucleotide match",
-        "shared vs. unshared"
+        "per-sample x per-ORF counts"
       ],
       "preferred_position": "below",
-      "anchor_x": 2120,
+      "anchor_x": 950,
       "align": "start",
-      "priority": 90
+      "priority": 60
     },
     {
-      "id": "summarize_report",
+      "id": "compare_shared_aa",
       "class": "station",
-      "cx": 2450,
-      "cy": 150,
+      "cx": 1930,
+      "cy": 400,
       "radius": 18,
-      "label": "Summarize + MultiQC report",
+      "label": "Compare amino acids vs. C1a",
       "subtitles": [
-        "runs/<run_id>/reports/",
-        "8_variant_analysis.multiqc.html"
+        "missense only, codon translated",
+        "gap or N reported as missing"
       ],
-      "preferred_position": "above",
-      "anchor_x": 2330,
+      "preferred_position": "below",
+      "anchor_x": 1860,
       "align": "start",
-      "priority": 100,
-      "candidate_shifts": [0, -40, -80, 40]
+      "priority": 90
     }
   ],
   "output_svg": "variant_analysis.svg",
