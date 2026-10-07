@@ -3,12 +3,15 @@
 Prepare MultiQC input files for the variant-analysis workflow.
 
 Usage:
-    prepare_variant_analysis_multiqc_inputs.py [options] <methods_md> <diagram_svg> <env_yml>
+    prepare_variant_analysis_multiqc_inputs.py [options] <methods_md> <diagram_svg> <env_yml> [<vs_c1_tsv>...]
 
 Arguments:
     <methods_md>    Methods paragraph file for the workflow.
     <diagram_svg>   SVG diagram to embed into the report.
     <env_yml>       Conda environment file used for the workflow.
+    <vs_c1_tsv>...  Per-accession cohort-shared comparison tables
+                    (shared_across_all_samples_vs_<accession>.tsv); pivoted into
+                    one matrix with a status column per comparator genome.
 
 Options:
     --methods-html PATH             Write the HTML methods section to PATH (required).
@@ -26,6 +29,17 @@ Options:
     --unshared-tsv PATH             Per-sample x per-ORF unshared-variant labels table
                                     (from summarize_novel_c1_variants.py).
     --unshared-out PATH             Write the MultiQC-ready unshared-variant table to PATH.
+    --shared-tsv PATH               Cohort-shared variant table (from find_shared_variants.py).
+    --shared-out PATH               Write the MultiQC-ready cohort-shared table to PATH.
+    --shared-summary-tsv PATH       Cohort-shared summary by gene (from find_shared_variants.py).
+    --shared-summary-out PATH       Write the MultiQC-ready cohort-shared summary to PATH.
+    --c1-per-reference-tsv PATH     Per-comparator counts for the cohort-shared vs C1a comparison
+                                    (from compare_shared_variants_to_c1_references.py).
+    --c1-per-reference-out PATH     Write the MultiQC-ready per-comparator table to PATH.
+    --vs-c1-matrix-out PATH         Write the pivoted per-accession status matrix to PATH.
+    --shared-aa-tsv PATH            Long per-comparator amino-acid table
+                                    (from compare_shared_aa_to_c1_references.py).
+    --shared-aa-out PATH            Write the pivoted amino-acid matrix to PATH.
     -v --verbose                    Enable verbose logging.
     -q --quiet                      Suppress log output.
     -V --version                    Show the script version and exit.
@@ -110,7 +124,7 @@ def write_software_versions_tsv(env_yml: Path, software_versions_tsv: Path) -> N
             out.write(f"{name}\t{version}\n")
 
 
-def rewrite_with_key(src: Path, dest: Path, build_key) -> None:
+def rewrite_with_key(src: Path, dest: Path, build_key, drop_cols: tuple[str, ...] = ()) -> None:
     # MultiQC's custom-content table module needs a unique value in the
     # first column to key each row by; without one it collapses the whole
     # file into what it treats as a single sample's worth of data. None of
@@ -122,15 +136,23 @@ def rewrite_with_key(src: Path, dest: Path, build_key) -> None:
          dest.open("w", encoding="utf-8", newline="") as out:
         reader = csv.reader(inp, delimiter="\t")
         writer = csv.writer(out, delimiter="\t")
+        # Some tables carry a leading "#" provenance comment and a blank line
+        # before the real header (find_shared_variants.py writes one), so the
+        # first meaningful row is sought rather than assumed.
         header = next(reader, None)
+        while header is not None and (not any(header) or header[0].startswith("#")):
+            header = next(reader, None)
         if header is None:
             return
-        writer.writerow(["Sample"] + header)
         col = {name: idx for idx, name in enumerate(header)}
+        # A column already carried verbatim by the synthesized key would
+        # otherwise appear twice, so it is dropped from the body.
+        keep = [i for i, name in enumerate(header) if name not in drop_cols]
+        writer.writerow(["Sample"] + [header[i] for i in keep])
         for row in reader:
             if not row:
                 continue
-            writer.writerow([build_key(row, col)] + row)
+            writer.writerow([build_key(row, col)] + [row[i] for i in keep])
 
 
 def variants_key(row: list[str], col: dict[str, int]) -> str:
@@ -143,6 +165,81 @@ def indels_key(row: list[str], col: dict[str, int]) -> str:
     sample, gene = row[col["sample"]], row[col["gene"]]
     indel_type, ref_pos = row[col["type"]], row[col["ref_pos"]]
     return f"{sample}:{gene}:{indel_type}:{ref_pos}"
+
+
+def shared_key(row: list[str], col: dict[str, int]) -> str:
+    gene, pos = row[col["gene"]], row[col["pos"]]
+    ref, alt = row[col["ref"]], row[col["alt"]]
+    return f"{gene}:{pos}:{ref}>{alt}"
+
+
+def gene_key(row: list[str], col: dict[str, int]) -> str:
+    return row[col["gene"]]
+
+
+def accession_key(row: list[str], col: dict[str, int]) -> str:
+    return row[col["c1_reference_accession"]]
+
+
+def write_vs_c1_matrix(sources: list[Path], dest: Path) -> None:
+    """One row per cohort-shared variant, one status column per comparator.
+
+    Each source table repeats the same variant rows and differs only in its
+    three accession-suffixed columns, so stacking them would multiply the row
+    count by the number of comparators. Pivoting keeps the table inside
+    MultiQC's table-rendering limit and puts every comparator on one line.
+    """
+    base_cols = ["gene", "pos", "ref", "alt", "Consequence", "amino_acid_change"]
+    variants: dict[str, list[str]] = {}
+    order: list[str] = []
+    status: dict[str, dict[str, str]] = {}
+    accessions: list[str] = []
+    for src in sorted(sources, key=lambda s: s.name):
+        accession = src.stem.split("_vs_", 1)[-1]
+        accessions.append(accession)
+        with src.open("r", encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle, delimiter="\t")
+            for row in reader:
+                key = f"{row['gene']}:{row['pos']}:{row['ref']}>{row['alt']}"
+                if key not in variants:
+                    variants[key] = [row[c] for c in base_cols]
+                    order.append(key)
+                status.setdefault(key, {})[accession] = row.get(f"status_in_{accession}", "")
+    with dest.open("w", encoding="utf-8", newline="") as out:
+        writer = csv.writer(out, delimiter="\t")
+        writer.writerow(["Variant"] + base_cols + accessions)
+        for key in order:
+            writer.writerow([key] + variants[key] + [status[key].get(a, "") for a in accessions])
+
+
+def write_shared_aa_matrix(src: Path, dest: Path) -> None:
+    """One row per shared missense substitution, one residue column per comparator.
+
+    The long form repeats each substitution once per comparator genome, which
+    would put the table past MultiQC's table-rendering limit; pivoting keeps
+    every comparator on one line next to the cohort residue it is compared to.
+    """
+    base_cols = ["gene", "genome_pos", "codon_number", "ref_aa", "cambodian_aa"]
+    variants: dict[str, list[str]] = {}
+    order: list[str] = []
+    residues: dict[str, dict[str, str]] = {}
+    accessions: list[str] = []
+    with src.open("r", encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            key = f"{row['gene']}:{row['genome_pos']}"
+            if key not in variants:
+                variants[key] = [row[c] for c in base_cols]
+                order.append(key)
+            accession = row["comparator"]
+            if accession not in accessions:
+                accessions.append(accession)
+            residues.setdefault(key, {})[accession] = row["comparator_aa"]
+    with dest.open("w", encoding="utf-8", newline="") as out:
+        writer = csv.writer(out, delimiter="\t")
+        writer.writerow(["Substitution"] + base_cols + sorted(accessions))
+        for key in order:
+            writer.writerow([key] + variants[key]
+                            + [residues[key].get(a, "") for a in sorted(accessions)])
 
 
 def summary_key(row: list[str], col: dict[str, int]) -> str:
@@ -171,6 +268,18 @@ def main() -> int:
         rewrite_with_key(Path(args["--c1-summary-tsv"]), Path(args["--c1-summary-out"]), summary_key)
     if args["--unshared-tsv"]:
         rewrite_with_key(Path(args["--unshared-tsv"]), Path(args["--unshared-out"]), summary_key)
+    if args["--shared-tsv"]:
+        rewrite_with_key(Path(args["--shared-tsv"]), Path(args["--shared-out"]), shared_key)
+    if args["--shared-summary-tsv"]:
+        rewrite_with_key(Path(args["--shared-summary-tsv"]), Path(args["--shared-summary-out"]), gene_key)
+    if args["--c1-per-reference-tsv"]:
+        rewrite_with_key(Path(args["--c1-per-reference-tsv"]),
+                         Path(args["--c1-per-reference-out"]), accession_key,
+                         drop_cols=("c1_reference_accession",))
+    if args["<vs_c1_tsv>"] and args["--vs-c1-matrix-out"]:
+        write_vs_c1_matrix([Path(p) for p in args["<vs_c1_tsv>"]], Path(args["--vs-c1-matrix-out"]))
+    if args["--shared-aa-tsv"]:
+        write_shared_aa_matrix(Path(args["--shared-aa-tsv"]), Path(args["--shared-aa-out"]))
 
     logger.info("Wrote methods, diagram, software-versions, and table MultiQC inputs.")
     return 0
