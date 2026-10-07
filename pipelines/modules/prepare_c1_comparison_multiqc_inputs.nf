@@ -29,6 +29,11 @@ process PREPARE_C1_COMPARISON_MULTIQC_INPUTS {
     path(summary_tsv)
     path(c1_summary_tsv)
     path(unshared_tsv)
+    path(shared_tsv)
+    path(shared_summary_tsv)
+    path(c1_per_reference_tsv)
+    path(vs_c1_tsvs)
+    path(shared_aa_tsv)
 
     output:
     path('variant_analysis.methods_summary.html'), emit: methods_html
@@ -39,6 +44,11 @@ process PREPARE_C1_COMPARISON_MULTIQC_INPUTS {
     path('orf_variants_summary.multiqc.tsv'), emit: summary_mqc_tsv
     path('samples_vs_c1_variants_summary.multiqc.tsv'), emit: c1_summary_mqc_tsv
     path('unshared_c1_variants_summary.multiqc.tsv'), emit: unshared_mqc_tsv
+    path('shared_across_all_samples.multiqc.tsv'), emit: shared_mqc_tsv
+    path('shared_across_all_samples_summary.multiqc.tsv'), emit: shared_summary_mqc_tsv
+    path('shared_vs_c1_per_reference.multiqc.tsv'), emit: c1_per_reference_mqc_tsv
+    path('shared_vs_c1_matrix.multiqc.tsv'), emit: vs_c1_matrix_mqc_tsv
+    path('shared_missense_aa_matrix.multiqc.tsv'), emit: shared_aa_mqc_tsv
 
     script:
     """
@@ -53,6 +63,12 @@ process PREPARE_C1_COMPARISON_MULTIQC_INPUTS {
       --indels-tsv ${indels_tsv.inspect()} --indels-out "orf_indels.multiqc.tsv" \\
       --summary-tsv ${summary_tsv.inspect()} --summary-out "orf_variants_summary.multiqc.tsv" \\
       --c1-summary-tsv ${c1_summary_tsv.inspect()} --c1-summary-out "samples_vs_c1_variants_summary.multiqc.tsv" \\
-      --unshared-tsv ${unshared_tsv.inspect()} --unshared-out "unshared_c1_variants_summary.multiqc.tsv"
+      --unshared-tsv ${unshared_tsv.inspect()} --unshared-out "unshared_c1_variants_summary.multiqc.tsv" \\
+      --shared-tsv ${shared_tsv.inspect()} --shared-out "shared_across_all_samples.multiqc.tsv" \\
+      --shared-summary-tsv ${shared_summary_tsv.inspect()} --shared-summary-out "shared_across_all_samples_summary.multiqc.tsv" \\
+      --c1-per-reference-tsv ${c1_per_reference_tsv.inspect()} --c1-per-reference-out "shared_vs_c1_per_reference.multiqc.tsv" \\
+      --vs-c1-matrix-out "shared_vs_c1_matrix.multiqc.tsv" \\
+      --shared-aa-tsv ${shared_aa_tsv.inspect()} --shared-aa-out "shared_missense_aa_matrix.multiqc.tsv" \\
+      ${vs_c1_tsvs.collect { f -> f.toString().inspect() }.join(' ')}
     """
 }
