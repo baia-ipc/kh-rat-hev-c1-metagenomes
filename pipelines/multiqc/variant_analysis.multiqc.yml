@@ -1,8 +1,6 @@
 title: "Variant Analysis - Report"
 
-# Default is 500; the ORF variants table can run into the thousands of rows
-# for a full cohort, so this is raised to accommodate it.
-max_table_rows: 20000
+max_table_rows: 500
 
 custom_data:
   methods_summary:
@@ -46,9 +44,12 @@ custom_data:
         <li><code>orf_variants.tsv</code> — full per-substitution detail, shown below</li>
         <li><code>orf_indels.tsv</code> — full per-indel detail, shown below</li>
         <li><code>orf_variants_summary.tsv</code> — per-sample x per-ORF counts, shown below</li>
-        <li><code>sample_vs_c1_reference_comparison.tsv</code> — full per-substitution comparison against 36 C1 reference genomes (not shown below — too large for an in-report table, open directly as a TSV)</li>
-        <li><code>samples_vs_c1_variants_summary.tsv</code> — per-sample x per-ORF shared/unshared counts vs. the C1 reference panel, shown below</li>
-        <li><code>unshared_c1_variants_summary.tsv</code> — compact labels of substitutions not seen in any C1 reference, shown below</li>
+        <li><code>shared_across_all_samples.tsv</code> — variants carried by every retained sample, shown below</li>
+        <li><code>shared_across_all_samples_summary.tsv</code> — those variants counted per ORF and consequence, shown below</li>
+        <li><code>4_c1_comparison/shared_across_all_sample_vs_c1_ref/per_reference_summary.tsv</code> — per-genome counts against the C1a subclade, shown below</li>
+        <li><code>4_c1_comparison/shared_missense_aa_vs_c1_ref/shared_missense_aa_long.tsv</code> — amino-acid comparison of the shared missense substitutions against the C1a genomes; shown below pivoted into a matrix</li>
+        <li><code>4_c1_comparison/shared_across_all_sample_vs_c1_ref/shared_across_all_samples_vs_&lt;accession&gt;.tsv</code> — one table per C1a genome; shown below pivoted into a single matrix, open the individual files for the observed base at each position</li>
+        <li><code>sample_vs_c1_reference_comparison.tsv</code>, <code>samples_vs_c1_variants_summary.tsv</code> and <code>unshared_c1_variants_summary.tsv</code> — per-sample comparison against the 36 C1 reference genomes (not shown below, open directly as TSVs)</li>
       </ul>
   variants_table:
     file_format: "tsv"
@@ -71,20 +72,41 @@ custom_data:
     plot_type: "table"
     pconfig:
       col1_header: "Run"
-  samples_vs_c1_table:
+  shared_summary_table:
     file_format: "tsv"
-    section_name: "Samples vs. C1 reference panel"
-    description: "Per-sample x per-ORF counts: total substitutions, shared with at least one of the 36 C1 reference genomes, and unshared"
+    section_name: "Cohort-shared variants: summary"
+    description: "The cohort-shared variants below, counted per ORF and consequence class. Derived from the same sample consensus sequences, compared against NC_038504.1."
     plot_type: "table"
     pconfig:
-      col1_header: "Run"
-  unshared_c1_table:
+      col1_header: "Gene"
+  shared_table:
     file_format: "tsv"
-    section_name: "Unshared vs. C1 reference panel"
-    description: "Compact labels of substitutions not found in any of the 36 C1 reference genomes, per sample x ORF"
+    section_name: "Cohort-shared variants"
+    description: "Substitutions and indels found in the GenBank-submission-ready consensus sequence of <em>every</em> retained sample, called against the HEV-C1 reference genome NC_038504.1. Samples below the coverage-breadth threshold are excluded first, so <code>n_samples_sharing</code> equals <code>total_samples</code> on every row. Each row gives the reference and alternate base at the primary position, the predicted coding consequence, and the amino-acid change. A variant counts as shared only when the identical nucleotide substitution is present in all retained samples; <code>other_annotations</code> records any sample that reached the same codon through an additional or different nucleotide change."
     plot_type: "table"
     pconfig:
-      col1_header: "Run"
+      col1_header: "Variant"
+  c1_per_reference_table:
+    file_format: "tsv"
+    section_name: "Cohort-shared variants vs. C1a genomes: per_reference_summary"
+    description: "For each of the 12 HEV-C1 genomes in the C1a subclade, how many of the cohort-shared substitutions it also carries, and why the remainder do not match: the comparator keeps the reference base, carries a different substitution, or has no data at that position."
+    plot_type: "table"
+    pconfig:
+      col1_header: "C1a genome"
+  vs_c1_matrix_table:
+    file_format: "tsv"
+    section_name: "Cohort-shared variants vs. C1a genomes: per variant"
+    description: "One row per cohort-shared substitution, with the status in each C1a comparator genome. <code>same_change</code> means the comparator carries the identical substitution; <code>original_base</code> that it keeps the NC_038504.1 base; <code>different_change</code> that it has another base; <code>no_data</code> that the position is a gap, an N or an ambiguity code. Note this is a nucleotide-level comparison: a <code>different_change</code> may still encode the same amino acid. GU345042 is the source record for NC_038504.1 and so reproduces the reference base throughout."
+    plot_type: "table"
+    pconfig:
+      col1_header: "Variant"
+  shared_aa_table:
+    file_format: "tsv"
+    section_name: "Cohort-shared missense variants vs. C1a genomes: amino acid"
+    description: "One row per cohort-shared <em>missense</em> substitution, giving the amino acid encoded at that codon in each C1a comparator genome. Compare each comparator column against <code>cambodian_aa</code>: an identical residue means the comparator shares the amino-acid change even where the nucleotide change differs, which the nucleotide-level comparison cannot show. <code>missing</code> means the codon contains a gap or an N and was not scored. Synonymous substitutions are excluded, since the residue cannot differ."
+    plot_type: "table"
+    pconfig:
+      col1_header: "Substitution"
   software_versions_table:
     file_format: "tsv"
     section_name: "Software versions"
@@ -104,9 +126,15 @@ sp:
     fn: "orf_indels.multiqc.tsv"
   summary_table:
     fn: "orf_variants_summary.multiqc.tsv"
-  samples_vs_c1_table:
-    fn: "samples_vs_c1_variants_summary.multiqc.tsv"
-  unshared_c1_table:
-    fn: "unshared_c1_variants_summary.multiqc.tsv"
+  shared_summary_table:
+    fn: "shared_across_all_samples_summary.multiqc.tsv"
+  shared_table:
+    fn: "shared_across_all_samples.multiqc.tsv"
+  c1_per_reference_table:
+    fn: "shared_vs_c1_per_reference.multiqc.tsv"
+  vs_c1_matrix_table:
+    fn: "shared_vs_c1_matrix.multiqc.tsv"
+  shared_aa_table:
+    fn: "shared_missense_aa_matrix.multiqc.tsv"
   software_versions_table:
     fn: "variant_analysis.software_versions.multiqc.tsv"
