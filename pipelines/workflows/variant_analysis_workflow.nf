@@ -221,11 +221,24 @@ workflow VARIANT_ANALYSIS {
         shared.shared_tsv, referenceFastaCh, reference_features_tsv, sharedVsC1Fastas
     )
 
+    // The shared-vs-C1 step emits every table in its output directory; the
+    // per-reference summary and the per-accession tables are needed
+    // separately, the latter pivoted into one matrix for the report.
+    sharedVsC1Files = sharedVsC1.shared_vs_c1_tsvs.flatten()
+    c1PerReferenceTsv = sharedVsC1Files
+        .filter { f -> f.name == 'per_reference_summary.tsv' }
+        .collect()
+    vsC1AccessionTsvs = sharedVsC1Files
+        .filter { f -> f.name.startsWith('shared_across_all_samples_vs_') }
+        .collect()
+
     // --- One report, once, covering both phases ---
     multiqcInputs = PREPARE_C1_COMPARISON_MULTIQC_INPUTS(
         methodsFile, diagramFile, envFile,
         aggregated.variants_tsv, aggregated.indels_tsv, summary.summary_tsv,
-        comparisonCounts.comparison_counts_tsv, novelSummary.novel_summary_tsv
+        comparisonCounts.comparison_counts_tsv, novelSummary.novel_summary_tsv,
+        shared.shared_tsv, shared.shared_summary_tsv,
+        c1PerReferenceTsv, vsC1AccessionTsvs, sharedAaVsC1.shared_aa_vs_c1_tsv
     )
 
     stagedMultiqcInputs = multiqcInputs.methods_html
@@ -237,6 +250,11 @@ workflow VARIANT_ANALYSIS {
             multiqcInputs.summary_mqc_tsv,
             multiqcInputs.c1_summary_mqc_tsv,
             multiqcInputs.unshared_mqc_tsv,
+            multiqcInputs.shared_mqc_tsv,
+            multiqcInputs.shared_summary_mqc_tsv,
+            multiqcInputs.c1_per_reference_mqc_tsv,
+            multiqcInputs.vs_c1_matrix_mqc_tsv,
+            multiqcInputs.shared_aa_mqc_tsv,
         )
         .collect()
 
