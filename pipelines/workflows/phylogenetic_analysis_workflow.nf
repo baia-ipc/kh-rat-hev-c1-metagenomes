@@ -6,7 +6,7 @@
  * - combines filtered consensus with tree reference sequences
  * - aligns with mafft (L-INS-i algorithm)
  * - trims alignment with trimAl
- * - infers tree with IQ-TREE (MFP + bootstrap + SH-aLRT)
+ * - infers tree with IQ-TREE (MFP + ultrafast bootstrap)
  * - generates MultiQC report
  *
  * Usage:

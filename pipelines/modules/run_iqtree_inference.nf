@@ -3,8 +3,8 @@
  *
  * Method:
  * - infers phylogenetic tree using IQ-TREE with automatic model selection (MFP)
- * - computes 1000 ultrafast bootstrap replicates for branch support
- * - computes 1000 SH-aLRT test replicates for alternative test
+ * - computes 1000 ultrafast bootstrap replicates for branch support, so each
+ *   node carries a single support value that FigTree and iTOL read directly
  * - emits tree files in multiple formats, model selection details, and statistics
  *
  * Usage:
@@ -84,7 +84,6 @@ EXTRACT_C4
         -pre tree \\
         -m MFP \\
         -bb 1000 \\
-        -alrt 1000 \\
         \$OUTGROUP_ARG \\
         -T AUTO \\
         -nt AUTO
