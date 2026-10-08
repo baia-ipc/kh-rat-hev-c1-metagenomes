@@ -11,7 +11,7 @@ custom_data:
         <li><strong>Combine sequences:</strong> merge filtered consensus with HEV reference sequences (C1, C2, C3, C4 genotypes).</li>
         <li><strong>Alignment:</strong> MAFFT L-INS-i alignment of combined sequences.</li>
         <li><strong>Trimming:</strong> trim alignment using trimAl with automated mode.</li>
-        <li><strong>Tree inference:</strong> IQ-TREE with model selection (MFP) and bootstrap support (1000 replicates, SH-aLRT tests).</li>
+        <li><strong>Tree inference:</strong> IQ-TREE with model selection (MFP) and ultrafast bootstrap support (1000 replicates).</li>
       </ul>
       <p><strong>References:</strong></p>
       <ul>

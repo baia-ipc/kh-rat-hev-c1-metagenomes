@@ -187,7 +187,7 @@ def generate_pipeline_diagram_svg(
   <text class="label" text-anchor="start" x="850.0" y="248.0">trimAl trimming</text>
   <text class="sub" text-anchor="start" x="850.0" y="266.0">automated1 mode</text>
   <text class="label" text-anchor="start" x="988.0" y="248.0">IQ-TREE inference</text>
-  <text class="sub" text-anchor="start" x="988.0" y="266.0">MFP, bootstraps, aLRT</text>
+  <text class="sub" text-anchor="start" x="988.0" y="266.0">MFP, bootstraps</text>
   <text class="label" text-anchor="start" x="1180.0" y="144.0">MultiQC report</text>
   <text class="sub" text-anchor="start" x="1180.0" y="162.0">runs/<run_id>/reports/</text>
   <text class="sub" text-anchor="start" x="1180.0" y="180.0">7_phylogenetic_analysis.multiqc.html</text>
