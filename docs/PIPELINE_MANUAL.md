@@ -152,6 +152,13 @@ The wrapper:
 - uses the legacy run-local `conda_pkgs/` cache if that directory exists for the selected run
 - otherwise uses the shared Conda package cache under `workspace/shared/conda/pkgs/`
 
+After the genome tree, the main pipeline also computes pairwise identity among
+the HEV-C1 genomes (`outs/7_phylogenetic_analysis/6_pairwise_identity/`) and
+builds per-gene trees for ORF1, ORF2 and ORF3 (`outs/9_genes_tree/`). The gene
+trees download the references' GenBank records from NCBI. Set
+`params.pairwise_identity_in_main = false` or `params.genes_tree_in_main = false`
+in the run's `user.config` to skip either.
+
 ## Run standalone analyses
 
 Refdata preparation:
