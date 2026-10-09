@@ -8,6 +8,8 @@
  * - calls `PREP_TREE_REFDATA` when tree reference sequences are missing
  * - runs the shared input-QC workflow after the reference gate succeeds
  * - runs the shared host-depletion workflow on trimmed reads
+ * - runs pairwise identity on the genome tree's alignment and tree, after
+ *   phylogenetic analysis, unless `params.pairwise_identity_in_main` is false
  *
  * Usage:
  *   Run this file as the top-level pipeline interface, directly or through a
@@ -24,6 +26,7 @@ include { ASSEMBLY_AND_CONTIGS_TAXONOMY_SELECTION_CORE } from './workflows/assem
 include { PHYLOGENETIC_ANALYSIS } from './workflows/phylogenetic_analysis_workflow'
 include { POLISHING_AND_ANNOTATION } from './workflows/polishing_and_annotation_workflow'
 include { VARIANT_ANALYSIS } from './workflows/variant_analysis_workflow'
+include { PAIRWISE_IDENTITY; resolveSampleMetadata } from './workflows/pairwise_identity_workflow'
 
 def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
@@ -104,7 +107,11 @@ workflow MAIN_PIPELINE {
     log.info 'Launching the polishing-and-annotation workflow from the main pipeline.'
     polishingAnnotation = POLISHING_AND_ANNOTATION(assemblyTaxonomy.selected_candidates)
     log.info 'Launching the phylogenetic-analysis workflow on the frame-restored consensuses.'
-    PHYLOGENETIC_ANALYSIS(polishingAnnotation.corrected_candidates_tsv, params.tree_refdata_dir)
+    phylogeny = PHYLOGENETIC_ANALYSIS(polishingAnnotation.corrected_candidates_tsv, params.tree_refdata_dir)
+    if (params.pairwise_identity_in_main) {
+        log.info "Launching pairwise identity on the genome tree's alignment and tree."
+        PAIRWISE_IDENTITY(phylogeny.alignment, phylogeny.tree_newick, resolveSampleMetadata())
+    }
     log.info 'Launching the variant-analysis workflow on the frame-restored consensuses.'
     VARIANT_ANALYSIS(polishingAnnotation.corrected_consensus, polishingAnnotation.reference_features_tsv, polishingAnnotation.corrected_candidates_tsv)
 }
