@@ -10,6 +10,8 @@
  * - runs the shared host-depletion workflow on trimmed reads
  * - runs pairwise identity on the genome tree's alignment and tree, after
  *   phylogenetic analysis, unless `params.pairwise_identity_in_main` is false
+ * - builds the per-gene trees once the genome tree and the curated annotation
+ *   are published, unless `params.genes_tree_in_main` is false
  *
  * Usage:
  *   Run this file as the top-level pipeline interface, directly or through a
@@ -27,6 +29,7 @@ include { PHYLOGENETIC_ANALYSIS } from './workflows/phylogenetic_analysis_workfl
 include { POLISHING_AND_ANNOTATION } from './workflows/polishing_and_annotation_workflow'
 include { VARIANT_ANALYSIS } from './workflows/variant_analysis_workflow'
 include { PAIRWISE_IDENTITY; resolveSampleMetadata } from './workflows/pairwise_identity_workflow'
+include { GENES_TREE; resolveCombinedFasta; resolveSubmissionDir } from './workflows/genes_tree_workflow'
 
 def repoRootDir() {
     new File(projectDir.toString(), '..').canonicalFile
@@ -111,6 +114,15 @@ workflow MAIN_PIPELINE {
     if (params.pairwise_identity_in_main) {
         log.info "Launching pairwise identity on the genome tree's alignment and tree."
         PAIRWISE_IDENTITY(phylogeny.alignment, phylogeny.tree_newick, resolveSampleMetadata())
+    }
+    if (params.genes_tree_in_main) {
+        log.info 'Launching the per-gene trees once the genome tree and curated annotation are published.'
+        // Gene trees read files stage 6 and 7 publish; wait until both have produced them.
+        geneTreeReady = phylogeny.tree_newick.combine(polishingAnnotation.curated_gff.collect().map { _gffs -> true })
+        GENES_TREE(
+            geneTreeReady.map { _ready -> resolveCombinedFasta() },
+            geneTreeReady.map { _ready -> resolveSubmissionDir() }
+        )
     }
     log.info 'Launching the variant-analysis workflow on the frame-restored consensuses.'
     VARIANT_ANALYSIS(polishingAnnotation.corrected_consensus, polishingAnnotation.reference_features_tsv, polishingAnnotation.corrected_candidates_tsv)
