@@ -10,7 +10,10 @@ full workflow:
 4. host depletion against the rat genome and then the human genome,
 5. assembly + contig taxonomy selection + draft reference + remap + consensus,
 6. polishing and annotation (frame restoration, ORF annotation, submission bundle),
-7. phylogenetic analysis (MAFFT alignment + maximum-likelihood tree).
+7. phylogenetic analysis (MAFFT alignment + maximum-likelihood tree),
+8. pairwise nucleotide identity among the HEV-C1 genomes,
+9. gene trees for ORF1, ORF2 and ORF3,
+10. variant analysis (ORF-level substitutions and indels against the HEV-C1 reference).
 
 Everything the pipeline computes is written into a self-contained `workspace/`
 tree.
