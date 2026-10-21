@@ -5,7 +5,7 @@ accession from NCBI Nucleotide.</p>
 accessions list. Each acquired file was then checked for accession consistency and
 basic format integrity before inclusion in the tree refdata inventory (Sayers et al., 2024).</p>
 
-<p>The resulting tree reference dataset contains 46 sequences across four HEV-C genotypes
+<p>The resulting tree reference dataset contains 45 sequences across four HEV-C genotypes
 (HEV-C1, HEV-C2, HEV-C3, HEV-C4) suitable for phylogenetic analysis and evolutionary
 studies of hepatitis E virus.</p>
 
