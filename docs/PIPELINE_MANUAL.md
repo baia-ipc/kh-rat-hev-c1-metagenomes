@@ -287,15 +287,14 @@ Use `1_`, `2_`, `3_` style prefixes while the pipeline has fewer than ten stages
 
 Main output locations are:
 
-- `workspace/runs/<run_id>/outs/1_refdata_prep/`
-- `workspace/runs/<run_id>/outs/2_input_qc/`
-- `workspace/runs/<run_id>/outs/3_host_depletion/`
-- `workspace/runs/<run_id>/results/qc/`
-  Curated run-level QC assets include `results/qc/trimmed_reads/`.
-- `workspace/runs/<run_id>/results/host_depletion/`
-  Curated run-level host-depletion assets include `results/host_depletion/host_depleted_reads/`.
-- `workspace/runs/<run_id>/outs/4a_reads_taxonomy_selection_and_assembly/`
-- `workspace/runs/<run_id>/outs/4b_assembly_and_contigs_taxonomy_selection/`
+- `workspace/runs/<run_id>/outs/<stage_label>/`, one folder per stage, using the labels above
+- `workspace/runs/<run_id>/results/`, curated deliverables:
+  - `results/assembly/`: corrected consensus genomes
+  - `results/annotation/`: genome annotations (GFF)
+  - `results/taxonomy/`: per-sample coverage tables
+  - `results/phylogenetics/`: genome tree files and images
+  - `results/pairwise_identity/`: ranked pairwise identity table and summary
+  - `results/submission/`: GenBank (`genbank/`) and SRA (`sra/`) submission files
 - `workspace/runs/<run_id>/reports/`
 - `workspace/runs/<run_id>/work/`
 - `workspace/runs/<run_id>/logs/nextflow.log`
@@ -316,3 +315,7 @@ Current MultiQC report deliverables are:
 - `workspace/runs/<run_id>/reports/3_host_depletion.multiqc.html`
 - `workspace/runs/<run_id>/reports/4a_reads_taxonomy_selection_and_assembly.multiqc.html`
 - `workspace/runs/<run_id>/reports/4b_assembly_and_contigs_taxonomy_selection.multiqc.html`
+- `workspace/runs/<run_id>/reports/5_tree_refdata_prep.multiqc.html`
+- `workspace/runs/<run_id>/reports/6_polishing_and_annotation.multiqc.html`
+- `workspace/runs/<run_id>/reports/7_phylogenetic_analysis.multiqc.html`
+- `workspace/runs/<run_id>/reports/8_variant_analysis.multiqc.html`
