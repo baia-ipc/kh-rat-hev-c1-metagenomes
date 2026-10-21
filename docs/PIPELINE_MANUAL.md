@@ -197,6 +197,42 @@ Compatibility wrapper for the historical taxonomy command:
 code/bin/run_taxonomy_assembly.sh --workspace workspace --run-id <run_id> -- -with-conda
 ```
 
+Tree reference preparation:
+
+```bash
+code/bin/run_tree_refdata_prep.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Polishing and annotation:
+
+```bash
+code/bin/run_polishing_and_annotation.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Phylogenetic analysis:
+
+```bash
+code/bin/run_phylogenetic_analysis.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Pairwise identity (needs the phylogenetic analysis outputs):
+
+```bash
+code/bin/run_pairwise_identity.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Gene trees (needs the polishing-and-annotation and phylogenetic analysis outputs):
+
+```bash
+code/bin/run_genes_tree.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
+Variant analysis (needs the polishing-and-annotation outputs):
+
+```bash
+code/bin/run_variant_analysis.sh --workspace workspace --run-id <run_id> -- -with-conda
+```
+
 Standalone analyses and the main pipeline share the same run-local output
 contract.
 
