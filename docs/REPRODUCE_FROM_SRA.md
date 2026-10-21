@@ -95,10 +95,11 @@ All outputs are under `workspace/runs/analysis-2026/`:
   - `5_tree_refdata_prep.multiqc.html`
   - `6_polishing_and_annotation.multiqc.html`
   - `7_phylogenetic_analysis.multiqc.html`
+  - `8_variant_analysis.multiqc.html`
 - `outs/` — per-stage intermediate and published outputs.
-- `results/` — curated deliverables: `results/qc/`, `results/host_depletion/`,
-  `results/assembly/`, `results/consensus/`, `results/annotation/`,
-  `results/phylogenetics/`, `results/submission/`.
+- `results/` — curated deliverables: `results/assembly/`, `results/annotation/`,
+  `results/taxonomy/`, `results/phylogenetics/`, `results/pairwise_identity/`,
+  `results/submission/`.
 - `work/` — Nextflow working directory (safe to delete after a successful run).
 - `logs/nextflow.log` — the run log.
 
@@ -108,8 +109,10 @@ Reusable assets shared across runs live outside the run directory:
 - derived host-depletion indexes etc.: `workspace/shared/derived_sets/analysis-2026/derived_data/`
 
 The key biological deliverables are the polished consensus genomes in
-`results/assembly/` / `results/consensus/`, their annotations in
-`results/annotation/`, and the maximum-likelihood tree in `results/phylogenetics/`.
+`results/assembly/` (and the GenBank submission bundle in
+`results/submission/genbank/`), their annotations in `results/annotation/`, the
+maximum-likelihood tree in `results/phylogenetics/`, and the pairwise identity
+tables in `results/pairwise_identity/`.
 
 ## Troubleshooting
 
