@@ -281,7 +281,7 @@ If one or more references are missing:
 
 ## Output locations
 
-Each run keeps its own outputs separate from all other runs. Published workflow outputs use short lexical prefixes so lexical listings match pipeline order. The current stage labels are `1_refdata_prep`, `2_input_qc`, `3_host_depletion`, `4a_reads_taxonomy_selection_and_assembly`, and `4b_assembly_and_contigs_taxonomy_selection` when both taxonomy-recovery alternatives are used.
+Each run keeps its own outputs separate from all other runs. Published workflow outputs use short lexical prefixes so lexical listings match pipeline order. The current stage labels are `1_refdata_prep`, `2_input_qc`, `3_host_depletion`, `4a_reads_taxonomy_selection_and_assembly` or `4b_assembly_and_contigs_taxonomy_selection`, `5_tree_refdata_prep`, `6_polishing_and_annotation`, `7_phylogenetic_analysis`, `8_variant_analysis`, and `9_genes_tree`. Pairwise identity is published inside the phylogenetic analysis stage, as `7_phylogenetic_analysis/6_pairwise_identity`.
 
 Use `1_`, `2_`, `3_` style prefixes while the pipeline has fewer than ten stages. If a tenth stage is added, renumber the full published series to `01_`, `02_`, ... `10_` so lexical ordering remains correct. Alternative implementations within a stage family should use letter suffixes such as `4a_reads_taxonomy_selection_and_assembly` and `4b_assembly_and_contigs_taxonomy_selection`.
 
