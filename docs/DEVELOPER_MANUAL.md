@@ -128,7 +128,7 @@ The `taxonomy_assembly` phase follows the same standalone-plus-shared-workflow
 pattern as `input_qc` and `host_depletion`:
 
 - standalone entrypoint in `code/pipelines/taxonomy_assembly.nf`
-- reusable subworkflow in `code/pipelines/workflows/taxonomy_assembly_workflow.nf`
+- reusable subworkflow in `code/pipelines/workflows/reads_taxonomy_selection_and_assembly_workflow.nf`
 - thin per-step modules under `code/pipelines/modules/`
 
 Classifier modularity is implemented at the workflow boundary:
